@@ -1,0 +1,86 @@
+.PHONY: help setup deps compile clean clean.all \
+        build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
+        build.skip-engines \
+        serve \
+        format format.check test lint
+
+# ---------------------------------------------------------------------
+# retro-wasm-builder — Development Makefile
+# ---------------------------------------------------------------------
+
+help: ## Show this help
+	@grep -E '^[a-zA-Z0-9_\.-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-22s\033[0m %s\n", $$1, $$2}'
+
+# ---------------------------------------------------------------------
+# Setup / Elixir
+# ---------------------------------------------------------------------
+
+setup: deps compile ## Install deps and compile
+
+deps: ## Fetch Hex dependencies
+	mix deps.get
+
+compile: ## Compile the project
+	mix compile
+
+# ---------------------------------------------------------------------
+# Arcade builds
+# ---------------------------------------------------------------------
+
+build: ## Build all arcade games (~10-15 min, needs emcc)
+	mix arcade.build
+
+build.doom: ## Build only DOOM-engine games (7 titles)
+	mix arcade.build --only doom
+
+build.quake: ## Build only Quake I games (2 titles)
+	mix arcade.build --only quake
+
+build.quake2: ## Build only Quake II games
+	mix arcade.build --only quake2
+
+build.wolf3d: ## Build only Wolfenstein 3D
+	mix arcade.build --only wolf3d
+
+build.halflife: ## Build only Half-Life: Uplink (downloads pre-built WASM)
+	mix arcade.build --only halflife
+
+build.scummvm: ## Build only ScummVM adventures (6 titles)
+	mix arcade.build --only scummvm
+
+build.skip-engines: ## Re-package games reusing existing engine binaries
+	mix arcade.build --skip-engines
+
+# ---------------------------------------------------------------------
+# Serve
+# ---------------------------------------------------------------------
+
+serve: ## Serve priv/static/arcade locally with COOP/COEP headers (port 4001)
+	python3 scripts/serve.py
+
+# ---------------------------------------------------------------------
+# Quality
+# ---------------------------------------------------------------------
+
+format: ## Run mix format
+	mix format
+
+format.check: ## Verify formatting without writing
+	mix format --check-formatted
+
+test: ## Run the test suite
+	mix test
+
+lint: format.check ## All static analysis (currently just format check)
+
+# ---------------------------------------------------------------------
+# Clean
+# ---------------------------------------------------------------------
+
+clean: ## Remove built arcade assets
+	rm -rf priv/static/arcade/*
+	rm -rf logs
+
+clean.all: clean ## Remove arcade assets + _build + deps
+	rm -rf _build deps

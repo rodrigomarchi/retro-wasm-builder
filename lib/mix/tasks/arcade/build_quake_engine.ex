@@ -1,0 +1,116 @@
+defmodule Mix.Tasks.Arcade.BuildQuakeEngine do
+  @moduledoc """
+  Compiles the Qwasm (QuakeSpasm → WebAssembly) engine.
+
+  Outputs engine artifacts to a specified directory:
+  - index.html, index.js, index.wasm
+
+  This module only builds the engine — game data downloading and per-game
+  packaging are handled by GameData modules and BuildGame respectively.
+  """
+
+  @qwasm_repo "https://github.com/GMH-Code/Qwasm.git"
+  @gl4es_repo "https://github.com/ptitSeb/gl4es.git"
+
+  @spec build(String.t()) :: :ok
+  def build(engine_dir) do
+    IO.puts("  Building Qwasm (QuakeSpasm -> WASM)...")
+    check_prerequisites!(["emcc", "git", "make"])
+
+    File.mkdir_p!(engine_dir)
+    tmpdir = Path.join(System.tmp_dir!(), "qwasm_build_#{System.unique_integer([:positive])}")
+
+    try do
+      File.mkdir_p!(tmpdir)
+
+      # Clone Qwasm
+      IO.puts("    Cloning Qwasm...")
+      cmd!("git", ["clone", "--depth=1", @qwasm_repo, "qwasm"], cd: tmpdir)
+      qwasm_dir = Path.join(tmpdir, "qwasm")
+      winquake_dir = Path.join(qwasm_dir, "WinQuake")
+
+      # Build GL4ES
+      gl4es_dir = build_gl4es(tmpdir)
+
+      # Qwasm needs at least a dummy id1/ dir to build
+      id1_dir = Path.join(winquake_dir, "id1")
+      File.mkdir_p!(id1_dir)
+
+      # Build WASM
+      IO.puts("    Building WASM engine (this may take a few minutes)...")
+
+      cmd!(
+        "make",
+        [
+          "-f",
+          "Makefile.emscripten",
+          "-j#{System.schedulers_online()}",
+          "GL4ES_PATH=#{gl4es_dir}"
+        ],
+        cd: winquake_dir
+      )
+
+      for file <- ["index.html", "index.js", "index.wasm"] do
+        src = Path.join(winquake_dir, file)
+
+        if File.exists?(src) do
+          File.cp!(src, Path.join(engine_dir, file))
+          IO.puts("    #{file} (#{format_size(File.stat!(src).size)})")
+        end
+      end
+
+      IO.puts("  Quake engine build complete.")
+    after
+      IO.puts("  Cleaning up temp directory...")
+      File.rm_rf!(tmpdir)
+    end
+
+    :ok
+  end
+
+  defp build_gl4es(tmpdir) do
+    IO.puts("    Cloning and building GL4ES...")
+    cmd!("git", ["clone", "--depth=1", @gl4es_repo, "gl4es"], cd: tmpdir)
+    gl4es_dir = Path.join(tmpdir, "gl4es")
+    gl4es_build = Path.join(gl4es_dir, "build")
+    File.mkdir_p!(gl4es_build)
+
+    cmd!(
+      "emcmake",
+      [
+        "cmake",
+        "..",
+        "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+        "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+        "-DNOX11=ON",
+        "-DNOEGL=ON",
+        "-DSTATICLIB=ON"
+      ],
+      cd: gl4es_build
+    )
+
+    cmd!("make", ["-j#{System.schedulers_online()}"], cd: gl4es_build)
+    gl4es_dir
+  end
+
+  defp check_prerequisites!(commands) do
+    for cmd <- commands do
+      unless System.find_executable(cmd) do
+        raise "Required command '#{cmd}' not found in PATH.\nFor Emscripten: source <emsdk>/emsdk_env.sh"
+      end
+    end
+  end
+
+  defp cmd!(command, args, opts) do
+    cd = Keyword.get(opts, :cd, ".")
+
+    case System.cmd(command, args, cd: cd, stderr_to_stdout: true) do
+      {_output, 0} -> :ok
+      {output, code} -> raise "#{command} failed (exit #{code}):\n#{output}"
+    end
+  end
+
+  defp format_size(bytes) when bytes < 1024, do: "#{bytes} B"
+  defp format_size(bytes) when bytes < 1_048_576, do: "#{Float.round(bytes / 1024, 1)} KB"
+  defp format_size(bytes), do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+end

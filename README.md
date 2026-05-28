@@ -1,0 +1,316 @@
+# retro-wasm-builder
+
+A reproducible build pipeline that compiles classic game engines to
+**WebAssembly** and packages each game with its freeware/shareware data so it
+runs straight in a browser tab. Thirteen titles across six engine families —
+all open source or legally distributable demos — bundled by a single
+`mix arcade.build`.
+
+```
+mix arcade.build
+   ↓
+priv/static/arcade/
+   ├── doom_shareware/      → http://localhost:4001/doom_shareware/
+   ├── freedoom1/           → http://localhost:4001/freedoom1/
+   ├── ...                    (13 self-contained game directories)
+   └── scummvm/             → http://localhost:4001/scummvm/#-p /data/games/bass/ sky
+```
+
+---
+
+## Why does this exist?
+
+There are scattered Emscripten ports of each old engine, but no single place
+that compiles them, fetches the right data, and produces a uniform "drop into
+a web server" layout. This repo is that place. The Elixir-based build is just
+glue around upstream CMake/Make projects — no patches to engines, no forks —
+so anyone with an Emscripten SDK can reproduce the entire set of WASM
+binaries from source.
+
+**Built assets are never committed.** Run `make build` and they appear under
+`priv/static/arcade/`. Clone, build, play.
+
+---
+
+## Quick start
+
+Prerequisites (macOS shown — `apt` package names are similar on Linux):
+
+```bash
+brew install emscripten cmake p7zip
+# Linux: apt install emscripten cmake p7zip-full
+```
+
+Elixir 1.17+ on OTP 27+ (use `asdf` with the included `.tool-versions`, or
+install however you prefer).
+
+Then:
+
+```bash
+make setup        # mix deps.get + compile
+make build        # build everything (~10-15 min, ~500 MB on disk when done)
+make serve        # static server with cross-origin isolation, port 4001
+```
+
+Open `http://localhost:4001/doom_shareware/` (or any other game id).
+
+### Build only what you need
+
+```bash
+make build.halflife    # fastest (~1 min, no compilation — pre-built WASM from npm)
+make build.doom        # 7 titles, ~5 min
+make build.quake       # 2 titles, includes LibreQuake (~186 MB data)
+make build.quake2
+make build.wolf3d
+make build.scummvm     # 6 adventures, slowest build (compiles ScummVM from source)
+```
+
+`make help` lists all 19 targets.
+
+---
+
+## The catalog
+
+All thirteen titles are **legal to redistribute** under the terms accepted by
+the original rights holders — either FOSS, public demos, or commercial games
+explicitly released as freeware by their authors. The build downloads game
+data from public sources at build time.
+
+### DOOM family — engine: Dwasm (PrBoom+ → WASM)
+
+| ID                 | Title                              | Year | Status                       |
+|--------------------|------------------------------------|------|------------------------------|
+| `doom_shareware`   | DOOM — Knee-Deep in the Dead       | 1993 | id Software shareware episode |
+| `freedoom1`        | Freedoom: Phase 1                  | —    | FOSS (BSD), DOOM-compatible IWAD |
+| `freedoom2`        | Freedoom: Phase 2                  | —    | FOSS (BSD), DOOM II-compatible IWAD |
+| `freedm`           | FreeDM                             | —    | FOSS (BSD), deathmatch IWAD  |
+| `chex_quest`       | Chex Quest                         | 1996 | Freeware (Ralston Foods promo, cleared by authors) |
+| `hacx`             | HacX: Twitch 'n Kill               | 1997 | Released as freeware by Banjo Software |
+| `rekkr`            | REKKR: Sunken Land                 | 2018 | Standalone freeware release  |
+
+All seven share a single Dwasm engine binary; only the IWADs differ.
+
+### Quake family — engine: Qwasm (QuakeSpasm → WASM)
+
+| ID                | Title                                | Year | Status |
+|-------------------|--------------------------------------|------|--------|
+| `quake_shareware` | Quake — Dimension of the Doomed (E1) | 1996 | id Software shareware episode |
+| `librequake`      | LibreQuake                           | —    | FOSS (GPL), Quake-compatible PAK |
+
+### Quake II — engine: Qwasm2 (Yamagi Quake II → WASM)
+
+| ID                 | Title             | Year | Status |
+|--------------------|-------------------|------|--------|
+| `quake2_shareware` | Quake II demo     | 1997 | id Software public demo (`q2-314-demo-x86.exe`) |
+
+Side modules (renderers + game logic) ship as separate `.wasm` blobs:
+`ref_soft.wasm`, `ref_gl1.wasm`, `ref_gles3.wasm`, `game_baseq2.wasm`.
+
+### Wolfenstein 3D — engine: ECWolf-JS
+
+| ID               | Title                          | Year | Status |
+|------------------|--------------------------------|------|--------|
+| `wolfenstein_3d` | Wolfenstein 3D — Escape from Castle Wolfenstein | 1992 | id Software / Apogee shareware episode |
+
+### Half-Life — engine: Xash3D-FWGS (no compilation; pre-built npm artifact)
+
+| ID                | Title                | Year | Status |
+|-------------------|----------------------|------|--------|
+| `halflife_uplink` | Half-Life: Uplink    | 1999 | Valve public demo |
+
+The Xash3D engine itself is GPL-3 (FWGS fork). The `delta.lst` network
+encoding file is pulled from Valve's public Half-Life SDK on GitHub because
+the 1999 Uplink demo predates its addition.
+
+### ScummVM adventures — engine: ScummVM (shared, with per-game plugins)
+
+All six were commercial point-and-click adventures whose rights holders
+later released them as freeware. The ScummVM engine itself is GPL-2.
+
+| ID                  | Title                                   | Year | Original studio                  | Freeware since |
+|---------------------|-----------------------------------------|------|----------------------------------|----------------|
+| `scummvm_bass`      | Beneath a Steel Sky                     | 1994 | Revolution Software              | 2003           |
+| `scummvm_drascula`  | Drascula: The Vampire Strikes Back      | 1996 | Alcachofa Soft                   | 2007           |
+| `scummvm_dreamweb`  | Dreamweb                                | 1994 | Creative Reality / Empire        | 2012           |
+| `scummvm_fotaq`     | Flight of the Amazon Queen              | 1995 | Interactive Binary Illusions     | 2004           |
+| `scummvm_lure`      | Lure of the Temptress                   | 1992 | Revolution Software              | 2003           |
+| `scummvm_soltys`    | Soltys                                  | 1995 | Laboratorium Komputerowe Avalon  | 2007           |
+
+ScummVM games share one `scummvm.wasm` binary plus on-demand plugins
+(`plugins/sky.wasm`, `plugins/queen.wasm`, etc) loaded via an HTTP virtual
+filesystem.
+
+---
+
+## How it works
+
+A high-level look at the pipeline (more detail in
+[`docs/arcade-build.md`](docs/arcade-build.md)):
+
+```
+mix arcade.build
+  │
+  ├── BuildDoomEngine    ─ clones Dwasm + GL4ES, builds with emcmake/cmake
+  ├── BuildQuakeEngine   ─ clones Qwasm,  builds with emmake
+  ├── BuildQuake2Engine  ─ clones Qwasm2, builds serially (avoid Makefile race)
+  ├── BuildWolf3dEngine  ─ clones ECWolf-JS, engine + data linked together
+  ├── BuildXashEngine    ─ downloads xash3d-fwgs + hlsdk-portable from npm
+  ├── BuildScummvmEngine ─ clones ScummVM, runs dists/emscripten/build.sh
+  │
+  ├── GameData modules   ─ download IWADs/PAKs/game folders from official sources
+  │                        (libsdl.org, GitHub, Internet Archive, dosgamesarchive,
+  │                         Quake[2]OfficialArchive, drnostromo.com, …)
+  │
+  └── BuildGame          ─ packages each DOOM/Quake game with file_packager.py
+                           (engine artifacts + game-specific data → index.data)
+```
+
+Each engine family has a different packaging strategy — DOOM and Quake share
+one engine binary across multiple games; Quake II, Wolf3D and Xash3D link
+the data into the build; ScummVM serves the data over a per-directory
+`index.json` HTTP filesystem. See the doc for the full breakdown.
+
+---
+
+## Running the games
+
+After `make build`, serve `priv/static/arcade/` as a static directory:
+
+```bash
+make serve        # → http://localhost:4001/
+```
+
+`scripts/serve.py` sets the cross-origin isolation headers
+(`Cross-Origin-Opener-Policy: same-origin` + `Cross-Origin-Embedder-Policy:
+require-corp`) that the DOOM and Quake builds need for `SharedArrayBuffer` /
+pthreads. Any static server with those headers works.
+
+- **DOOM, Quake**: need COOP/COEP headers (use `make serve`, not bare `python3 -m http.server`)
+- **Quake II, Wolf3D, ScummVM, Half-Life**: any static server is fine
+
+Each game's URL is `/<game_id>/`. ScummVM uses URL-fragment arguments to pick
+which game to launch:
+
+```
+http://localhost:4001/scummvm/#-p /data/games/bass/ sky
+http://localhost:4001/scummvm/#-p /data/games/lure/ lure
+```
+
+---
+
+## Hosting the games elsewhere
+
+The output is plain static files. Drop `priv/static/arcade/` behind any
+web server (nginx, Caddy, S3+CloudFront, GitHub Pages) and the games run.
+Two operational notes:
+
+1. **COOP/COEP** must be served for DOOM/Quake. Nginx snippet:
+
+   ```nginx
+   location /arcade/ {
+     add_header Cross-Origin-Opener-Policy "same-origin" always;
+     add_header Cross-Origin-Embedder-Policy "require-corp" always;
+     add_header Cross-Origin-Resource-Policy "same-origin" always;
+   }
+   ```
+
+2. **Compression pays.** The `.wasm` and `.data` files compress well with
+   gzip/brotli. A fully-built tree is ~500 MB on disk but ~120-150 MB over
+   the wire after compression.
+
+---
+
+## Built assets stay local
+
+This repo never ships compiled binaries. `priv/static/arcade/` is in
+`.gitignore`. The reasons:
+
+- Reproducible from source — the build is the source of truth.
+- No multi-GB Git LFS bills.
+- Every release of an upstream engine (PrBoom+, ScummVM, Xash3D, …) can be
+  picked up just by re-running `mix arcade.build`.
+
+If you want to publish binaries, do it through a release artifact, CDN, or
+container image — anything but Git history.
+
+---
+
+## Tech stack
+
+- **Elixir 1.17+ / OTP 27+** — build orchestration, no runtime dependencies on the games
+- **Emscripten** — `emcc`, `emcmake`, `emmake`, `file_packager.py`
+- **CMake**, **GNU Make**, **gcc/clang** — native build of `prboomx.wad`
+- **Python 3** — Emscripten's `file_packager.py`
+- **p7zip**, **curl**, **unzip**, **tar** — game-data extraction
+- **Jason** — only Elixir Hex dependency (used to generate ScummVM's
+  `index.json` HTTPFS manifests)
+
+---
+
+## Credits & upstream projects
+
+This repo doesn't author any of the engines — it only orchestrates their
+builds. All credit for the WASM porting work belongs upstream:
+
+- [PrBoom+](https://github.com/coelckers/prboom-plus) — original DOOM port
+- [Dwasm](https://github.com/GMH-Code/Dwasm) — PrBoom+ → WebAssembly
+- [QuakeSpasm](https://github.com/sezero/quakespasm) — Quake source port
+- [Qwasm](https://github.com/GMH-Code/Qwasm) — QuakeSpasm → WebAssembly
+- [Yamagi Quake II](https://github.com/yquake2/yquake2) — Quake II source port
+- [Qwasm2](https://github.com/GMH-Code/Qwasm2) — Yamagi Quake II → WebAssembly
+- [ECWolf](https://maniacsvault.net/ecwolf/) — modern Wolfenstein 3D source port
+- [ECWolf-JS](https://github.com/GMH-Code/ECWolf-JS) — ECWolf → WebAssembly
+- [Xash3D-FWGS](https://github.com/FWGS/xash3d-fwgs) — Half-Life-compatible engine
+- [hlsdk-portable](https://github.com/FWGS/hlsdk-portable) — portable Half-Life SDK
+- [ScummVM](https://github.com/scummvm/scummvm) — adventure-game engine
+- [GL4ES](https://github.com/ptitSeb/gl4es) — OpenGL → GLES translation layer
+- [fflate](https://github.com/101arrowz/fflate) — small ZIP decompression in JS
+- [Freedoom](https://freedoom.github.io/), [LibreQuake](https://github.com/MissLavender-LQ/LibreQuake) — FOSS asset replacements
+- [HacX](http://www.drnostromo.com/hacx/) and [REKKR](https://manbitesshark.com/) — DOOM total conversions
+
+Massive thanks to **Greg Hardham (GMH-Code)** in particular, whose
+Dwasm / Qwasm / Qwasm2 / ECWolf-JS work covers most of the catalog.
+
+---
+
+## Legal
+
+Every game data source the builder downloads is either:
+
+- **FOSS** (Freedoom, FreeDM, LibreQuake — explicit free licenses), or
+- **A public shareware/demo episode** distributed by the original rights
+  holder for unlimited redistribution (DOOM E1, Quake E1, Quake II demo,
+  Wolfenstein 3D E1, Half-Life: Uplink), or
+- **Commercial games released as freeware** by their authors (Chex Quest,
+  HacX, REKKR, all six ScummVM adventures).
+
+Engines are FOSS (BSD / GPL / LGPL / MPL depending on the upstream — see
+each project's repo for terms).
+
+If you operate a public deployment and a rights holder ever objects to a
+specific title, removing it is as simple as deleting the entry from
+`build.ex` and re-running the build.
+
+---
+
+## License
+
+The Elixir code in this repository (build orchestration, download modules,
+HTML shells written here) is released under the MIT License — see
+[LICENSE](LICENSE).
+
+Engines and game data retain their respective upstream licenses.
+
+---
+
+## Contributing
+
+Adding a new game is mechanical:
+
+1. Add a downloader module in `lib/mix/tasks/arcade/game_data/new_game.ex`
+2. Register it in `lib/mix/tasks/arcade/build.ex` under the matching engine list
+3. Run `mix arcade.build --only <family>` to verify
+
+The pattern follows the existing modules closely — pick one whose data
+source resembles yours (gzip-wrapped WAD, GitHub release ZIP, 7z self-extracting
+exe, npm tarball) and adapt.
