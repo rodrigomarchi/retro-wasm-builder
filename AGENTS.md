@@ -1,0 +1,30 @@
+# AGENTS.md — retro-wasm-builder
+
+Compiles classic game engines to WebAssembly and packages each game with its legally
+distributable data into `priv/static/arcade/<game>/` — thirteen titles, six engine families.
+The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
+**no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
+
+## The gate
+
+`make lint` (format check) and `make test` before any commit — the test suite is empty today
+(0 tests), so the real proof of a change is the build. A change to how a family builds is
+proven by `make build.<family>` and playing it under `make serve` (port 4001).
+
+## Rules
+
+- **Built assets are never committed.** `priv/static/arcade/` is generated (~1 GB, gitignored);
+  `make build` or `make build.<family>` recreates it.
+- **Only redistributable data.** Every title is FOSS, a public demo, or freeware released by its
+  rights holder; data is downloaded from public sources at build time. A new title needs that
+  status established before any code.
+- **Serve locally with `make serve`**, which sends COOP/COEP headers; `README.md` says DOOM and
+  Quake need them. Checked 2026-10-08: `static.retrohexchat.app` sends neither header and DOOM
+  runs there anyway — so the claim holds at most for some engines. Verify before relying on it.
+- `.tool-versions` pins Erlang/Elixir; `emcc` (Emscripten), `cmake` and `p7zip` are required.
+
+## Where the output goes
+
+`../retro_hex_chat_infra` → `make deploy-static-arcade-moon` uploads `priv/static/arcade/` to
+`static.retrohexchat.app/arcade`, which the app's `/play/arcade/<game>` redirects to. Run
+`make dry-run-static-arcade-moon` there first.
