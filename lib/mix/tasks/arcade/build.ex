@@ -22,6 +22,7 @@ defmodule Mix.Tasks.Arcade.Build do
   5. Download Xash3D engine (pre-compiled WASM from npm) + Half-Life data
   6. Download game data for each game
   7. Package each game: engine + game data → per-game directory
+  8. Add the on-screen touch pad to every game's index.html (`mix arcade.touch_pad`)
 
   ## Usage
 
@@ -45,7 +46,8 @@ defmodule Mix.Tasks.Arcade.Build do
     BuildScummvmEngine,
     BuildWolf3dEngine,
     BuildXashEngine,
-    HttpIndex
+    HttpIndex,
+    TouchPad
   }
 
   alias Mix.Tasks.Arcade.GameData.{
@@ -166,6 +168,9 @@ defmodule Mix.Tasks.Arcade.Build do
 
     try do
       build_selected_engines(only, skip_engines, tmpdir, wads_dir, arcade_dir)
+
+      IO.puts("\n── Touch pad ──")
+      TouchPad.install_all(arcade_dir)
     after
       IO.puts("\n  Cleaning up temp directory...")
       File.rm_rf!(tmpdir)

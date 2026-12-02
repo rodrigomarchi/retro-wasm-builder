@@ -1,0 +1,438 @@
+/*
+ * RetroHexChat Arcade touch pad.
+ *
+ * Injected into every game's index.html by `mix arcade.touch_pad` (see
+ * lib/mix/tasks/arcade/touch_pad.ex). The engines are untouched: on a touch
+ * device this script lays the game picture out to fill the screen and draws an
+ * on-screen pad whose buttons dispatch real KeyboardEvents — the same events a
+ * physical keyboard produces, which Emscripten's SDL2 reads from `window`.
+ *
+ * On a desktop with a mouse nothing happens: the pad is only built when the
+ * primary pointer is coarse, or on the first real touch.
+ *
+ * The <script> tag carries `data-profile`, one of the PROFILES below.
+ */
+(function () {
+  "use strict";
+
+  var script = document.currentScript;
+  var profileName = (script && script.getAttribute("data-profile")) || "";
+
+  // [key, code, keyCode, location]
+  var KEYS = {
+    up: ["ArrowUp", "ArrowUp", 38, 0],
+    down: ["ArrowDown", "ArrowDown", 40, 0],
+    left: ["ArrowLeft", "ArrowLeft", 37, 0],
+    right: ["ArrowRight", "ArrowRight", 39, 0],
+    ctrl: ["Control", "ControlLeft", 17, 1],
+    alt: ["Alt", "AltLeft", 18, 1],
+    shift: ["Shift", "ShiftLeft", 16, 1],
+    space: [" ", "Space", 32, 0],
+    enter: ["Enter", "Enter", 13, 0],
+    esc: ["Escape", "Escape", 27, 0],
+    tab: ["Tab", "Tab", 9, 0],
+    y: ["y", "KeyY", 89, 0],
+    w: ["w", "KeyW", 87, 0],
+    a: ["a", "KeyA", 65, 0],
+    s: ["s", "KeyS", 83, 0],
+    d: ["d", "KeyD", 68, 0],
+    f5: ["F5", "F5", 116, 0]
+  };
+
+  // A button: [label, keys (pressed together, in order), style].
+  // style: "hold" (default) = down while touched; "toggle" = latches on/off.
+  var FPS_MOVE = { up: ["up"], down: ["down"], left: ["left"], right: ["right"] };
+
+  var PROFILES = {
+    // Dwasm's m_misc.c defaults: W/S walk, Left/Right turn, A/D strafe,
+    // Ctrl fire, Space use, Shift run; menus move with Up/Down. So the pad's
+    // up/down press both (an arrow is unbound in game, a letter in menus).
+    doom: {
+      aspect: "canvas",
+      dpad: { up: ["up", "w"], down: ["down", "s"], left: ["left"], right: ["right"] },
+      actions: [
+        ["Fire", ["ctrl"], "big"],
+        ["Use", ["space"]],
+        ["\u25C0 Step", ["a"]],
+        ["Step \u25B6", ["d"]],
+        ["Run", ["shift"], "toggle"]
+      ],
+      system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Map", ["tab"]], ["Y", ["y"]]]
+    },
+    // ECWolf defaults: arrows, Ctrl fire, Space open, Alt strafe, Shift run.
+    wolf3d: {
+      aspect: "canvas",
+      dpad: FPS_MOVE,
+      actions: [
+        ["Fire", ["ctrl"], "big"],
+        ["Open", ["space"]],
+        ["Strafe", ["alt"]],
+        ["Run", ["shift"], "toggle"]
+      ],
+      system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Y", ["y"]]]
+    },
+    // id1 default.cfg: arrows, CTRL +attack, SPACE +jump, ALT +strafe, SHIFT +speed.
+    quake: {
+      aspect: "canvas",
+      dpad: FPS_MOVE,
+      actions: [
+        ["Fire", ["ctrl"], "big"],
+        ["Jump", ["space"]],
+        ["Strafe", ["alt"]],
+        ["Run", ["shift"], "toggle"]
+      ],
+      system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Y", ["y"]]]
+    },
+    // Yamagi Quake II baseq2 default.cfg: arrows, CTRL +attack, SPACE +moveup.
+    quake2: {
+      aspect: "canvas",
+      dpad: FPS_MOVE,
+      actions: [
+        ["Fire", ["ctrl"], "big"],
+        ["Jump", ["space"]],
+        ["Strafe", ["alt"]],
+        ["Run", ["shift"], "toggle"]
+      ],
+      system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Y", ["y"]]]
+    },
+    // Half-Life default.cfg: arrows, ENTER +attack, TAB +use, SPACE +jump,
+    // CTRL +duck, ALT +strafe. The engine sizes its canvas to the CSS box.
+    halflife: {
+      aspect: 4 / 3,
+      resizes: true,
+      dpad: FPS_MOVE,
+      actions: [
+        ["Fire", ["enter"], "big"],
+        ["Use", ["tab"]],
+        ["Jump", ["space"]],
+        ["Duck", ["ctrl"]]
+      ],
+      system: [["Esc", ["esc"]], ["Strafe", ["alt"]], ["Run", ["shift"], "toggle"]]
+    },
+    // Point-and-click: taps on the picture are clicks already. Esc skips
+    // cut-scenes, Ctrl+F5 opens ScummVM's global menu (save/load/quit).
+    scummvm: {
+      aspect: "canvas",
+      dpad: null,
+      actions: [],
+      system: [["Esc", ["esc"]], ["Menu", ["ctrl", "f5"]]]
+    }
+  };
+
+  var profile = PROFILES[profileName];
+  if (!profile) return;
+
+  var MIN_PRESS_MS = 90;
+  var enabled = false;
+
+  function coarsePointer() {
+    return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  }
+
+  if (coarsePointer()) {
+    enable();
+  } else {
+    window.addEventListener("touchstart", enable, { capture: true, passive: true, once: true });
+  }
+
+  function enable() {
+    if (enabled) return;
+    enabled = true;
+
+    if (document.body) build();
+    else document.addEventListener("DOMContentLoaded", build);
+  }
+
+  // ---------------------------------------------------------------------
+  // Keyboard events
+  // ---------------------------------------------------------------------
+
+  var down = {}; // key name -> press count
+  var downAt = {};
+
+  function modifiers() {
+    return { ctrlKey: !!down.ctrl, altKey: !!down.alt, shiftKey: !!down.shift };
+  }
+
+  function dispatch(type, name) {
+    var k = KEYS[name];
+    var m = modifiers();
+    var ev = new KeyboardEvent(type, {
+      key: k[0],
+      code: k[1],
+      location: k[3],
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: m.ctrlKey,
+      altKey: m.altKey,
+      shiftKey: m.shiftKey
+    });
+    // Emscripten's SDL2 still reads the legacy fields.
+    Object.defineProperty(ev, "keyCode", { get: function () { return k[2]; } });
+    Object.defineProperty(ev, "which", { get: function () { return k[2]; } });
+    Object.defineProperty(ev, "charCode", { get: function () { return 0; } });
+    document.dispatchEvent(ev);
+  }
+
+  function press(name) {
+    down[name] = (down[name] || 0) + 1;
+    if (down[name] === 1) {
+      downAt[name] = Date.now();
+      dispatch("keydown", name);
+    }
+  }
+
+  function release(name) {
+    if (!down[name]) return;
+    // A quick tap must outlast an engine tic, or the game never sees it.
+    var wait = MIN_PRESS_MS - (Date.now() - downAt[name]);
+    if (wait > 0) {
+      setTimeout(function () { release(name); }, wait);
+      return;
+    }
+    down[name] -= 1;
+    if (down[name] === 0) dispatch("keyup", name);
+  }
+
+  function releaseAll() {
+    Object.keys(down).forEach(function (name) {
+      if (down[name] > 0) {
+        down[name] = 0;
+        dispatch("keyup", name);
+      }
+    });
+    var lit = document.querySelectorAll(".rhc-pad .rhc-on");
+    for (var i = 0; i < lit.length; i++) lit[i].classList.remove("rhc-on");
+  }
+
+  // ---------------------------------------------------------------------
+  // Pad
+  // ---------------------------------------------------------------------
+
+  var pad, canvas;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function button(spec, cls) {
+    var b = el("button", "rhc-btn " + (cls || "") + (spec[2] === "big" ? " rhc-big" : ""), spec[0]);
+    b.type = "button";
+    b.setAttribute("data-keys", spec[1].join("+"));
+    var keys = spec[1];
+
+    if (spec[2] === "toggle") {
+      var on = false;
+      b.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        on = !on;
+        b.classList.toggle("rhc-on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        keys.forEach(on ? press : release);
+      });
+      return b;
+    }
+
+    var active = {};
+    b.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (b.setPointerCapture) b.setPointerCapture(e.pointerId);
+      active[e.pointerId] = true;
+      b.classList.add("rhc-on");
+      keys.forEach(press);
+    });
+    function up(e) {
+      if (!active[e.pointerId]) return;
+      delete active[e.pointerId];
+      if (Object.keys(active).length === 0) b.classList.remove("rhc-on");
+      keys.slice().reverse().forEach(release);
+    }
+    b.addEventListener("pointerup", up);
+    b.addEventListener("pointercancel", up);
+    b.addEventListener("lostpointercapture", up);
+    return b;
+  }
+
+  function dpad(map) {
+    var d = el("div", "rhc-dpad");
+    d.setAttribute("role", "group");
+    d.setAttribute("aria-label", "Direction pad");
+    var arrows = { up: "▲", down: "▼", left: "◀", right: "▶" };
+    Object.keys(arrows).forEach(function (dir) {
+      d.appendChild(el("span", "rhc-arrow rhc-" + dir, arrows[dir]));
+    });
+    d.appendChild(el("span", "rhc-hub"));
+
+    var current = []; // directions held
+    var pointer = null;
+
+    function directions(e) {
+      var r = d.getBoundingClientRect();
+      var dx = e.clientX - (r.left + r.width / 2);
+      var dy = e.clientY - (r.top + r.height / 2);
+      var dead = r.width * 0.12;
+      if (dx * dx + dy * dy < dead * dead) return [];
+      // 8 sectors: a diagonal holds two directions (walk + turn).
+      var a = Math.atan2(dy, dx) * 180 / Math.PI; // 0 = right, 90 = down
+      var out = [];
+      if (a > -67.5 && a < 67.5) out.push("right");
+      if (a > 22.5 && a < 157.5) out.push("down");
+      if (a > 112.5 || a < -112.5) out.push("left");
+      if (a > -157.5 && a < -22.5) out.push("up");
+      return out;
+    }
+
+    function set(dirs) {
+      current.forEach(function (dir) {
+        if (dirs.indexOf(dir) < 0) {
+          map[dir].slice().reverse().forEach(release);
+          d.classList.remove("rhc-" + dir + "-on");
+        }
+      });
+      dirs.forEach(function (dir) {
+        if (current.indexOf(dir) < 0) {
+          map[dir].forEach(press);
+          d.classList.add("rhc-" + dir + "-on");
+        }
+      });
+      current = dirs;
+    }
+
+    d.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (pointer !== null) return;
+      pointer = e.pointerId;
+      if (d.setPointerCapture) d.setPointerCapture(e.pointerId);
+      set(directions(e));
+    });
+    d.addEventListener("pointermove", function (e) {
+      if (e.pointerId === pointer) set(directions(e));
+    });
+    function end(e) {
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      set([]);
+    }
+    d.addEventListener("pointerup", end);
+    d.addEventListener("pointercancel", end);
+    d.addEventListener("lostpointercapture", end);
+    return d;
+  }
+
+  function build() {
+    canvas = document.getElementById("canvas");
+    document.documentElement.classList.add("rhc-touch");
+
+    pad = el("div", "rhc-pad");
+    pad.setAttribute("data-profile", profileName);
+    if (profile.dpad) pad.appendChild(dpad(profile.dpad));
+
+    if (profile.actions.length) {
+      var actions = el("div", "rhc-actions");
+      profile.actions.forEach(function (spec) { actions.appendChild(button(spec)); });
+      pad.appendChild(actions);
+    }
+
+    var system = el("div", "rhc-system");
+    profile.system.forEach(function (spec) { system.appendChild(button(spec, "rhc-small")); });
+    pad.appendChild(system);
+
+    // No long-press menu, no double-tap zoom, no compatibility mouse events
+    // reaching the engine's document-level mouse listeners.
+    pad.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
+    pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+    document.body.appendChild(pad);
+
+    window.addEventListener("blur", releaseAll);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) releaseAll();
+    });
+
+    window.addEventListener("resize", scheduleLayout);
+    window.addEventListener("orientationchange", scheduleLayout);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleLayout);
+    if (canvas && window.MutationObserver) {
+      new MutationObserver(scheduleLayout).observe(canvas, { attributes: true, attributeFilter: ["width", "height"] });
+    }
+    layout();
+  }
+
+  // ---------------------------------------------------------------------
+  // Layout: the picture as large as the screen allows, the pad around it
+  // ---------------------------------------------------------------------
+
+  var pending = false;
+  var lastBox = "";
+
+  function scheduleLayout(e) {
+    if (e && e.rhcSynthetic) return;
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () {
+      pending = false;
+      layout();
+    });
+  }
+
+  function aspect() {
+    if (typeof profile.aspect === "number") return profile.aspect;
+    if (profile.aspect === "canvas" && canvas && canvas.width > 0 && canvas.height > 0) {
+      return canvas.width / canvas.height;
+    }
+    return null; // fill
+  }
+
+  function layout() {
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var portrait = vh >= vw;
+    var root = document.documentElement;
+    root.classList.toggle("rhc-portrait", portrait);
+    root.classList.toggle("rhc-landscape", !portrait);
+
+    // Room the pad needs: below the picture when upright, beside it (the
+    // pad may overlap the picture's edges, never its middle) when on its side.
+    var area;
+    if (portrait) {
+      var reserve = profile.dpad ? Math.min(Math.max(vh * 0.4, 240), 360) : 72;
+      area = { x: 0, y: 0, w: vw, h: Math.max(vh - reserve, vh * 0.35) };
+    } else {
+      // Each side keeps room for a column of thumb buttons; on wide phones
+      // the picture's own height is the limit and this costs nothing.
+      var side = profile.dpad ? Math.min(96, vw * 0.15) : 0;
+      area = { x: side, y: 0, w: vw - 2 * side, h: vh };
+    }
+
+    var r = aspect();
+    var w = area.w;
+    var h = area.h;
+    if (r) {
+      if (w / h > r) w = h * r;
+      else h = w / r;
+    }
+    w = Math.floor(w);
+    h = Math.floor(h);
+    var x = Math.round(area.x + (area.w - w) / 2);
+    var y = Math.round(portrait ? area.y : area.y + (area.h - h) / 2);
+
+    root.style.setProperty("--rhc-x", x + "px");
+    root.style.setProperty("--rhc-y", y + "px");
+    root.style.setProperty("--rhc-w", w + "px");
+    root.style.setProperty("--rhc-h", h + "px");
+    root.style.setProperty("--rhc-below", vh - (y + h) + "px");
+
+    var box = [x, y, w, h].join(",");
+    if (profile.resizes && box !== lastBox) {
+      // Engines that size their framebuffer to the canvas' CSS box (SDL's
+      // resizable windows) only re-read it on a window resize.
+      var ev = new Event("resize");
+      ev.rhcSynthetic = true;
+      window.dispatchEvent(ev);
+    }
+    lastBox = box;
+  }
+})();

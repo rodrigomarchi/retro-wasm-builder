@@ -1,0 +1,235 @@
+/*
+ * RetroHexChat Arcade touch pad — see touchpad.js. Every rule is scoped to
+ * html.rhc-touch, which touchpad.js sets only on touch devices, so desktop
+ * pages render exactly as the engine's own shell draws them.
+ */
+html.rhc-touch,
+html.rhc-touch body {
+  overflow: hidden !important;
+  height: 100% !important;
+  margin: 0 !important;
+  background: #000 !important;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.rhc-touch canvas#canvas {
+  position: fixed !important;
+  left: var(--rhc-x) !important;
+  top: var(--rhc-y) !important;
+  width: var(--rhc-w) !important;
+  height: var(--rhc-h) !important;
+  margin: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  z-index: 1;
+}
+
+.rhc-pad {
+  --rhc-neon: #33f0ff;
+  --rhc-hot: #ff3fd8;
+  --rhc-ink: #e8fbff;
+  --rhc-glass: rgba(8, 10, 32, 0.42);
+  --rhc-lit: rgba(51, 240, 255, 0.55);
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  font: bold 13px/1 "Courier New", Courier, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rhc-ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.rhc-pad .rhc-btn,
+.rhc-pad .rhc-dpad {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rhc-pad .rhc-btn {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 6px;
+  margin: 0;
+  border: 2px solid var(--rhc-neon);
+  border-radius: 10px;
+  background: var(--rhc-glass);
+  color: var(--rhc-ink);
+  font: inherit;
+  text-transform: inherit;
+  text-shadow: 0 0 4px var(--rhc-neon);
+  box-shadow: 0 0 6px rgba(51, 240, 255, 0.45), inset 0 0 6px rgba(51, 240, 255, 0.25);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.rhc-pad .rhc-btn.rhc-big {
+  min-width: 76px;
+  min-height: 76px;
+  border-color: var(--rhc-hot);
+  border-radius: 50%;
+  font-size: 15px;
+  text-shadow: 0 0 4px var(--rhc-hot);
+  box-shadow: 0 0 8px rgba(255, 63, 216, 0.5), inset 0 0 8px rgba(255, 63, 216, 0.3);
+}
+
+.rhc-pad .rhc-btn.rhc-small {
+  min-width: 52px;
+  min-height: 48px;
+  font-size: 12px;
+}
+
+.rhc-pad .rhc-btn.rhc-on {
+  background: var(--rhc-lit);
+  color: #001018;
+  text-shadow: none;
+}
+
+.rhc-pad .rhc-btn.rhc-big.rhc-on {
+  background: rgba(255, 63, 216, 0.6);
+}
+
+/* D-pad: one disc, eight directions (a diagonal walks and turns). */
+.rhc-pad .rhc-dpad {
+  position: absolute;
+  width: 152px;
+  height: 152px;
+  border: 2px solid var(--rhc-neon);
+  border-radius: 50%;
+  background: var(--rhc-glass);
+  box-shadow: 0 0 8px rgba(51, 240, 255, 0.45), inset 0 0 10px rgba(51, 240, 255, 0.25);
+}
+
+.rhc-pad .rhc-arrow {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  line-height: 48px;
+  text-align: center;
+  font-size: 22px;
+  color: var(--rhc-neon);
+  text-shadow: 0 0 5px var(--rhc-neon);
+  border-radius: 8px;
+}
+
+.rhc-pad .rhc-up { left: 50%; top: 4px; margin-left: -24px; }
+.rhc-pad .rhc-down { left: 50%; bottom: 4px; margin-left: -24px; }
+.rhc-pad .rhc-left { top: 50%; left: 4px; margin-top: -24px; }
+.rhc-pad .rhc-right { top: 50%; right: 4px; margin-top: -24px; }
+
+.rhc-pad .rhc-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 2px solid var(--rhc-hot);
+  border-radius: 50%;
+}
+
+.rhc-pad .rhc-up-on .rhc-up,
+.rhc-pad .rhc-down-on .rhc-down,
+.rhc-pad .rhc-left-on .rhc-left,
+.rhc-pad .rhc-right-on .rhc-right {
+  background: var(--rhc-lit);
+  color: #001018;
+  text-shadow: none;
+}
+
+.rhc-pad .rhc-actions {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 10px;
+  align-items: center;
+  justify-items: center;
+}
+
+.rhc-pad .rhc-system {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+}
+
+/* Upright: picture on top, pad in the band below it. */
+html.rhc-portrait .rhc-pad .rhc-dpad {
+  left: calc(14px + env(safe-area-inset-left));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+html.rhc-portrait .rhc-pad .rhc-actions {
+  right: calc(14px + env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+html.rhc-portrait .rhc-pad .rhc-system {
+  left: 0;
+  right: 0;
+  justify-content: center;
+  top: calc(var(--rhc-y) + var(--rhc-h) + 10px);
+}
+
+html.rhc-portrait .rhc-pad[data-profile="scummvm"] .rhc-system {
+  top: auto;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+/* On its side: picture in the middle, pad at the edges. */
+html.rhc-landscape .rhc-pad .rhc-dpad {
+  left: calc(10px + env(safe-area-inset-left));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+html.rhc-landscape .rhc-pad .rhc-actions {
+  right: calc(10px + env(safe-area-inset-right));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+html.rhc-landscape .rhc-pad .rhc-system {
+  left: calc(10px + env(safe-area-inset-left));
+  top: calc(10px + env(safe-area-inset-top));
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+}
+
+html.rhc-landscape .rhc-pad .rhc-actions {
+  gap: 8px;
+}
+
+html.rhc-landscape .rhc-pad .rhc-btn {
+  min-width: 52px;
+  min-height: 52px;
+  font-size: 11px;
+}
+
+html.rhc-landscape .rhc-pad .rhc-btn.rhc-big {
+  min-width: 60px;
+  min-height: 60px;
+  font-size: 13px;
+}
+
+html.rhc-landscape .rhc-pad .rhc-btn.rhc-small {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 11px;
+}
+
+html.rhc-landscape .rhc-pad .rhc-dpad {
+  width: 136px;
+  height: 136px;
+}

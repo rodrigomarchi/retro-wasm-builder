@@ -7,9 +7,10 @@ The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/M
 
 ## The gate
 
-`make lint` (format check) and `make test` before any commit — the test suite is empty today
-(0 tests), so the real proof of a change is the build. A change to how a family builds is
-proven by `make build.<family>` and playing it under `make serve` (port 4001).
+`make lint` (format check) and `make test` before any commit — the tests cover only the touch
+pad injection (`test/mix/tasks/arcade/touch_pad_test.exs`), so the real proof of a change is
+the build. A change to how a family builds is proven by `make build.<family>` and playing it
+under `make serve` (port 4001).
 
 ## Rules
 
@@ -22,6 +23,15 @@ proven by `make build.<family>` and playing it under `make serve` (port 4001).
   Quake need them. Checked 2026-10-08: `static.retrohexchat.app` sends neither header and DOOM
   runs there anyway — so the claim holds at most for some engines. Verify before relying on it.
 - `.tool-versions` pins Erlang/Elixir; `emcc` (Emscripten), `cmake` and `p7zip` are required.
+
+## Phone touch pad
+
+`priv/touch_pad/touchpad.{js,css}` (ours, versioned) give every game an on-screen pad and a
+full-screen picture on touch devices; desktop pages are unchanged. `mix arcade.touch_pad`
+(`make touchpad`) copies them beside each game and injects them into its `index.html` between
+`<!-- rhc-touch:begin/end -->` markers — idempotent, run by `mix arcade.build` at the end, and
+re-runnable over a built tree. Key profiles per engine family live in `touchpad.js`; the
+game → profile map in `lib/mix/tasks/arcade/touch_pad.ex`.
 
 ## Where the output goes
 

@@ -1,0 +1,109 @@
+defmodule Mix.Tasks.Arcade.TouchPadTest do
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Arcade.TouchPad
+
+  # Shapes of the shells the engines ship: minified Emscripten (Dwasm, Qwasm)
+  # and the hand-written ones (Quake II, Wolf3D, Half-Life, ScummVM).
+  @minified ~s(<!doctypehtml><html lang=en-us><head><meta charset=utf-8><title>Dwasm</title><style>body{margin:0}</style></head><body><canvas class=emscripten id=canvas tabindex=-1></canvas><script>var Module={}</script><script async src=index.js></script></body></html>)
+
+  @pretty """
+  <!doctype html>
+  <html lang="en-us">
+  <head>
+  <meta charset="utf-8">
+  <title>Half-Life: Uplink</title>
+  </head>
+  <body>
+  <canvas id="canvas" tabindex="-1"></canvas>
+  <script src="fflate.min.js"></script>
+  <script src="raw.js"></script>
+  <script>Xash3D({canvas: document.getElementById("canvas")});</script>
+  </body>
+  </html>
+  """
+
+  describe "inject/3" do
+    for {name, html} <- [minified: @minified, pretty: @pretty] do
+      @html html
+
+      test "inserts the viewport, stylesheet and script once (#{name})" do
+        out = TouchPad.inject(@html, "doom", "v1")
+
+        assert count(out, ~s(<meta name="viewport")) == 1
+        assert count(out, ~s(<link rel="stylesheet" href="touchpad.css?v=v1">)) == 1
+        assert count(out, ~s(<script src="touchpad.js?v=v1" data-profile="doom"></script>)) == 1
+        assert count(out, "<!-- rhc-touch:begin -->") == 2
+        assert count(out, "<!-- rhc-touch:end -->") == 2
+
+        [head, body] = String.split(out, "</head>")
+        assert head =~ "touchpad.css"
+        refute head =~ "touchpad.js"
+        assert body =~ ~r/touchpad\.js[^<]*<\/script><!-- rhc-touch:end --><\/body>/
+      end
+
+      test "is idempotent on a re-run (#{name})" do
+        once = TouchPad.inject(@html, "doom", "v1")
+        assert TouchPad.inject(once, "doom", "v1") == once
+      end
+
+      test "a re-run with a new version or profile replaces the old tags (#{name})" do
+        again = @html |> TouchPad.inject("doom", "v1") |> TouchPad.inject("quake", "v2")
+
+        assert again == TouchPad.inject(@html, "quake", "v2")
+        refute again =~ "v1"
+        refute again =~ ~s(data-profile="doom")
+      end
+
+      test "changes nothing else in the page (#{name})" do
+        out = TouchPad.inject(@html, "doom", "v1")
+        assert TouchPad.strip(out) == @html
+      end
+    end
+
+    test "raises on a page without </head> or </body>" do
+      assert_raise ArgumentError, fn -> TouchPad.inject("<body></body>", "doom", "v1") end
+      assert_raise ArgumentError, fn -> TouchPad.inject("<head></head>", "doom", "v1") end
+    end
+  end
+
+  describe "strip/1" do
+    test "leaves a page without our tags unchanged" do
+      assert TouchPad.strip(@minified) == @minified
+      assert TouchPad.strip(@pretty) == @pretty
+      refute TouchPad.injected?(@pretty)
+    end
+  end
+
+  describe "install/2" do
+    @tag :tmp_dir
+    test "copies the assets beside the game and injects them", %{tmp_dir: dir} do
+      File.write!(Path.join(dir, "index.html"), @minified)
+
+      :ok = TouchPad.install(dir, "doom_shareware")
+      first = File.read!(Path.join(dir, "index.html"))
+      :ok = TouchPad.install(dir, "doom_shareware")
+
+      assert File.read!(Path.join(dir, "index.html")) == first
+      assert TouchPad.injected?(first)
+      assert first =~ ~s(data-profile="doom")
+      assert File.regular?(Path.join(dir, "touchpad.js"))
+      assert File.regular?(Path.join(dir, "touchpad.css"))
+      assert TouchPad.strip(first) == @minified
+    end
+  end
+
+  describe "profiles/0" do
+    test "covers every packaged title and names a profile touchpad.js defines" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+
+      for {_game, profile} <- TouchPad.profiles() do
+        assert js =~ ~r/^    #{profile}: \{/m, "touchpad.js has no #{profile} profile"
+      end
+
+      assert map_size(TouchPad.profiles()) == 13
+    end
+  end
+
+  defp count(haystack, needle), do: length(String.split(haystack, needle)) - 1
+end

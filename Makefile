@@ -1,6 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
-        build.skip-engines \
+        build.skip-engines touchpad \
         serve \
         format format.check test lint
 
@@ -51,6 +51,9 @@ build.scummvm: ## Build only ScummVM adventures (6 titles)
 
 build.skip-engines: ## Re-package games reusing existing engine binaries
 	mix arcade.build --skip-engines
+
+touchpad: ## Re-apply the phone touch pad to the built games (no engine rebuild)
+	mix arcade.touch_pad
 
 # ---------------------------------------------------------------------
 # Serve
