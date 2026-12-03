@@ -92,7 +92,7 @@ and run under any plain static server.
 mix arcade.build (orchestrator)
   │
   ├── BuildDoomEngine     → compiles Dwasm (PrBoom+ → WASM, shared by 7 games)
-  ├── BuildQuakeEngine    → compiles Qwasm (QuakeSpasm → WASM, shared by 2 games)
+  ├── BuildQuakeEngine    → compiles Qwasm (WinQuake/GLQuake 1.09 → WASM, shared by 2 games)
   ├── BuildQuake2Engine   → compiles Qwasm2 (Yamagi Quake II → WASM, embeds data)
   ├── BuildWolf3dEngine   → compiles ECWolf-JS (engine + data linked together)
   ├── BuildXashEngine     → downloads Xash3D pre-built WASM from npm + Half-Life data

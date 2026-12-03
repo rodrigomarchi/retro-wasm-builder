@@ -51,6 +51,22 @@ defmodule Mix.Tasks.Arcade.GameData.LibreQuake do
     :ok
   end
 
+  @doc """
+  The engine command line baked into the LibreQuake page.
+
+  - `-game lq1`: the data lives in lq1/ (a gamedir of its own, so its
+    config.cfg and saves don't mix with Quake shareware's id1/ on the same
+    origin); without it Qwasm finds no gfx.wad.
+  - `-heapsize 65536`: Qwasm's default 16 MB hunk can't hold LibreQuake's
+    maps ("Hunk_Alloc: failed"); 32 MB loads the largest that run, 64 MB is
+    the margin.
+  - `+map start`: skips quake.rc's attract demos — demo1 (lq_e1m4) and demo2
+    (lq_e2m5) are maps past Qwasm's vanilla limits and crash it before the
+    menu shows. start.bsp is LibreQuake's skill-select hub.
+  """
+  @spec args() :: [String.t()]
+  def args, do: ["-game", "lq1", "-heapsize", "65536", "+map", "start"]
+
   @spec data_dirs() :: [String.t()]
   def data_dirs, do: ["lq1"]
 

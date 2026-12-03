@@ -272,6 +272,13 @@ defmodule Mix.Tasks.Arcade.BuildXashEngine do
               this.FS.writeFile("/rodir/valve/liblist.gam",
                 "game \"Half-Life\"\nstartmap \"hldemo1\"\ntrainmap \"t0a0\"\n"+
                 "gamedll \"dlls/hl.dll\"\n");
+              // Uplink's valve.rc has "//exec default.cfg" commented out (the
+              // 1999 engine ran it itself), so Xash3D falls back to its own
+              // built-in binds: no WASD, CTRL fires, and no key at all for
+              // +use or +duck. valve.rc runs autoexec.cfg, so load the game's
+              // own default.cfg there: WASD/arrows, ENTER/MOUSE1 +attack,
+              // TAB +use, SPACE +jump, CTRL +duck (the touch pad relies on it).
+              this.FS.writeFile("/rodir/valve/autoexec.cfg","exec default.cfg\n");
               // Set up directories
               this.FS.chdir("/rodir");
               this.FS.mkdir("/rwdir");

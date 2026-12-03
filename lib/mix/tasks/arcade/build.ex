@@ -86,7 +86,7 @@ defmodule Mix.Tasks.Arcade.Build do
 
   @quake_games [
     %{id: "quake_shareware", data_module: QuakeShareware, type: :dir},
-    %{id: "librequake", data_module: LibreQuake, type: :dir}
+    %{id: "librequake", data_module: LibreQuake, type: :dir, args: LibreQuake.args()}
   ]
 
   @quake2_games [
@@ -287,7 +287,7 @@ defmodule Mix.Tasks.Arcade.Build do
 
       IO.puts("  Packaging #{game.id}...")
       output_dir = Path.join(arcade_dir, game.id)
-      BuildGame.package(engine_dir, game_data_dir, output_dir)
+      BuildGame.package(engine_dir, game_data_dir, output_dir, args: Map.get(game, :args))
     end
   end
 

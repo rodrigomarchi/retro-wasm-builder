@@ -7,8 +7,8 @@ The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/M
 
 ## The gate
 
-`make lint` (format check) and `make test` before any commit — the tests cover only the touch
-pad injection (`test/mix/tasks/arcade/touch_pad_test.exs`), so the real proof of a change is
+`make lint` (format check) and `make test` before any commit — the tests cover only the page
+injections (touch pad, baked engine args — `test/mix/tasks/arcade/`), so the real proof of a change is
 the build. A change to how a family builds is proven by `make build.<family>` and playing it
 under `make serve` (port 4001).
 

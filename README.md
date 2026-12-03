@@ -90,12 +90,17 @@ data from public sources at build time.
 
 All seven share a single Dwasm engine binary; only the IWADs differ.
 
-### Quake family — engine: Qwasm (QuakeSpasm → WASM)
+### Quake family — engine: Qwasm (id WinQuake/GLQuake 1.09 → WASM)
 
 | ID                | Title                                | Year | Status |
 |-------------------|--------------------------------------|------|--------|
 | `quake_shareware` | Quake — Dimension of the Doomed (E1) | 1996 | id Software shareware episode |
 | `librequake`      | LibreQuake                           | —    | FOSS (GPL), Quake-compatible PAK |
+
+Qwasm keeps the vanilla engine's limits (BSP29 only, 8192 leafs, 256 models,
+600 edicts). LibreQuake v0.09 targets limit-removing ports, so its page starts
+`-game lq1 -heapsize 65536 +map start` (skipping the attract demos, which crash)
+and some of its later maps still exceed those limits.
 
 ### Quake II — engine: Qwasm2 (Yamagi Quake II → WASM)
 
@@ -255,7 +260,7 @@ builds. All credit for the WASM porting work belongs upstream:
 - [PrBoom+](https://github.com/coelckers/prboom-plus) — original DOOM port
 - [Dwasm](https://github.com/GMH-Code/Dwasm) — PrBoom+ → WebAssembly
 - [QuakeSpasm](https://github.com/sezero/quakespasm) — Quake source port
-- [Qwasm](https://github.com/GMH-Code/Qwasm) — QuakeSpasm → WebAssembly
+- [Qwasm](https://github.com/GMH-Code/Qwasm) — WinQuake/GLQuake → WebAssembly
 - [Yamagi Quake II](https://github.com/yquake2/yquake2) — Quake II source port
 - [Qwasm2](https://github.com/GMH-Code/Qwasm2) — Yamagi Quake II → WebAssembly
 - [ECWolf](https://maniacsvault.net/ecwolf/) — modern Wolfenstein 3D source port

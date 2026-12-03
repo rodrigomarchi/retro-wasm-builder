@@ -71,7 +71,9 @@
       ],
       system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Y", ["y"]]]
     },
-    // id1 default.cfg: arrows, CTRL +attack, SPACE +jump, ALT +strafe, SHIFT +speed.
+    // Qwasm's id1/wasm.cfg (run over each game's default.cfg, LibreQuake's
+    // WASD-only one too): arrows move/turn, CTRL +attack, ALT +strafe, and it
+    // runs by default with SHIFT as +walk. SPACE +jump from default.cfg.
     quake: {
       aspect: "canvas",
       dpad: FPS_MOVE,
@@ -79,7 +81,7 @@
         ["Fire", ["ctrl"], "big"],
         ["Jump", ["space"]],
         ["Strafe", ["alt"]],
-        ["Run", ["shift"], "toggle"]
+        ["Walk", ["shift"], "toggle"]
       ],
       system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Y", ["y"]]]
     },
@@ -95,8 +97,11 @@
       ],
       system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Y", ["y"]]]
     },
-    // Half-Life default.cfg: arrows, ENTER +attack, TAB +use, SPACE +jump,
-    // CTRL +duck, ALT +strafe. The engine sizes its canvas to the CSS box.
+    // Half-Life default.cfg (the page's autoexec.cfg runs it; Xash3D's own
+    // fallback binds have CTRL firing and no +use/+duck key): arrows,
+    // ENTER +attack, TAB +use, SPACE +jump, CTRL +duck, ALT +strafe, and
+    // SHIFT +speed, which in Half-Life walks (the menu calls it "Walk").
+    // The engine sizes its canvas to the CSS box.
     halflife: {
       aspect: 4 / 3,
       resizes: true,
@@ -107,7 +112,7 @@
         ["Jump", ["space"]],
         ["Duck", ["ctrl"]]
       ],
-      system: [["Esc", ["esc"]], ["Strafe", ["alt"]], ["Run", ["shift"], "toggle"]]
+      system: [["Esc", ["esc"]], ["Strafe", ["alt"]], ["Walk", ["shift"], "toggle"]]
     },
     // Point-and-click: taps on the picture are clicks already. Esc skips
     // cut-scenes, Ctrl+F5 opens ScummVM's global menu (save/load/quit).
