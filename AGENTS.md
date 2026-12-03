@@ -1,14 +1,14 @@
 # AGENTS.md — retro-wasm-builder
 
 Compiles classic game engines to WebAssembly and packages each game with its legally
-distributable data into `priv/static/arcade/<game>/` — thirteen titles, six engine families.
+distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines.
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
 
 ## The gate
 
 `make lint` (format check) and `make test` before any commit — the tests cover only the page
-injections (touch pad, baked engine args — `test/mix/tasks/arcade/`), so the real proof of a change is
+injections (touch pad, baked engine args, the FTEQW page — `test/mix/tasks/arcade/`), so the real proof of a change is
 the build. A change to how a family builds is proven by `make build.<family>` and playing it
 under `make serve` (port 4001).
 

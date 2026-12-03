@@ -34,7 +34,7 @@ build: ## Build all arcade games (~10-15 min, needs emcc)
 build.doom: ## Build only DOOM-engine games (7 titles)
 	mix arcade.build --only doom
 
-build.quake: ## Build only Quake I games (2 titles)
+build.quake: ## Build only Quake I games (Qwasm + FTEQW)
 	mix arcade.build --only quake
 
 build.quake2: ## Build only Quake II games

@@ -93,7 +93,8 @@ and run under any plain static server.
 mix arcade.build (orchestrator)
   │
   ├── BuildDoomEngine     → compiles Dwasm (PrBoom+ → WASM, shared by 7 games)
-  ├── BuildQuakeEngine    → compiles Qwasm (WinQuake/GLQuake 1.09 → WASM, shared by 2 games)
+  ├── BuildQuakeEngine    → compiles Qwasm (WinQuake/GLQuake 1.09 → WASM, Quake shareware)
+  ├── BuildFteEngine      → compiles FTEQW's web target (LibreQuake: files fetched beside the page)
   ├── BuildQuake2Engine   → compiles Qwasm2 (Yamagi Quake II → WASM, embeds data)
   ├── BuildWolf3dEngine   → compiles ECWolf-JS (engine + data linked together)
   ├── BuildXashEngine     → Xash3D pre-built WASM from npm + hlsdk compiled + Half-Life data
@@ -107,7 +108,7 @@ mix arcade.build (orchestrator)
   │   ├── Hacx            — hacx.wad (drnostromo.com)
   │   ├── Rekkr           — rekkrsa.wad (dosgamesarchive.com)
   │   ├── QuakeShareware  — id1/pak0.pak (QuakeOfficialArchive)
-  │   ├── LibreQuake      — lq1/pak0.pak, lq1/pak1.pak (GitHub)
+  │   ├── LibreQuake      — id1/ paks, configs, music/*.ogg (GitHub)
   │   ├── Quake2Demo      — baseq2/pak0.pak (Quake2OfficialArchive)
   │   ├── Wolf3dShareware — *.WL1 (3D Realms)
   │   ├── HalfLifeUplink  — valve/ files (Valve mirror)
@@ -125,9 +126,10 @@ lib/mix/tasks/arcade/
 ├── build.ex                   # Orchestrator (mix arcade.build)
 ├── build_doom_engine.ex       # Dwasm compiler
 ├── build_quake_engine.ex      # Qwasm compiler
+├── build_fte_engine.ex        # FTEQW compiler + packager (LibreQuake)
 ├── build_quake2_engine.ex     # Qwasm2 compiler (serial build, see comment in source)
 ├── build_wolf3d_engine.ex     # ECWolf-JS compiler
-├── build_xash_engine.ex       # Xash3D downloader (no compilation)
+├── build_xash_engine.ex       # Xash3D (npm engine) + hlsdk compiled from source
 ├── build_scummvm_engine.ex    # ScummVM compiler (shared engine)
 ├── build_scummvm_{bass,drascula,dreamweb,fotaq,lure,soltys}.ex
 ├── build_game.ex              # Per-game packager (file_packager.py)
@@ -147,7 +149,7 @@ lib/mix/tasks/arcade/
 | `hacx`              | HacX: Twitch 'n Kill              | Dwasm      | ~19 MB    |
 | `rekkr`             | REKKR: Sunken Land                | Dwasm      | ~38 MB    |
 | `quake_shareware`   | Quake: Dimension of the Doomed    | Qwasm      | ~18 MB    |
-| `librequake`        | LibreQuake                        | Qwasm      | ~186 MB   |
+| `librequake`        | LibreQuake                        | FTEQW      | ~214 MB   |
 | `quake2_shareware`  | Quake II demo                     | Qwasm2     | ~48 MB    |
 | `wolfenstein_3d`    | Wolfenstein 3D shareware          | ECWolf-JS  | ~2 MB     |
 | `halflife_uplink`   | Half-Life: Uplink demo            | Xash3D     | ~47 MB    |

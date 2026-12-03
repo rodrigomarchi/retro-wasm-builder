@@ -2,7 +2,7 @@
 
 A reproducible build pipeline that compiles classic game engines to
 **WebAssembly** and packages each game with its freeware/shareware data so it
-runs straight in a browser tab. Thirteen titles across six engine families —
+runs straight in a browser tab. Thirteen titles across seven engines —
 all open source or legally distributable demos — bundled by a single
 `mix arcade.build`.
 
@@ -59,7 +59,7 @@ Open `http://localhost:4001/doom_shareware/` (or any other game id).
 ```bash
 make build.halflife    # fastest (~1 min: pre-built engine from npm, game DLLs compiled)
 make build.doom        # 7 titles, ~5 min
-make build.quake       # 2 titles, includes LibreQuake (~186 MB data)
+make build.quake       # Quake shareware (Qwasm) + LibreQuake (FTEQW, ~214 MB data)
 make build.quake2
 make build.wolf3d
 make build.scummvm     # 6 adventures, slowest build (compiles ScummVM from source)
@@ -90,17 +90,19 @@ data from public sources at build time.
 
 All seven share a single Dwasm engine binary; only the IWADs differ.
 
-### Quake family — engine: Qwasm (id WinQuake/GLQuake 1.09 → WASM)
+### Quake family — engines: Qwasm (id WinQuake/GLQuake 1.09 → WASM) and FTEQW
 
 | ID                | Title                                | Year | Status |
 |-------------------|--------------------------------------|------|--------|
 | `quake_shareware` | Quake — Dimension of the Doomed (E1) | 1996 | id Software shareware episode |
 | `librequake`      | LibreQuake                           | —    | FOSS (GPL), Quake-compatible PAK |
 
-Qwasm keeps the vanilla engine's limits (BSP29 only, 8192 leafs, 256 models,
-600 edicts). LibreQuake v0.09 targets limit-removing ports, so its page starts
-`-game lq1 -heapsize 65536 +map start` (skipping the attract demos, which crash)
-and some of its later maps still exceed those limits.
+Quake shareware runs on Qwasm, which keeps the vanilla engine's limits (BSP29
+only, 8192 leafs, 256 models, 600 edicts). LibreQuake v0.09 targets
+limit-removing ports — several of its maps are past those limits — so it runs
+on FTEQW's web build, which fetches the game's files (paks, configs and its
+OGG soundtrack) beside the page. The page also executes `rhc_web.cfg`, which
+binds the arrows to walk/turn and CTRL to fire, like Qwasm's own config.
 
 ### Quake II — engine: Qwasm2 (Yamagi Quake II → WASM)
 
@@ -157,6 +159,7 @@ mix arcade.build
   │
   ├── BuildDoomEngine    ─ clones Dwasm + GL4ES, builds with emcmake/cmake
   ├── BuildQuakeEngine   ─ clones Qwasm,  builds with emmake
+  ├── BuildFteEngine     ─ clones FTEQW (pinned), builds its web target; packages LibreQuake
   ├── BuildQuake2Engine  ─ clones Qwasm2, builds serially (avoid Makefile race)
   ├── BuildWolf3dEngine  ─ clones ECWolf-JS, engine + data linked together
   ├── BuildXashEngine    ─ downloads xash3d-fwgs from npm, compiles hlsdk-portable
@@ -261,6 +264,7 @@ builds. All credit for the WASM porting work belongs upstream:
 - [Dwasm](https://github.com/GMH-Code/Dwasm) — PrBoom+ → WebAssembly
 - [QuakeSpasm](https://github.com/sezero/quakespasm) — Quake source port
 - [Qwasm](https://github.com/GMH-Code/Qwasm) — WinQuake/GLQuake → WebAssembly
+- [FTEQW](https://github.com/fte-team/fteqw) — limit-removing Quake engine with a web target
 - [Yamagi Quake II](https://github.com/yquake2/yquake2) — Quake II source port
 - [Qwasm2](https://github.com/GMH-Code/Qwasm2) — Yamagi Quake II → WebAssembly
 - [ECWolf](https://maniacsvault.net/ecwolf/) — modern Wolfenstein 3D source port

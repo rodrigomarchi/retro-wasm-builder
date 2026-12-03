@@ -71,9 +71,10 @@
       ],
       system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Y", ["y"]]]
     },
-    // Qwasm's id1/wasm.cfg (run over each game's default.cfg, LibreQuake's
-    // WASD-only one too): arrows move/turn, CTRL +attack, ALT +strafe, and it
-    // runs by default with SHIFT as +walk. SPACE +jump from default.cfg.
+    // Quake shareware on Qwasm (its id1/wasm.cfg) and LibreQuake on FTEQW
+    // (the page's id1/rhc_web.cfg): arrows move/turn, CTRL +attack, ALT
+    // +strafe, running by default with SHIFT walking. SPACE +jump from each
+    // game's default.cfg.
     quake: {
       aspect: "canvas",
       dpad: FPS_MOVE,

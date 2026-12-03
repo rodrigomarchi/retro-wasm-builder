@@ -11,12 +11,12 @@ defmodule Mix.Tasks.Arcade.Build do
   - `index.html` — HTML shell
   - `index.js` — Emscripten glue + data loader
   - `index.wasm` — Compiled engine
-  - `index.data` — Preloaded filesystem (only that game's data)
+  - `game.data` — Preloaded filesystem (only that game's data)
 
   ## Build Flow
 
   1. Compile DOOM engine (Dwasm) → temp dir
-  2. Compile Quake engine (Qwasm) → temp dir
+  2. Compile Quake engines: Qwasm (Quake shareware) and FTEQW (LibreQuake)
   3. Compile Quake II engine (Qwasm2) with game data embedded
   4. Compile Wolf3D engine (ECWolf-JS) → temp dir
   5. Download Xash3D engine (pre-compiled WASM from npm) + Half-Life data
@@ -29,7 +29,7 @@ defmodule Mix.Tasks.Arcade.Build do
       mix arcade.build                    # Build everything
       mix arcade.build --skip-engines     # Only download data + package (engines must exist)
       mix arcade.build --only doom        # Only DOOM engine games
-      mix arcade.build --only quake       # Only Quake engine games
+      mix arcade.build --only quake       # Only Quake I games (Qwasm + FTEQW)
       mix arcade.build --only quake2      # Only Quake II engine games
       mix arcade.build --only wolf3d      # Only Wolf3D engine games
       mix arcade.build --only halflife    # Only Half-Life engine games
@@ -40,6 +40,7 @@ defmodule Mix.Tasks.Arcade.Build do
 
   alias Mix.Tasks.Arcade.{
     BuildDoomEngine,
+    BuildFteEngine,
     BuildGame,
     BuildQuake2Engine,
     BuildQuakeEngine,
@@ -85,8 +86,18 @@ defmodule Mix.Tasks.Arcade.Build do
   ]
 
   @quake_games [
-    %{id: "quake_shareware", data_module: QuakeShareware, type: :dir},
-    %{id: "librequake", data_module: LibreQuake, type: :dir, args: LibreQuake.args()}
+    %{id: "quake_shareware", data_module: QuakeShareware, type: :dir}
+  ]
+
+  # Games on FTEQW, the limit-removing Quake engine: LibreQuake's maps are
+  # past Qwasm's vanilla limits.
+  @fte_games [
+    %{
+      id: "librequake",
+      data_module: LibreQuake,
+      args: LibreQuake.args(),
+      extra_files: %{"id1/rhc_web.cfg" => LibreQuake.web_cfg()}
+    }
   ]
 
   @quake2_games [
@@ -210,6 +221,8 @@ defmodule Mix.Tasks.Arcade.Build do
 
       IO.puts("\n── Quake Games ──")
       build_quake_games(quake_engine_dir, wads_dir, arcade_dir)
+
+      build_fte_games(tmpdir, wads_dir, arcade_dir, skip_engines)
     end
 
     if only in [nil, :quake2] do
@@ -288,6 +301,32 @@ defmodule Mix.Tasks.Arcade.Build do
       IO.puts("  Packaging #{game.id}...")
       output_dir = Path.join(arcade_dir, game.id)
       BuildGame.package(engine_dir, game_data_dir, output_dir, args: Map.get(game, :args))
+    end
+  end
+
+  defp build_fte_games(tmpdir, data_dir, arcade_dir, skip_engines) do
+    if skip_engines and Enum.all?(@fte_games, &File.dir?(Path.join(arcade_dir, &1.id))) do
+      IO.puts("\n── FTEQW games already built, skipping ──")
+    else
+      fte_engine_dir = Path.join(tmpdir, "fte_engine")
+      IO.puts("\n── FTEQW Engine ──")
+      BuildFteEngine.build(fte_engine_dir)
+
+      IO.puts("\n── FTEQW Games ──")
+
+      for game <- @fte_games do
+        IO.puts("  Downloading #{game.id} data...")
+        game_data_dir = Path.join(data_dir, "fte_#{game.id}")
+        File.mkdir_p!(game_data_dir)
+        game.data_module.download(game_data_dir)
+
+        IO.puts("  Packaging #{game.id}...")
+
+        BuildFteEngine.package(fte_engine_dir, game_data_dir, Path.join(arcade_dir, game.id),
+          args: game.args,
+          extra_files: game.extra_files
+        )
+      end
     end
   end
 
@@ -482,10 +521,10 @@ defmodule Mix.Tasks.Arcade.Build do
   defp print_game_summary(arcade_dir, entry) do
     # The game's data file: game.data (DOOM/Quake packages), index.data
     # (Quake II), ecwolf.data (Wolf3D), valve.zip (Half-Life), scummvm.wasm
-    # (ScummVM shared engine)
+    # (ScummVM shared engine), id1/pak0.pak (FTEQW games fetch their files)
     found =
       Enum.find(
-        ["game.data", "index.data", "ecwolf.data", "valve.zip", "scummvm.wasm"],
+        ["game.data", "index.data", "ecwolf.data", "valve.zip", "scummvm.wasm", "id1/pak0.pak"],
         &File.exists?(Path.join([arcade_dir, entry, &1]))
       )
 

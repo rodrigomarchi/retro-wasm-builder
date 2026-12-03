@@ -1,15 +1,20 @@
 defmodule Mix.Tasks.Arcade.GameData.LibreQuake do
-  @moduledoc "Downloads LibreQuake game data (lq1/ directory with pak files)."
+  @moduledoc """
+  Downloads LibreQuake game data into `id1/`: its two pak files, the loose
+  configs its quake.rc executes (style_fte_modern.cfg and the other styles)
+  and its soundtrack (`music/track*.ogg`, which FTEQW plays). The
+  deathmatch-only maps and the docs in the release are left out.
+  """
 
   @librequake_url "https://github.com/lavenderdotpet/LibreQuake/releases/download/v0.09-beta/full.zip"
 
   @spec download(String.t()) :: :ok
   def download(dest_dir) do
-    lq1_dir = Path.join(dest_dir, "lq1")
-    pak0 = Path.join(lq1_dir, "pak0.pak")
+    id1_dir = Path.join(dest_dir, "id1")
+    pak0 = Path.join(id1_dir, "pak0.pak")
 
     if File.exists?(pak0) do
-      IO.puts("    lq1/pak0.pak — already exists, skipping")
+      IO.puts("    id1/pak0.pak — already exists, skipping")
     else
       tmpdir = Path.join(System.tmp_dir!(), "librequake_#{System.unique_integer([:positive])}")
 
@@ -23,25 +28,23 @@ defmodule Mix.Tasks.Arcade.GameData.LibreQuake do
         IO.puts("    Extracting LibreQuake data...")
         cmd!("unzip", ["-o", zip_path, "-d", tmpdir], cd: tmpdir)
 
-        # The zip contains full/id1/ with pak files — we copy to lq1/
         extracted_id1 = Path.join([tmpdir, "full", "id1"])
 
         unless File.dir?(extracted_id1) do
           raise "full/id1/ directory not found in LibreQuake archive. Contents: #{inspect(File.ls!(tmpdir))}"
         end
 
-        File.mkdir_p!(lq1_dir)
+        data = extracted_id1 |> Path.join("*.{pak,cfg}") |> Path.wildcard()
+        music = extracted_id1 |> Path.join("music/*.ogg") |> Path.wildcard()
 
-        # Copy only .pak files and .cfg files (skip docs/branding)
-        for entry <- File.ls!(extracted_id1),
-            Path.extname(entry) in [".pak", ".cfg"] do
-          src = Path.join(extracted_id1, entry)
-          dst = Path.join(lq1_dir, entry)
+        for src <- data ++ music do
+          dst = Path.join(id1_dir, Path.relative_to(src, extracted_id1))
+          File.mkdir_p!(Path.dirname(dst))
+          File.cp!(src, dst)
 
-          unless File.dir?(src) do
-            File.cp!(src, dst)
-            IO.puts("    lq1/#{entry} (#{format_size(File.stat!(dst).size)})")
-          end
+          IO.puts(
+            "    id1/#{Path.relative_to(src, extracted_id1)} (#{format_size(File.stat!(dst).size)})"
+          )
         end
       after
         File.rm_rf!(tmpdir)
@@ -52,23 +55,32 @@ defmodule Mix.Tasks.Arcade.GameData.LibreQuake do
   end
 
   @doc """
-  The engine command line baked into the LibreQuake page.
-
-  - `-game lq1`: the data lives in lq1/ (a gamedir of its own, so its
-    config.cfg and saves don't mix with Quake shareware's id1/ on the same
-    origin); without it Qwasm finds no gfx.wad.
-  - `-heapsize 65536`: Qwasm's default 16 MB hunk can't hold LibreQuake's
-    maps ("Hunk_Alloc: failed"); 32 MB loads the largest that run, 64 MB is
-    the margin.
-  - `+map start`: skips quake.rc's attract demos — demo1 (lq_e1m4) and demo2
-    (lq_e2m5) are maps past Qwasm's vanilla limits and crash it before the
-    menu shows. start.bsp is LibreQuake's skill-select hub.
+  The FTEQW command line baked into the LibreQuake page: it executes
+  `web_cfg/0` after LibreQuake's own config.
   """
   @spec args() :: [String.t()]
-  def args, do: ["-game", "lq1", "-heapsize", "65536", "+map", "start"]
+  def args, do: ["+exec", "rhc_web.cfg"]
 
-  @spec data_dirs() :: [String.t()]
-  def data_dirs, do: ["lq1"]
+  @doc """
+  The config the page adds as `id1/rhc_web.cfg`, so the touch pad's keys do
+  what its labels say. LibreQuake's default.cfg is WASD plus mouse look, with
+  the arrows choosing weapons, CTRL swimming down, ENTER opening the chat and
+  no key that turns; the pad (and a keyboard without a mouse) needs the
+  arrows to walk and turn and CTRL to fire. `cl_run 1` runs by default, so
+  SHIFT walks, as the pad's Walk button says.
+  """
+  @spec web_cfg() :: String.t()
+  def web_cfg do
+    """
+    bind UPARROW "+forward"
+    bind DOWNARROW "+back"
+    bind LEFTARROW "+left"
+    bind RIGHTARROW "+right"
+    bind CTRL "+attack"
+    bind ENTER ""
+    cl_run 1
+    """
+  end
 
   defp download_file!(url, dest) do
     case System.cmd(
