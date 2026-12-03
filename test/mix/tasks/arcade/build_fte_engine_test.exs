@@ -31,7 +31,7 @@ defmodule Mix.Tasks.Arcade.BuildFteEngineTest do
       ])
 
     assert page =~
-             ~s|\t\t"id1/pak0.pak": "id1/pak0.pak",\n\t\t"id1/music/track02.ogg": "id1/music/track02.ogg"\n\t},|
+             ~s|\t\t"id1/pak0.pak": rhcFetch("id1/pak0.pak"),\n\t\t"id1/music/track02.ogg": rhcFetch("id1/music/track02.ogg")\n\t},|
 
     assert page =~ "\tautostart: true,\n"
     assert page =~ ~s|\targuments: ["+exec","rhc_web.cfg"],\n\tprint: function(msg)|
@@ -40,14 +40,21 @@ defmodule Mix.Tasks.Arcade.BuildFteEngineTest do
 
   test "reads FTE's shell as checked in, with CRLF line ends" do
     page = BuildFteEngine.shell(String.replace(@shell, "\n", "\r\n"), ["id1/pak0.pak"], [])
-    assert page =~ ~s|\t\t"id1/pak0.pak": "id1/pak0.pak"\n|
+    assert page =~ ~s|\t\t"id1/pak0.pak": rhcFetch("id1/pak0.pak")\n|
     refute page =~ "\r"
+  end
+
+  test "defines the download queue before the Module that uses it" do
+    page = BuildFteEngine.shell(@shell, ["id1/pak0.pak"], [])
+    {queue, _} = :binary.match(page, "function rhcFetch(url)")
+    {module, _} = :binary.match(page, "var Module = {")
+    assert queue < module
   end
 
   test "drops the service worker registration" do
     page = BuildFteEngine.shell(@shell, [], [])
     refute page =~ "serviceWorker"
-    assert page =~ "<script>\nvar Module = {"
+    assert page =~ "<script>\nvar rhcQueue"
   end
 
   test "refuses a shell without the files block" do

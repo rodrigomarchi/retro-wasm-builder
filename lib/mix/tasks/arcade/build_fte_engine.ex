@@ -17,6 +17,7 @@ defmodule Mix.Tasks.Arcade.BuildFteEngine do
   @fteqw_repo "https://github.com/fte-team/fteqw.git"
   @fteqw_commit "f09ac7c"
 
+  @module_marker "var Module = {"
   @files_marker "\tfiles:\n\t{"
   @print_marker "\tprint: function(msg)"
   @service_worker ~S|navigator.serviceWorker.register("fte_pwa_sw.js"|
@@ -120,27 +121,95 @@ defmodule Mix.Tasks.Arcade.BuildFteEngine do
 
   @doc """
   Makes a game's page from FTE's web shell: the shell's example `files` block
-  becomes the game's own files (each fetched from the same path beside the
-  page), the game starts without the file-drop prompt, `args` become its
-  command line, and the shell no longer registers a service worker (FTE's
-  offline-install script, which the arcade does not ship). The shell is
-  checked in with CRLF line ends; the page has LF ones.
+  becomes the game's own files, the game starts without the file-drop prompt,
+  `args` become its command line, and the shell no longer registers a service
+  worker (FTE's offline-install script, which the arcade does not ship). The
+  shell is checked in with CRLF line ends; the page has LF ones.
+
+  Each file is a promise from `rhcFetch` (see `loader/0`), not a URL: given
+  URLs, FTE requests every file at once, and on a slow link one of those
+  HTTP/2 streams waits past nginx's send_timeout, which closes the whole
+  connection — every download fails and FTE starts the game without them.
   """
   @spec shell(String.t(), [String.t()], [String.t()]) :: String.t()
   def shell(html, files, args) do
     html = String.replace(html, "\r\n", "\n")
-    {head, rest} = split!(html, @files_marker)
+    {before_module, module} = split!(html, @module_marker)
+    {head, rest} = split!(@module_marker <> module, @files_marker)
     {_example, tail} = split!(rest, @print_marker)
 
-    entries = Enum.map_join(files, ",\n", &"\t\t#{Jason.encode!(&1)}: #{Jason.encode!(&1)}")
+    entries =
+      Enum.map_join(files, ",\n", &"\t\t#{Jason.encode!(&1)}: rhcFetch(#{Jason.encode!(&1)})")
 
     config =
       "\tfiles:\n\t{\n" <>
         entries <>
         "\n\t},\n\tautostart: true,\n\targuments: #{Jason.encode!(args)},\n"
 
-    page = head <> config <> @print_marker <> tail
+    page = before_module <> loader() <> head <> config <> @print_marker <> tail
     drop_service_worker(page)
+  end
+
+  @doc """
+  The page's download queue: `rhcFetch(url)` returns a promise of the file's
+  bytes, and the files download one after another, each retried before it
+  fails. Progress goes to `Module.setStatus` as `name (loaded/total)`, the
+  form FTE's shell draws as a progress bar; a file that still fails says so on
+  the page instead of letting the game start without it.
+  """
+  @spec loader() :: String.t()
+  def loader do
+    ~S"""
+    var rhcQueue = Promise.resolve();
+    function rhcFetch(url)
+    {
+    	var download = rhcQueue.then(function () { return rhcDownload(url, 3); });
+    	rhcQueue = download.catch(function () {});
+    	return download.catch(function (error)
+    	{
+    		Module.setStatus("Download failed: " + url + " (" + error.message + "). Reload the page to try again.");
+    		Module.setStatus = function () {};
+    		throw error;
+    	});
+    }
+    async function rhcDownload(url, tries)
+    {
+    	for (var attempt = 1; ; attempt++)
+    	{
+    		try
+    		{
+    			var response = await fetch(url);
+    			if (!response.ok)
+    				throw new Error("HTTP " + response.status);
+    			var total = Number(response.headers.get("content-length")) || 0;
+    			var reader = response.body.getReader();
+    			var bytes = total ? new Uint8Array(total) : null, chunks = [], loaded = 0;
+    			for (;;)
+    			{
+    				var step = await reader.read();
+    				if (step.done)
+    					break;
+    				if (bytes && loaded + step.value.length <= total)
+    					bytes.set(step.value, loaded);
+    				else
+    					chunks.push(step.value);
+    				loaded += step.value.length;
+    				if (Module.setStatus)
+    					Module.setStatus(url + " (" + loaded + "/" + (total || loaded) + ")");
+    			}
+    			if (bytes && loaded === total && chunks.length === 0)
+    				return bytes.buffer;
+    			return new Blob(bytes ? [bytes.subarray(0, Math.min(loaded, total))].concat(chunks) : chunks).arrayBuffer();
+    		}
+    		catch (error)
+    		{
+    			if (attempt >= tries)
+    				throw error;
+    			await new Promise(function (done) { setTimeout(done, 2000 * attempt); });
+    		}
+    	}
+    }
+    """
   end
 
   defp drop_service_worker(page) do
