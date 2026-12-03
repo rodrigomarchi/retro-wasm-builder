@@ -11,7 +11,8 @@ that run in any modern browser. Each game ends up in its own directory under
 index.html   — HTML shell (~5 KB)
 index.js     — Emscripten glue + data loader (~200 KB)
 index.wasm   — Compiled engine (~1-3 MB)
-index.data   — Game data (WADs/PAKs) (~5-190 MB)
+game.data    — Game data (WADs/PAKs) (~5-190 MB)
+index.data   — DOOM only: Dwasm's own package (first-run settings, a few KB)
 ```
 
 Half-Life and ScummVM follow slightly different layouts (multiple side modules,
@@ -95,7 +96,7 @@ mix arcade.build (orchestrator)
   ├── BuildQuakeEngine    → compiles Qwasm (WinQuake/GLQuake 1.09 → WASM, shared by 2 games)
   ├── BuildQuake2Engine   → compiles Qwasm2 (Yamagi Quake II → WASM, embeds data)
   ├── BuildWolf3dEngine   → compiles ECWolf-JS (engine + data linked together)
-  ├── BuildXashEngine     → downloads Xash3D pre-built WASM from npm + Half-Life data
+  ├── BuildXashEngine     → Xash3D pre-built WASM from npm + hlsdk compiled + Half-Life data
   ├── BuildScummvmEngine  → compiles ScummVM with selected engine plugins
   │
   ├── GameData modules    → download WADs/PAKs from official sources
@@ -114,7 +115,7 @@ mix arcade.build (orchestrator)
   │                          Flight of the Amazon Queen, Lure, Soltys
   │
   └── BuildGame           → packages each DOOM/Quake game
-                            (engine + data → per-game index.data via file_packager.py)
+                            (engine + data → per-game game.data via file_packager.py)
 ```
 
 ## File locations

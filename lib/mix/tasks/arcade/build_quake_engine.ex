@@ -73,11 +73,9 @@ defmodule Mix.Tasks.Arcade.BuildQuakeEngine do
     :ok
   end
 
-  # Makefile.emscripten's link flags without `--preload-file=id1`. That flag
-  # embeds id1/ as a second Emscripten package also named `index.data` — the
-  # name BuildGame gives each game's package — so the page downloaded the game
-  # data twice and the engine's loader cut its three .cfg files out of the
-  # first 1.5 KB of the game's data (garbage configs executed at start-up).
+  # Makefile.emscripten's link flags without `--preload-file=id1`: Qwasm's
+  # id1/*.cfg ship inside each game's package instead (preload/, packed by
+  # BuildGame), so the page fetches a single package.
   # A command-line LDFLAGS replaces the Makefile's, including its GL4ES `+=`.
   defp ldflags(gl4es_dir) do
     Enum.join(

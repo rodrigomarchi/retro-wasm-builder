@@ -71,7 +71,9 @@ defmodule Mix.Tasks.Arcade.GameData.LibreQuake do
   def data_dirs, do: ["lq1"]
 
   defp download_file!(url, dest) do
-    case System.cmd("curl", ["-fsSL", "-o", dest, "--retry", "3", "-L", url],
+    case System.cmd(
+           "curl",
+           ["-fsSL", "-o", dest, "--retry", "3", "--retry-all-errors", "-L", url],
            stderr_to_stdout: true
          ) do
       {_output, 0} -> :ok

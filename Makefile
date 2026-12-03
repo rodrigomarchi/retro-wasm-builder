@@ -43,7 +43,7 @@ build.quake2: ## Build only Quake II games
 build.wolf3d: ## Build only Wolfenstein 3D
 	mix arcade.build --only wolf3d
 
-build.halflife: ## Build only Half-Life: Uplink (downloads pre-built WASM)
+build.halflife: ## Build only Half-Life: Uplink (npm engine + compiled hlsdk)
 	mix arcade.build --only halflife
 
 build.scummvm: ## Build only ScummVM adventures (6 titles)

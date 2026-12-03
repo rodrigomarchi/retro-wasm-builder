@@ -2,9 +2,10 @@ defmodule Mix.Tasks.Arcade.BuildXashEngine do
   @moduledoc """
   Downloads pre-compiled Xash3D-FWGS WASM engine and bundles with game data.
 
-  Unlike Dwasm/Qwasm (compiled from source), Xash3D uses pre-compiled WASM artifacts
-  from npm packages. Like ECWolf-JS, engine + game data are packaged together with a
-  custom HTML shell.
+  The engine comes pre-compiled from the `xash3d-fwgs` npm package; the game
+  logic (hl/client) is compiled here from FWGS's hlsdk-portable with Emscripten,
+  pinned to the commit the engine package was built against. Like ECWolf-JS,
+  engine + game data are packaged together with a custom HTML shell.
 
   The Xash3D engine uses modularized Emscripten (factory function) with dynamic WASM
   module loading, so standard `file_packager.py` isn't compatible. Game data is loaded
@@ -23,7 +24,10 @@ defmodule Mix.Tasks.Arcade.BuildXashEngine do
   """
 
   @xash_tarball "https://registry.npmjs.org/xash3d-fwgs/-/xash3d-fwgs-1.2.2.tgz"
-  @hlsdk_tarball "https://registry.npmjs.org/hlsdk-portable/-/hlsdk-portable-0.1.2.tgz"
+  # The hlsdk-portable npm package (0.1.2, built from this commit) was
+  # unpublished; master's DLLs crash this engine ("null function") on a map.
+  @hlsdk_repo "https://github.com/FWGS/hlsdk-portable.git"
+  @hlsdk_commit "5fae1fb"
   @fflate_url "https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"
 
   # delta.lst defines network data encoding — required by Xash3D but missing from
@@ -40,16 +44,16 @@ defmodule Mix.Tasks.Arcade.BuildXashEngine do
     "package/dist/valve/extras.pk3" => "extras.pk3"
   }
 
-  # Files to extract from hlsdk-portable npm package
+  # waf outputs of hlsdk-portable
   @hlsdk_files %{
-    "package/dist/valve/dlls/hl_emscripten_wasm32.wasm" => "hl_emscripten_wasm32.wasm",
-    "package/dist/valve/cl_dlls/client_emscripten_wasm32.wasm" => "client_emscripten_wasm32.wasm"
+    "build/dlls/hl_emscripten_wasm32.wasm" => "hl_emscripten_wasm32.wasm",
+    "build/cl_dll/client_emscripten_wasm32.wasm" => "client_emscripten_wasm32.wasm"
   }
 
   @spec build(String.t(), String.t()) :: :ok
   def build(output_dir, game_data_dir) do
     IO.puts("  Building Xash3D (Half-Life → WASM)...")
-    check_prerequisites!(["curl", "tar"])
+    check_prerequisites!(["curl", "tar", "git", "python3", "emcc"])
 
     File.mkdir_p!(output_dir)
     tmpdir = Path.join(System.tmp_dir!(), "xash_build_#{System.unique_integer([:positive])}")
@@ -59,7 +63,7 @@ defmodule Mix.Tasks.Arcade.BuildXashEngine do
 
       # Download and extract engine artifacts
       download_xash_engine(tmpdir, output_dir)
-      download_hlsdk(tmpdir, output_dir)
+      build_hlsdk(tmpdir, output_dir)
       download_fflate(output_dir)
 
       # Download supplementary files missing from Uplink demo
@@ -103,25 +107,29 @@ defmodule Mix.Tasks.Arcade.BuildXashEngine do
     end
   end
 
-  defp download_hlsdk(tmpdir, output_dir) do
-    IO.puts("    Downloading hlsdk-portable@0.1.2...")
-    tarball = Path.join(tmpdir, "hlsdk-portable.tgz")
-    download_file!(@hlsdk_tarball, tarball)
+  defp build_hlsdk(tmpdir, output_dir) do
+    IO.puts("    Building hlsdk-portable@#{@hlsdk_commit} (Emscripten)...")
+    src = Path.join(tmpdir, "hlsdk-portable")
+    cmd!("git", ["clone", "--quiet", @hlsdk_repo, src])
+    cmd!("git", ["-C", src, "checkout", "--quiet", @hlsdk_commit])
+    cmd!("git", ["-C", src, "submodule", "update", "--init", "--quiet"])
 
-    extract_dir = Path.join(tmpdir, "hlsdk-portable")
-    File.mkdir_p!(extract_dir)
-    cmd!("tar", ["xzf", tarball, "-C", extract_dir])
+    cmd!("python3", [Path.join(src, "waf"), "configure", "-T", "release", "--emscripten"],
+      cd: src
+    )
+
+    cmd!("python3", [Path.join(src, "waf"), "build"], cd: src)
 
     for {src_path, dest_name} <- @hlsdk_files do
-      src = Path.join(extract_dir, src_path)
+      built = Path.join(src, src_path)
 
-      unless File.exists?(src) do
-        raise "Expected file #{src_path} not found in hlsdk-portable package"
+      unless File.exists?(built) do
+        raise "Expected #{src_path} not built by hlsdk-portable"
       end
 
       dest = Path.join(output_dir, dest_name)
-      File.cp!(src, dest)
-      IO.puts("    #{dest_name} (#{format_size(File.stat!(src).size)})")
+      File.cp!(built, dest)
+      IO.puts("    #{dest_name} (#{format_size(File.stat!(built).size)})")
     end
   end
 
@@ -327,14 +335,16 @@ defmodule Mix.Tasks.Arcade.BuildXashEngine do
   end
 
   defp download_file!(url, dest) do
-    case System.cmd("curl", ["-fsSL", "-o", dest, "--retry", "3", url], stderr_to_stdout: true) do
+    case System.cmd("curl", ["-fsSL", "-o", dest, "--retry", "3", "--retry-all-errors", url],
+           stderr_to_stdout: true
+         ) do
       {_output, 0} -> :ok
       {output, code} -> raise "Download failed (exit #{code}): #{url}\n#{output}"
     end
   end
 
-  defp cmd!(command, args) do
-    case System.cmd(command, args, stderr_to_stdout: true) do
+  defp cmd!(command, args, opts \\ []) do
+    case System.cmd(command, args, [stderr_to_stdout: true] ++ opts) do
       {_output, 0} -> :ok
       {output, code} -> raise "#{command} failed (exit #{code}):\n#{output}"
     end

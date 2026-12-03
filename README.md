@@ -57,7 +57,7 @@ Open `http://localhost:4001/doom_shareware/` (or any other game id).
 ### Build only what you need
 
 ```bash
-make build.halflife    # fastest (~1 min, no compilation — pre-built WASM from npm)
+make build.halflife    # fastest (~1 min: pre-built engine from npm, game DLLs compiled)
 make build.doom        # 7 titles, ~5 min
 make build.quake       # 2 titles, includes LibreQuake (~186 MB data)
 make build.quake2
@@ -117,7 +117,7 @@ Side modules (renderers + game logic) ship as separate `.wasm` blobs:
 |------------------|--------------------------------|------|--------|
 | `wolfenstein_3d` | Wolfenstein 3D — Escape from Castle Wolfenstein | 1992 | id Software / Apogee shareware episode |
 
-### Half-Life — engine: Xash3D-FWGS (no compilation; pre-built npm artifact)
+### Half-Life — engine: Xash3D-FWGS (pre-built npm engine; hlsdk compiled)
 
 | ID                | Title                | Year | Status |
 |-------------------|----------------------|------|--------|
@@ -159,7 +159,7 @@ mix arcade.build
   ├── BuildQuakeEngine   ─ clones Qwasm,  builds with emmake
   ├── BuildQuake2Engine  ─ clones Qwasm2, builds serially (avoid Makefile race)
   ├── BuildWolf3dEngine  ─ clones ECWolf-JS, engine + data linked together
-  ├── BuildXashEngine    ─ downloads xash3d-fwgs + hlsdk-portable from npm
+  ├── BuildXashEngine    ─ downloads xash3d-fwgs from npm, compiles hlsdk-portable
   ├── BuildScummvmEngine ─ clones ScummVM, runs dists/emscripten/build.sh
   │
   ├── GameData modules   ─ download IWADs/PAKs/game folders from official sources
@@ -167,7 +167,7 @@ mix arcade.build
   │                         Quake[2]OfficialArchive, drnostromo.com, …)
   │
   └── BuildGame          ─ packages each DOOM/Quake game with file_packager.py
-                           (engine artifacts + game-specific data → index.data)
+                           (engine artifacts + game-specific data → game.data)
 ```
 
 Each engine family has a different packaging strategy — DOOM and Quake share

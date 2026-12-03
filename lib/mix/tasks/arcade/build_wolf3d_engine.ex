@@ -86,7 +86,9 @@ defmodule Mix.Tasks.Arcade.BuildWolf3dEngine do
 
     cmd!(
       "emcmake",
-      ["cmake", "..", "-DCMAKE_BUILD_TYPE=Release"],
+      # ECWolf-JS defaults EMSCRIPTEN_DEBUG to ON: -O0 -g and emrun, whose
+      # stdout POSTs to stdio.html the static server refuses.
+      ["cmake", "..", "-DCMAKE_BUILD_TYPE=Release", "-DEMSCRIPTEN_DEBUG=OFF"],
       cd: build_dir
     )
 

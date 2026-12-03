@@ -2,6 +2,7 @@ defmodule Mix.Tasks.Arcade.BuildGameTest do
   use ExUnit.Case, async: true
 
   alias Mix.Tasks.Arcade.BuildGame
+  alias Mix.Tasks.Arcade.GameData.Freedm
   alias Mix.Tasks.Arcade.GameData.LibreQuake
 
   # Qwasm's shell: Module.arguments comes from the query string, then index.js.
@@ -35,5 +36,9 @@ defmodule Mix.Tasks.Arcade.BuildGameTest do
     assert ["-game", "lq1" | _] = args
     assert "-heapsize" in args
     assert Enum.take(args, -2) == ["+map", "start"]
+  end
+
+  test "FreeDM starts on its first map, past the attract demo" do
+    assert Freedm.args() == ["-warp", "1"]
   end
 end

@@ -78,7 +78,7 @@ defmodule Mix.Tasks.Arcade.Build do
     %{id: "doom_shareware", data_module: DoomShareware, type: :wad, iwad: "doom1.wad"},
     %{id: "freedoom1", data_module: Freedoom, type: :wad, iwad: "freedoom1.wad"},
     %{id: "freedoom2", data_module: Freedoom, type: :wad, iwad: "freedoom2.wad"},
-    %{id: "freedm", data_module: Freedm, type: :wad, iwad: "freedm.wad"},
+    %{id: "freedm", data_module: Freedm, type: :wad, iwad: "freedm.wad", args: Freedm.args()},
     %{id: "chex_quest", data_module: ChexQuest, type: :wad, iwad: "chex.wad"},
     %{id: "hacx", data_module: Hacx, type: :wad, iwad: "hacx.wad"},
     %{id: "rekkr", data_module: Rekkr, type: :wad, iwad: "rekkrsa.wad"}
@@ -274,7 +274,7 @@ defmodule Mix.Tasks.Arcade.Build do
       File.cp!(iwad_src, Path.join(game_fs_dir, game.iwad))
 
       output_dir = Path.join(arcade_dir, game.id)
-      BuildGame.package(engine_dir, game_fs_dir, output_dir)
+      BuildGame.package(engine_dir, game_fs_dir, output_dir, args: Map.get(game, :args))
     end
   end
 
@@ -428,7 +428,8 @@ defmodule Mix.Tasks.Arcade.Build do
     File.mkdir_p!(engine_dir)
     ref_dir = Path.join(arcade_dir, reference_game)
 
-    for file <- ["index.html", "index.js", "index.wasm"] do
+    # index.data is the engine's own package (Dwasm's wasm/fs); the game's is game.data
+    for file <- ["index.html", "index.js", "index.wasm", "index.data"] do
       src = Path.join(ref_dir, file)
 
       if File.exists?(src) do
@@ -479,19 +480,18 @@ defmodule Mix.Tasks.Arcade.Build do
   end
 
   defp print_game_summary(arcade_dir, entry) do
-    # Try data files in order: index.data, ecwolf.data (Wolf3D), valve.zip (Half-Life),
-    # scummvm.wasm (ScummVM shared engine)
-    data_file = Path.join([arcade_dir, entry, "index.data"])
-    ecwolf_data = Path.join([arcade_dir, entry, "ecwolf.data"])
-    valve_zip = Path.join([arcade_dir, entry, "valve.zip"])
-    scummvm_wasm = Path.join([arcade_dir, entry, "scummvm.wasm"])
+    # The game's data file: game.data (DOOM/Quake packages), index.data
+    # (Quake II), ecwolf.data (Wolf3D), valve.zip (Half-Life), scummvm.wasm
+    # (ScummVM shared engine)
+    found =
+      Enum.find(
+        ["game.data", "index.data", "ecwolf.data", "valve.zip", "scummvm.wasm"],
+        &File.exists?(Path.join([arcade_dir, entry, &1]))
+      )
 
     {label, size} =
       cond do
-        File.exists?(data_file) -> {"index.data", format_size(File.stat!(data_file).size)}
-        File.exists?(ecwolf_data) -> {"ecwolf.data", format_size(File.stat!(ecwolf_data).size)}
-        File.exists?(valve_zip) -> {"valve.zip", format_size(File.stat!(valve_zip).size)}
-        File.exists?(scummvm_wasm) -> {"scummvm.wasm", format_size(File.stat!(scummvm_wasm).size)}
+        found -> {found, format_size(File.stat!(Path.join([arcade_dir, entry, found])).size)}
         true -> {"data", "missing"}
       end
 

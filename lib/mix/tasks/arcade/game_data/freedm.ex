@@ -3,6 +3,16 @@ defmodule Mix.Tasks.Arcade.GameData.Freedm do
 
   @freedm_zip "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedm-0.13.0.zip"
 
+  @doc """
+  The engine command line baked into the FreeDM page.
+
+  `-warp 1` starts on MAP01: FreeDM's attract demo stops the engine
+  ("G_CheckSpot: unexpected angle") before the title screen, leaving the page
+  black.
+  """
+  @spec args() :: [String.t()]
+  def args, do: ["-warp", "1"]
+
   @spec download(String.t()) :: :ok
   def download(dest_dir) do
     dest = Path.join(dest_dir, "freedm.wad")
@@ -42,7 +52,9 @@ defmodule Mix.Tasks.Arcade.GameData.Freedm do
   def wad_files, do: ["freedm.wad"]
 
   defp download_file!(url, dest) do
-    case System.cmd("curl", ["-fsSL", "-o", dest, "--retry", "3", "-L", url],
+    case System.cmd(
+           "curl",
+           ["-fsSL", "-o", dest, "--retry", "3", "--retry-all-errors", "-L", url],
            stderr_to_stdout: true
          ) do
       {_output, 0} -> :ok

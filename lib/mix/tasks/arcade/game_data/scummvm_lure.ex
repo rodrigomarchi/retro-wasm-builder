@@ -60,7 +60,9 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmLure do
   end
 
   defp download_file!(url, dest) do
-    case System.cmd("curl", ["-fsSL", "-o", dest, "--retry", "3", url], stderr_to_stdout: true) do
+    case System.cmd("curl", ["-fsSL", "-o", dest, "--retry", "3", "--retry-all-errors", url],
+           stderr_to_stdout: true
+         ) do
       {_output, 0} -> :ok
       {output, code} -> raise "Download failed (exit #{code}): #{url}\n#{output}"
     end

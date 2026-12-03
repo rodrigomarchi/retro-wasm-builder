@@ -67,7 +67,9 @@ defmodule Mix.Tasks.Arcade.GameData.Hacx do
   end
 
   defp download_file!(url, dest) do
-    case System.cmd("curl", ["-fsSL", "-o", dest, "--retry", "3", "-L", url],
+    case System.cmd(
+           "curl",
+           ["-fsSL", "-o", dest, "--retry", "3", "--retry-all-errors", "-L", url],
            stderr_to_stdout: true
          ) do
       {_output, 0} -> :ok

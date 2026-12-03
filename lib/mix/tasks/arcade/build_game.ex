@@ -2,9 +2,16 @@ defmodule Mix.Tasks.Arcade.BuildGame do
   @moduledoc """
   Packages a single arcade game by combining engine artifacts with game-specific data.
 
-  Uses Emscripten's `file_packager.py` to generate a per-game `index.data` file
+  Uses Emscripten's `file_packager.py` to generate a per-game `game.data` file
   containing only the files needed for that specific game, plus the engine's
   own `preload/` tree when it has one (Qwasm's id1/*.cfg).
+
+  An engine linked with its own `--preload-file` (Dwasm's wasm/fs, with its
+  first-run `defaults/prboomX.cfg`) fetches a package named `index.data`
+  itself, so the game's package is never called that: with both named
+  `index.data` the page downloaded the game data twice and the engine read its
+  own files out of the game's bytes. The engine's `index.data` ships beside
+  the game's when it has one.
 
   Options:
   - `:args` — default command line for the engine, baked into the page for
@@ -29,7 +36,14 @@ defmodule Mix.Tasks.Arcade.BuildGame do
       end
     end
 
-    # Generate index.data via file_packager.py (use relative paths to avoid
+    engine_package = Path.join(engine_dir, "index.data")
+    output_package = Path.join(output_dir, "index.data")
+
+    if File.exists?(engine_package),
+      do: File.cp!(engine_package, output_package),
+      else: File.rm(output_package)
+
+    # Generate game.data via file_packager.py (use relative paths to avoid
     # absolute build-machine paths being embedded in the generated JS)
     file_packager = find_file_packager!()
     engine_preload = Path.join(engine_dir, "preload")
@@ -41,7 +55,7 @@ defmodule Mix.Tasks.Arcade.BuildGame do
 
     cmd!(
       "python3",
-      [file_packager, "index.data", "--preload"] ++ preloads ++ ["--js-output=index_data.js"],
+      [file_packager, "game.data", "--preload"] ++ preloads ++ ["--js-output=index_data.js"],
       cd: output_dir
     )
 
@@ -57,7 +71,7 @@ defmodule Mix.Tasks.Arcade.BuildGame do
     File.rm!(Path.join(output_dir, "index_data.js"))
 
     # Print summary
-    for file <- ["index.html", "index.js", "index.wasm", "index.data"] do
+    for file <- ["index.html", "index.js", "index.wasm", "index.data", "game.data"] do
       path = Path.join(output_dir, file)
 
       if File.exists?(path) do

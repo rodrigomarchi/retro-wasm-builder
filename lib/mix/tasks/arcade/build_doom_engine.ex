@@ -37,7 +37,8 @@ defmodule Mix.Tasks.Arcade.BuildDoomEngine do
       File.cp!(prboomx_wad, Path.join(engine_dir, "prboomx.wad"))
       IO.puts("    prboomx.wad (#{format_size(File.stat!(prboomx_wad).size)})")
 
-      # WASM build — needs an empty fs/ dir (game data is added per-game by BuildGame)
+      # WASM build — wasm/fs/ becomes the engine's own index.data (its
+      # defaults/ first-run settings); game data is packed per game by BuildGame
       fs_dir = Path.join(dwasm_dir, "wasm/fs")
       File.mkdir_p!(fs_dir)
 
@@ -116,7 +117,9 @@ defmodule Mix.Tasks.Arcade.BuildDoomEngine do
 
     cmd!("make", ["-j#{System.schedulers_online()}"], cd: wasm_build)
 
-    for file <- ["index.html", "index.js", "index.wasm"] do
+    # index.data is Dwasm's own package (wasm/fs: defaults/prboomX.cfg, the
+    # first-run settings with OPL2 music); BuildGame ships it beside each game's
+    for file <- ["index.html", "index.js", "index.wasm", "index.data"] do
       src = Path.join(wasm_build, file)
 
       if File.exists?(src) do
