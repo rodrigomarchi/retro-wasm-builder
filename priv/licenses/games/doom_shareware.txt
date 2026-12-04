@@ -1,0 +1,32 @@
+DOOM: KNEE-DEEP IN THE DEAD — LICENCE AND CREDITS
+
+GAME DATA
+
+doom1.wad, the shareware release of DOOM (version 1.9), Episode 1.
+DOOM is (c) 1993-1994 id Software. The file is served exactly as id Software
+shipped it, unmodified, and free of charge.
+
+id Software's shareware licence (Limited Use Software License Agreement,
+section 2) lets anyone give copies away, never for money:
+
+  "You must treat the Software like any other copyrighted material, except
+  that you may make copies of the Software to give to other persons. You may
+  not charge or receive any consideration from any other person for the
+  receipt or use of the Software without receiving ID's prior written
+  consent as specified in the VENDOR.DOC file."
+
+and forbids changing it (section 1):
+
+  "You may not: modify, translate, disassemble, decompile, reverse engineer,
+  or create derivative works based upon the Software."
+
+John Carmack of id Software, 23 October 1999, asked for a definite licence
+for the shareware file:
+
+  "The DOOM shareware wad is freely distributable."
+
+Both are kept in Debian's doom-wad-shareware package:
+https://sources.debian.org/src/doom-wad-shareware/1.9.fixed-2/debian/copyright/
+
+DOOM is a trademark of id Software. This arcade is not affiliated with or
+endorsed by id Software.

@@ -23,6 +23,7 @@ defmodule Mix.Tasks.Arcade.Build do
   6. Download game data for each game
   7. Package each game: engine + game data → per-game directory
   8. Add the on-screen touch pad to every game's index.html (`mix arcade.touch_pad`)
+  9. Write each game's licence and credits file (`mix arcade.licenses`)
 
   ## Usage
 
@@ -48,6 +49,7 @@ defmodule Mix.Tasks.Arcade.Build do
     BuildWolf3dEngine,
     BuildXashEngine,
     HttpIndex,
+    Licenses,
     TouchPad
   }
 
@@ -182,6 +184,9 @@ defmodule Mix.Tasks.Arcade.Build do
 
       IO.puts("\n── Touch pad ──")
       TouchPad.install_all(arcade_dir)
+
+      IO.puts("\n── Licences ──")
+      Licenses.write_all(arcade_dir)
     after
       IO.puts("\n  Cleaning up temp directory...")
       File.rm_rf!(tmpdir)

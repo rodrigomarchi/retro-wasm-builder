@@ -34,6 +34,16 @@ canvas keeps a fixed size (DOOM, Wolfenstein, Quake II) to the window. `mix arca
 re-runnable over a built tree. Key profiles per engine family live in `touchpad.js`; the
 game → profile map in `lib/mix/tasks/arcade/touch_pad.ex`.
 
+## Licences
+
+Every game's page links a licence file, `priv/static/arcade/licenses/<game>.txt`, which
+`mix arcade.licenses` (`make licenses`) assembles from hand-written texts in `priv/licenses/`:
+`games/<game>.txt` (the data's terms, quoted verbatim from primary sources), `engines/<part>.txt`
+(each engine's licence and the **exact commit** built) and `texts/` (full licence texts copied
+beside them). Engines are cloned at pinned commits (`BuildDoomEngine.refs/0`), and a test
+fails if an engine text names another. A game without its text is skipped: titles get theirs
+as their videos are made.
+
 ## Where the output goes
 
 `../retro_hex_chat_infra` → `make deploy-static-arcade-moon` uploads `priv/static/arcade/` to

@@ -13,6 +13,15 @@ defmodule Mix.Tasks.Arcade.BuildDoomEngine do
   @dwasm_repo "https://github.com/GMH-Code/Dwasm.git"
   @gl4es_repo "https://github.com/ptitSeb/gl4es.git"
 
+  # The exact upstream commits built, so the source of every page we serve is
+  # known: the games' licence files (`priv/licenses/engines/`) link to them.
+  @dwasm_ref "ddf0347a4fc115b11ffb1c5710768b7c47c46698"
+  @gl4es_ref "8b1a3da5d2331d0f88b70be25963182d46eed857"
+
+  @doc "The upstream commits this engine is built from, by part."
+  @spec refs() :: %{String.t() => String.t()}
+  def refs, do: %{"dwasm" => @dwasm_ref, "gl4es" => @gl4es_ref}
+
   @spec build(String.t()) :: :ok
   def build(engine_dir) do
     IO.puts("  Building Dwasm (PrBoom+ -> WASM)...")
@@ -26,7 +35,7 @@ defmodule Mix.Tasks.Arcade.BuildDoomEngine do
 
       # Clone Dwasm
       IO.puts("    Cloning Dwasm...")
-      cmd!("git", ["clone", "--depth=1", @dwasm_repo, "dwasm"], cd: tmpdir)
+      clone_at!(@dwasm_repo, @dwasm_ref, "dwasm", tmpdir)
       dwasm_dir = Path.join(tmpdir, "dwasm")
 
       # Build GL4ES for Emscripten (WebGL support)
@@ -53,9 +62,18 @@ defmodule Mix.Tasks.Arcade.BuildDoomEngine do
     :ok
   end
 
+  # A shallow clone of exactly `ref`, never whatever the branch points at today.
+  defp clone_at!(repo, ref, dir, cwd) do
+    path = Path.join(cwd, dir)
+    File.mkdir_p!(path)
+    cmd!("git", ["init", "--quiet"], cd: path)
+    cmd!("git", ["fetch", "--quiet", "--depth=1", repo, ref], cd: path)
+    cmd!("git", ["checkout", "--quiet", "FETCH_HEAD"], cd: path)
+  end
+
   defp build_gl4es(tmpdir) do
     IO.puts("    Cloning and building GL4ES...")
-    cmd!("git", ["clone", "--depth=1", @gl4es_repo, "gl4es"], cd: tmpdir)
+    clone_at!(@gl4es_repo, @gl4es_ref, "gl4es", tmpdir)
     gl4es_build = Path.join([tmpdir, "gl4es", "build"])
     File.mkdir_p!(gl4es_build)
 

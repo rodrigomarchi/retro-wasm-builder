@@ -1,0 +1,16 @@
+ENGINE: DWASM (PrBoom+ compiled to WebAssembly)
+
+Dwasm, by Greg Hardham (GMH-Code), a port of PrBoom+ to WebAssembly.
+Licence: GNU General Public License, version 2 or (at your option) any later
+version. The full text is GPL-2.0.txt, beside this file.
+
+  Copyright (C) 1999 by id Software, Chi Hoang, Lee Killough, Jim Flynn,
+  Rand Phares, Ty Halderman
+  Copyright (C) 1999-2004 by Jess Haas, Nicolas Kalkhof, Colin Phipps,
+  Florian Schulze
+  Copyright 2005, 2006 by Florian Schulze, Colin Phipps, Neil Stevens,
+  Andrey Budko
+
+Source code, the exact commit built for this page:
+https://github.com/GMH-Code/Dwasm/tree/ddf0347a4fc115b11ffb1c5710768b7c47c46698
+Built unmodified; how it is built: https://github.com/rodrigomarchi/retro-wasm-builder

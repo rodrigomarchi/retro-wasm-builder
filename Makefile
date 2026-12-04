@@ -1,6 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
-        build.skip-engines touchpad \
+        build.skip-engines touchpad licenses \
         serve \
         format format.check test lint
 
@@ -54,6 +54,9 @@ build.skip-engines: ## Re-package games reusing existing engine binaries
 
 touchpad: ## Re-apply the phone touch pad to the built games (no engine rebuild)
 	mix arcade.touch_pad
+
+licenses: ## Write each game's licence and credits file into the built tree (no rebuild)
+	mix arcade.licenses
 
 # ---------------------------------------------------------------------
 # Serve

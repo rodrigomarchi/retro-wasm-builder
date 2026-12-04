@@ -1,0 +1,80 @@
+defmodule Mix.Tasks.Arcade.LicensesTest do
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Arcade.Licenses
+
+  @moduletag :tmp_dir
+
+  defp texts(dir, games, engines) do
+    for {name, text} <- games, do: write(Path.join([dir, "games", "#{name}.txt"]), text)
+    for {name, text} <- engines, do: write(Path.join([dir, "engines", "#{name}.txt"]), text)
+  end
+
+  defp write(path, text) do
+    File.mkdir_p!(Path.dirname(path))
+    File.write!(path, text)
+  end
+
+  test "a game's file is its data text, then each engine's, then the build", %{tmp_dir: dir} do
+    texts(dir, [doom_shareware: "DOOM DATA"], dwasm: "DWASM GPL", gl4es: "GL4ES MIT")
+
+    {:ok, text} = Licenses.assemble("doom_shareware", dir)
+
+    positions =
+      Enum.map(["DOOM DATA", "DWASM GPL", "GL4ES MIT", "retro-wasm-builder"], &position(text, &1))
+
+    assert positions == Enum.sort(positions)
+    assert Enum.all?(positions, &(&1 >= 0))
+  end
+
+  test "a game with no text of its own is skipped, not written empty", %{tmp_dir: dir} do
+    texts(dir, [], dwasm: "DWASM GPL")
+    assert Licenses.assemble("freedoom1", dir) == :no_text
+  end
+
+  test "a missing engine text fails the build instead of shipping without it", %{tmp_dir: dir} do
+    texts(dir, [doom_shareware: "DOOM DATA"], dwasm: "DWASM GPL")
+    assert_raise Mix.Error, ~r/gl4es/, fn -> Licenses.assemble("doom_shareware", dir) end
+  end
+
+  test "every game the touch pad knows has its parts listed" do
+    games = Map.keys(Licenses.parts())
+    assert "doom_shareware" in games
+    assert Enum.all?(Licenses.parts(), fn {_game, parts} -> parts != [] end)
+  end
+
+  test "every game with a text has every engine text it needs" do
+    dir = Path.expand("priv/licenses")
+
+    for {game, _parts} <- Licenses.parts(),
+        File.regular?(Path.join([dir, "games", "#{game}.txt"])) do
+      assert {:ok, _} = Licenses.assemble(game, dir)
+    end
+  end
+
+  test "the DOOM engine's licence texts name the very commits the build checks out" do
+    dir = Path.expand("priv/licenses/engines")
+
+    for {part, ref} <- Mix.Tasks.Arcade.BuildDoomEngine.refs() do
+      assert File.read!(Path.join(dir, "#{part}.txt")) =~ ref
+    end
+  end
+
+  test "every full licence text a file points to ships beside it" do
+    dir = Path.expand("priv/licenses")
+    shipped = dir |> Path.join("texts/*.txt") |> Path.wildcard() |> Enum.map(&Path.basename/1)
+
+    for file <- Path.wildcard(Path.join(dir, "engines/*.txt")),
+        [_, name] <-
+          Regex.scan(~r/([A-Z][A-Za-z0-9.-]+\.txt), beside this file/, File.read!(file)) do
+      assert name in shipped, "#{Path.basename(file)} points to #{name}, which is not in texts/"
+    end
+  end
+
+  defp position(text, part) do
+    case :binary.match(text, part) do
+      {at, _} -> at
+      :nomatch -> -1
+    end
+  end
+end
