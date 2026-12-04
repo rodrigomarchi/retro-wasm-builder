@@ -144,9 +144,23 @@
   function enable() {
     if (enabled) return;
     enabled = true;
+    refusePointerLock();
 
     if (document.body) build();
     else document.addEventListener("DOMContentLoaded", build);
+  }
+
+  // Every engine here locks the pointer to its canvas for mouse look, on a
+  // click or (Dwasm) on the first key. A phone has no mouse to lock, and a
+  // granted lock sends every later touch to the canvas and makes the pad's
+  // setPointerCapture throw: only the first button pressed would ever work.
+  // So on a touch device the lock request does nothing; engines read
+  // `document.pointerLockElement` and carry on unlocked.
+  function refusePointerLock() {
+    Element.prototype.requestPointerLock = function () {
+      return Promise.resolve();
+    };
+    if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
   }
 
   // ---------------------------------------------------------------------
@@ -243,12 +257,14 @@
     }
 
     var active = {};
+    // The key goes out before the capture: a capture the browser refuses
+    // must not swallow the press.
     b.addEventListener("pointerdown", function (e) {
       e.preventDefault();
-      if (b.setPointerCapture) b.setPointerCapture(e.pointerId);
       active[e.pointerId] = true;
       b.classList.add("rhc-on");
       keys.forEach(press);
+      if (b.setPointerCapture) b.setPointerCapture(e.pointerId);
     });
     function up(e) {
       if (!active[e.pointerId]) return;
@@ -311,8 +327,8 @@
       e.preventDefault();
       if (pointer !== null) return;
       pointer = e.pointerId;
-      if (d.setPointerCapture) d.setPointerCapture(e.pointerId);
       set(directions(e));
+      if (d.setPointerCapture) d.setPointerCapture(e.pointerId);
     });
     d.addEventListener("pointermove", function (e) {
       if (e.pointerId === pointer) set(directions(e));
