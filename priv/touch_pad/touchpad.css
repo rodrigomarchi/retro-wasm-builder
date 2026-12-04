@@ -1,8 +1,17 @@
 /*
  * RetroHexChat Arcade touch pad — see touchpad.js. Every rule is scoped to
- * html.rhc-touch, which touchpad.js sets only on touch devices, so desktop
- * pages render exactly as the engine's own shell draws them.
+ * html.rhc-touch, which touchpad.js sets only on touch devices, or to
+ * html.rhc-fit, which it sets on a desktop for the engines whose canvas keeps
+ * a fixed size: their picture is fitted to the window, whole and centred.
  */
+html.rhc-fit,
+html.rhc-fit body {
+  overflow: hidden !important;
+  height: 100% !important;
+  margin: 0 !important;
+  background: #000 !important;
+}
+
 html.rhc-touch,
 html.rhc-touch body {
   overflow: hidden !important;
@@ -17,7 +26,8 @@ html.rhc-touch body {
   -webkit-tap-highlight-color: transparent;
 }
 
-html.rhc-touch canvas#canvas {
+html.rhc-touch canvas#canvas,
+html.rhc-fit canvas#canvas {
   position: fixed !important;
   left: var(--rhc-x) !important;
   top: var(--rhc-y) !important;

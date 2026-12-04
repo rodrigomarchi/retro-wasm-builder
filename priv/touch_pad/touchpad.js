@@ -7,8 +7,10 @@
  * on-screen pad whose buttons dispatch real KeyboardEvents — the same events a
  * physical keyboard produces, which Emscripten's SDL2 reads from `window`.
  *
- * On a desktop with a mouse nothing happens: the pad is only built when the
- * primary pointer is coarse, or on the first real touch.
+ * On a desktop with a mouse there is no pad: it is only built when the
+ * primary pointer is coarse, or on the first real touch. A desktop only gets
+ * the picture fitted to its window, for the engines whose canvas keeps a
+ * fixed size (`fitsDesktop`).
  *
  * The <script> tag carries `data-profile`, one of the PROFILES below.
  */
@@ -49,6 +51,7 @@
     // up/down press both (an arrow is unbound in game, a letter in menus).
     doom: {
       aspect: "canvas",
+      fitsDesktop: true,
       dpad: { up: ["up", "w"], down: ["down", "s"], left: ["left"], right: ["right"] },
       actions: [
         ["Fire", ["ctrl"], "big"],
@@ -62,6 +65,7 @@
     // ECWolf defaults: arrows, Ctrl fire, Space open, Alt strafe, Shift run.
     wolf3d: {
       aspect: "canvas",
+      fitsDesktop: true,
       dpad: FPS_MOVE,
       actions: [
         ["Fire", ["ctrl"], "big"],
@@ -89,6 +93,7 @@
     // Yamagi Quake II baseq2 default.cfg: arrows, CTRL +attack, SPACE +moveup.
     quake2: {
       aspect: "canvas",
+      fitsDesktop: true,
       dpad: FPS_MOVE,
       actions: [
         ["Fire", ["ctrl"], "big"],
@@ -128,6 +133,12 @@
   var profile = PROFILES[profileName];
   if (!profile) return;
 
+  // Engines whose canvas keeps a fixed size (DOOM's 1366x768, Wolfenstein's
+  // 640x480, Quake II's 1366x768) ran past a laptop's window or sat small in
+  // a corner of a large one. On a desktop their picture is scaled to the
+  // window, whole and centred; the pad's layout takes over on a touch device.
+  // The `fitsDesktop` profiles; the other engines size their canvas themselves.
+
   var MIN_PRESS_MS = 90;
   var enabled = false;
 
@@ -138,12 +149,50 @@
   if (coarsePointer()) {
     enable();
   } else {
+    if (profile.fitsDesktop) fitDesktop();
     window.addEventListener("touchstart", enable, { capture: true, passive: true, once: true });
+  }
+
+  function fitDesktop() {
+    var root = document.documentElement;
+
+    function fit() {
+      if (enabled) return;
+      var picture = document.getElementById("canvas");
+      if (!picture || !(picture.width > 0 && picture.height > 0)) return;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var r = picture.width / picture.height;
+      var w = vw;
+      var h = vh;
+      if (w / h > r) w = h * r;
+      else h = w / r;
+      w = Math.floor(w);
+      h = Math.floor(h);
+      root.classList.add("rhc-fit");
+      root.style.setProperty("--rhc-x", Math.round((vw - w) / 2) + "px");
+      root.style.setProperty("--rhc-y", Math.round((vh - h) / 2) + "px");
+      root.style.setProperty("--rhc-w", w + "px");
+      root.style.setProperty("--rhc-h", h + "px");
+    }
+
+    function start() {
+      fit();
+      window.addEventListener("resize", fit);
+      var picture = document.getElementById("canvas");
+      if (picture && window.MutationObserver) {
+        new MutationObserver(fit).observe(picture, { attributes: true, attributeFilter: ["width", "height"] });
+      }
+    }
+
+    if (document.body) start();
+    else document.addEventListener("DOMContentLoaded", start);
   }
 
   function enable() {
     if (enabled) return;
     enabled = true;
+    document.documentElement.classList.remove("rhc-fit");
     refusePointerLock();
 
     if (document.body) build();

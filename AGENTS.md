@@ -27,7 +27,8 @@ under `make serve` (port 4001).
 ## Phone touch pad
 
 `priv/touch_pad/touchpad.{js,css}` (ours, versioned) give every game an on-screen pad and a
-full-screen picture on touch devices; desktop pages are unchanged. `mix arcade.touch_pad`
+full-screen picture on touch devices; on a desktop they only fit the picture of the engines whose
+canvas keeps a fixed size (DOOM, Wolfenstein, Quake II) to the window. `mix arcade.touch_pad`
 (`make touchpad`) copies them beside each game and injects them into its `index.html` between
 `<!-- rhc-touch:begin/end -->` markers — idempotent, run by `mix arcade.build` at the end, and
 re-runnable over a built tree. Key profiles per engine family live in `touchpad.js`; the
