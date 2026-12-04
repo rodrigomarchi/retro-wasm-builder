@@ -68,6 +68,9 @@ defmodule Mix.Tasks.Arcade.TouchPad do
       end
     end
 
+    # The static server prefers a game's .gz copy: refresh the copies of the
+    # pages just changed, or browsers would get the pages from before.
+    Mix.Tasks.Arcade.Compress.run([])
     :ok
   end
 

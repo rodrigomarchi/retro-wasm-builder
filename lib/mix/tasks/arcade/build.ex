@@ -24,6 +24,7 @@ defmodule Mix.Tasks.Arcade.Build do
   7. Package each game: engine + game data → per-game directory
   8. Add the on-screen touch pad to every game's index.html (`mix arcade.touch_pad`)
   9. Write each game's licence and credits file (`mix arcade.licenses`)
+  10. Write a gzip copy beside every file worth it (`mix arcade.compress`)
 
   ## Usage
 
@@ -48,6 +49,7 @@ defmodule Mix.Tasks.Arcade.Build do
     BuildScummvmEngine,
     BuildWolf3dEngine,
     BuildXashEngine,
+    Compress,
     HttpIndex,
     Licenses,
     TouchPad
@@ -187,6 +189,9 @@ defmodule Mix.Tasks.Arcade.Build do
 
       IO.puts("\n── Licences ──")
       Licenses.write_all(arcade_dir)
+
+      IO.puts("\n── Gzip copies ──")
+      Compress.compress_all(arcade_dir)
     after
       IO.puts("\n  Cleaning up temp directory...")
       File.rm_rf!(tmpdir)

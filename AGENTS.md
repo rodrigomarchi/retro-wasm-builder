@@ -44,6 +44,15 @@ beside them). Engines are cloned at pinned commits (`BuildDoomEngine.refs/0`), a
 fails if an engine text names another. A game without its text is skipped: titles get theirs
 as their videos are made.
 
+## Gzip copies
+
+`mix arcade.compress` (`make compress`, last step of `mix arcade.build`, and run again by
+`arcade.touch_pad` and `arcade.licenses`) writes `<file>.gz` beside every file that shrinks;
+the static nginx serves them with `gzip_static on`. It serves a `.gz` **even when it is older
+than its file**, so any step that changes the tree must end with `mix arcade.compress` before
+the upload. Moon is in Helsinki: from the Americas it delivers ~200 KB/s (measured
+2026-12-04, Hetzner's own hel1 speed test the same), so a game's size is its wait.
+
 ## Where the output goes
 
 `../retro_hex_chat_infra` → `make deploy-static-arcade-moon` uploads `priv/static/arcade/` to

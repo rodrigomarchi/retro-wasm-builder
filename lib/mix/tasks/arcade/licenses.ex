@@ -55,6 +55,8 @@ defmodule Mix.Tasks.Arcade.Licenses do
   def run(args) do
     games = if args == [], do: Map.keys(@parts), else: args
     write_all(Path.expand(@arcade_dir), games)
+    # The static server prefers a file's .gz copy: refresh the copies.
+    Mix.Tasks.Arcade.Compress.run([])
   end
 
   @doc "Writes the file of every named game that has its own text; returns the games written."
