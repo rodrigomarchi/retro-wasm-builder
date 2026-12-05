@@ -1,0 +1,30 @@
+CHEX QUEST — LICENSE AND CREDITS
+
+GAME DATA
+
+chex.wad, Chex Quest (1996), the five-level game given away in boxes of Chex
+cereal. Made by Digital Café for Ralston-Purina's Chex cereal; Chex and Chex
+Quest are trademarks of General Mills, Inc. The file is served as the game
+installed it, unmodified, and free of charge.
+
+There is no formal license for Chex Quest: no document from Ralston-Purina,
+General Mills or Digital Café grants anyone the right to redistribute it.
+What is documented:
+
+  - It was a free premium in 5.7 million cereal boxes ("free, non-violent
+    CD-ROM computer game"), 1998 Reggie award case study:
+    https://web.archive.org/web/20050427102350/http://www.pmalink.org/members/reggies/1998_reggie_winners2.asp
+
+  - Its 1996 art director, Charles Jacobi, called it "just a freeware
+    promotion" (ChexQuest3 readme):
+    https://web.archive.org/web/2019id_/http://www.chucktropolis.com/downloads/ChexQuest3.zip
+
+  - General Mills' own chexquest.com (2019) offered "Download Game to Start
+    Playing", linking a fan-made download that holds the original levels:
+    https://web.archive.org/web/20190601000000/https://www.chexquest.com/
+
+The arcade offers it on that understanding: free, unchanged, and never for
+money.
+
+Chex Quest's engine is DOOM's; the game is not affiliated with or endorsed
+by General Mills, Ralston-Purina, Digital Café or id Software.
