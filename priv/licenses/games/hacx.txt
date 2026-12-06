@@ -1,0 +1,43 @@
+HACX — LICENSE AND CREDITS
+
+GAME DATA
+
+hacx.wad, HacX: Twitch 'n Kill, version 1.2 (the standalone IWAD of
+10/8/2010; 21 levels). By Banjo Software, Inc.: sold in 1997, made freeware
+in 2000. The v1.2 IWAD was made by Xaser and Blzut3. The file is served
+exactly as the official release holds it, unmodified:
+https://www.drnostromo.com/hacx/files/hacx12.zip (HACX.WAD)
+Official homepage: http://drnostromo.com/hacx/
+
+The terms, as HACX.TXT in that release ("Copyright / Permissions"):
+
+This Add-On is made possible by a license agreement between Banjo
+Software, Inc. and Id Software, Inc.
+
+Neither Banjo Software, Inc., nor the game HACX (tm), are
+affiliated with Id Software, Inc. and will not be supported by
+Id Software, Inc.
+
+"HACX (tm)" is a trademark of Banjo Software, Inc.
+"HACX (tm)" and all material in "HACX (tm)" are copyrighted, 1995-97 by
+Banjo Software, Inc.
+
+"DOOM II (tm)" and "DOOM (R)" are registered trademarks of Id Software,
+Inc.
+"DOOM II (tm)" and all material in "DOOM II (tm)" are copyrighted, 1994 by
+Id Software, Inc.
+
+Hacx can now be distributed freely by any site that wishes to host it.
+Also, any site that wishes to create a distribution area for files, mods,
+bug fixes, etc., please, feel free to do so.
+Hacx is now a royalty free item. This means that Hacx may NOT be used to
+generate income of any kind nor can it be used to promote any activity that
+would generate income.
+
+The arcade keeps to those terms: HacX is served free of charge, with no
+advertising, and nothing is sold with it.
+
+Additional credits, from HACX.TXT: Xaser and Blzut3 for creating the v1.2
+IWAD; Nostromo for constant support & co-op testing; Quasar for Eternity
+support; Cage for widescreen-friendly weapon sprites; JustinC for uzi
+gloves.
