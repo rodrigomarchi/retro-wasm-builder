@@ -15,7 +15,11 @@ defmodule Mix.Tasks.Arcade.BuildFteEngine do
   """
 
   @fteqw_repo "https://github.com/fte-team/fteqw.git"
-  @fteqw_commit "f09ac7c"
+  @fteqw_commit "f09ac7cccd2d713ddf881d3f1324703082c2cfe4"
+
+  @doc "The exact commit this engine is built from."
+  @spec refs() :: %{String.t() => String.t()}
+  def refs, do: %{"fteqw" => @fteqw_commit}
 
   @module_marker "var Module = {"
   @files_marker "\tfiles:\n\t{"
@@ -106,6 +110,7 @@ defmodule Mix.Tasks.Arcade.BuildFteEngine do
       |> Enum.map(&Path.relative_to(&1, output_dir))
       |> Enum.reject(&(&1 in ["ftewebgl.js", "ftewebgl.wasm"]))
       |> Enum.sort()
+      |> Enum.map(&{&1, File.stat!(Path.join(output_dir, &1)).size})
 
     page =
       shell(
@@ -122,16 +127,20 @@ defmodule Mix.Tasks.Arcade.BuildFteEngine do
   @doc """
   Makes a game's page from FTE's web shell: the shell's example `files` block
   becomes the game's own files, the game starts without the file-drop prompt,
-  `args` become its command line, and the shell no longer registers a service
+  `args` become its command line — followed by the address's own query, read
+  as FTE reads it when a page sets no arguments (see `loader/0`) — and the shell no longer registers a service
   worker (FTE's offline-install script, which the arcade does not ship). The
   shell is checked in with CRLF line ends; the page has LF ones.
+
+  `files` are `{path, size}`: each size is the file's own, in bytes, as the
+  page must get it back.
 
   Each file is a promise from `rhcFetch` (see `loader/0`), not a URL: given
   URLs, FTE requests every file at once, and on a slow link one of those
   HTTP/2 streams waits past nginx's send_timeout, which closes the whole
   connection — every download fails and FTE starts the game without them.
   """
-  @spec shell(String.t(), [String.t()], [String.t()]) :: String.t()
+  @spec shell(String.t(), [{String.t(), non_neg_integer()}], [String.t()]) :: String.t()
   def shell(html, files, args) do
     html = String.replace(html, "\r\n", "\n")
     {before_module, module} = split!(html, @module_marker)
@@ -139,31 +148,48 @@ defmodule Mix.Tasks.Arcade.BuildFteEngine do
     {_example, tail} = split!(rest, @print_marker)
 
     entries =
-      Enum.map_join(files, ",\n", &"\t\t#{Jason.encode!(&1)}: rhcFetch(#{Jason.encode!(&1)})")
+      Enum.map_join(files, ",\n", fn {path, size} ->
+        "\t\t#{Jason.encode!(path)}: rhcFetch(#{Jason.encode!(path)}, #{size})"
+      end)
 
     config =
       "\tfiles:\n\t{\n" <>
         entries <>
-        "\n\t},\n\tautostart: true,\n\targuments: #{Jason.encode!(args)},\n"
+        "\n\t},\n\tautostart: true,\n\targuments: #{Jason.encode!(args)}.concat(rhcQueryArgs()),\n"
 
     page = before_module <> loader() <> head <> config <> @print_marker <> tail
     drop_service_worker(page)
   end
 
   @doc """
-  The page's download queue: `rhcFetch(url)` returns a promise of the file's
-  bytes, and the files download one after another, each retried before it
-  fails. Progress goes to `Module.setStatus` as `name (loaded/total)`, the
+  The page's download queue: `rhcFetch(url, size)` returns a promise of the
+  file's bytes, and the files download one after another, each retried before
+  it fails. Progress goes to `Module.setStatus` as `name (loaded/size)`, the
   form FTE's shell draws as a progress bar; a file that still fails says so on
   the page instead of letting the game start without it.
+
+  `size` is the file's own size, written into the page by the build: the
+  static host sends a gzipped copy, whose Content-Length is the compressed
+  size, while the body the browser hands over is the whole file. A body of
+  any other size is a failed download, retried like one.
+
+  `rhcQueryArgs()` is the address's query as more command-line words, split
+  on spaces (`?+skill 1 +map lq_e1m1`), as FTE's own shell reads it — and,
+  as there, ignored when another page linked here, so a link cannot pass
+  commands to a player's game.
   """
   @spec loader() :: String.t()
   def loader do
     ~S"""
-    var rhcQueue = Promise.resolve();
-    function rhcFetch(url)
+    function rhcQueryArgs()
     {
-    	var download = rhcQueue.then(function () { return rhcDownload(url, 3); });
+    	var query = decodeURIComponent(window.location.search.substring(1));
+    	return query && !document.referrer ? query.split(" ") : [];
+    }
+    var rhcQueue = Promise.resolve();
+    function rhcFetch(url, size)
+    {
+    	var download = rhcQueue.then(function () { return rhcDownload(url, size, 3); });
     	rhcQueue = download.catch(function () {});
     	return download.catch(function (error)
     	{
@@ -172,7 +198,7 @@ defmodule Mix.Tasks.Arcade.BuildFteEngine do
     		throw error;
     	});
     }
-    async function rhcDownload(url, tries)
+    async function rhcDownload(url, size, tries)
     {
     	for (var attempt = 1; ; attempt++)
     	{
@@ -181,25 +207,21 @@ defmodule Mix.Tasks.Arcade.BuildFteEngine do
     			var response = await fetch(url);
     			if (!response.ok)
     				throw new Error("HTTP " + response.status);
-    			var total = Number(response.headers.get("content-length")) || 0;
     			var reader = response.body.getReader();
-    			var bytes = total ? new Uint8Array(total) : null, chunks = [], loaded = 0;
+    			var chunks = [], loaded = 0;
     			for (;;)
     			{
     				var step = await reader.read();
     				if (step.done)
     					break;
-    				if (bytes && loaded + step.value.length <= total)
-    					bytes.set(step.value, loaded);
-    				else
-    					chunks.push(step.value);
+    				chunks.push(step.value);
     				loaded += step.value.length;
     				if (Module.setStatus)
-    					Module.setStatus(url + " (" + loaded + "/" + (total || loaded) + ")");
+    					Module.setStatus(url + " (" + Math.min(loaded, size) + "/" + size + ")");
     			}
-    			if (bytes && loaded === total && chunks.length === 0)
-    				return bytes.buffer;
-    			return new Blob(bytes ? [bytes.subarray(0, Math.min(loaded, total))].concat(chunks) : chunks).arrayBuffer();
+    			if (loaded !== size)
+    				throw new Error("got " + loaded + " of " + size + " bytes");
+    			return new Blob(chunks).arrayBuffer();
     		}
     		catch (error)
     		{

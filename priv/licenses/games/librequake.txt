@@ -1,0 +1,98 @@
+LIBREQUAKE — LICENCE AND CREDITS
+
+GAME DATA
+
+LibreQuake v0.09-beta (released 2025-11-05), by the contributors to the
+LibreQuake project: a free replacement for Quake's game data, with its own
+levels (five episodes, E0 to E4), art, models, sounds and soundtrack. The
+files are those of the release's full.zip, served unmodified:
+https://github.com/lavenderdotpet/LibreQuake/releases/tag/v0.09-beta
+(full.zip, SHA-256
+623e463b35811216244f9ba15e0c45abc1765288650b5e3d36a899b35e4bcf3d)
+The release's deathmatch-only maps and its docs folder are not served.
+
+The terms, as the release's docs/README-IMPORTANT-LICENCE-INFO gives them:
+
+  "bsd3 is permissive and is what all the models textures and sounds are
+  under
+
+  gpl2 is more restrictive and just applies to the quakec, progs.dat and
+  pop.lmp"
+
+The game code (progs.dat, built from LibreProgsDeluxe, "fully GPL Quake
+gamecode") is under the GNU General Public License, version 2; the full
+text is GPL-2.0.txt, beside this file. Its source, at the release served:
+https://github.com/lavenderdotpet/LibreQuake/tree/v0.09-beta/qcsrc
+
+The rest is under the BSD 3-Clause license, as the release's docs/COPYING:
+
+  Copyright © 2019-2023
+  Contributors to the LibreQuake project.  All rights reserved.
+  
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are
+  met:
+  
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the LibreQuake project nor the names of its
+      contributors may be used to endorse or promote products derived from
+      this software without specific prior written permission.
+  
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS
+  IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+  TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+  PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+  OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+  EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+  PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+  LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+  NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  
+  For a list of contributors to the LibreQuake project, see the file
+  CREDITS.
+  
+  For a list of resources used in the LibreQuake project, see the directory
+  docs
+
+Some of its art comes from the Freedoom project, under the same BSD
+3-Clause license ("Copyright © 2001-2023 Contributors to the Freedoom
+project. All rights reserved."; docs/freedoom-docs/COPYING.adoc).
+
+CREDITS, as the release's docs/CREDITS lists them (names, screen names and
+what each made; contact details left out):
+
+  Rhoq: textures
+  Arthur Biver (aDaya): Models, Textures, Sounds
+  fw: Maps
+  James Greenwood (Greenwood): Textures, Maps
+  Emberlynn Bland (Ember): Teleport Sounds
+  Calvin Martinez (ZungryWare): Programming, Models, Animation, Maps, Textures, Management
+  Silja Midsummer (MissLavender): textures, models, sounds, configs, management
+  Azure Midsummer (Millenia3D): Models, Textures
+  Futuretime23: Music
+  James Lewis (therektafire): Maps, maphacks, sounds
+  Beak: textures (brick0)
+  giwake: sound, models
+  Nolcoz: Models, Animation, Maps, Textures
+  Squid V.: Level textures
+  Jack Folkner (Diplodokus): sound
+  Markie Music: sound, music
+  Jack Perkins (dantescanline): readme, animation
+  FK/Rat: Art
+  Ashat Maself: Sound effects
+  Marcel Schubert (Mr. M): models, concept art (ammo)
+  ValhaHazred: Concept art
+  Cass Python (Owly): README file
+  Rob (EGO DEATH): Concept art
+  riktoi: Textures
+  John S. Weekley (PRIMEVAL): Music
+  Akai: slope.map
+  Mikko Uusitalo (NewHouse): Concept art
+  Ivy Bowling (CypressImplex): QuakeC source
+  Senn: Sounds

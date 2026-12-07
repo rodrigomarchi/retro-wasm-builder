@@ -7,6 +7,8 @@ defmodule Mix.Tasks.Arcade.GameData.LibreQuake do
   """
 
   @librequake_url "https://github.com/lavenderdotpet/LibreQuake/releases/download/v0.09-beta/full.zip"
+  # full.zip of the v0.09-beta release (2025-11-05), as its project published it.
+  @librequake_sha256 "623e463b35811216244f9ba15e0c45abc1765288650b5e3d36a899b35e4bcf3d"
 
   @spec download(String.t()) :: :ok
   def download(dest_dir) do
@@ -24,6 +26,7 @@ defmodule Mix.Tasks.Arcade.GameData.LibreQuake do
 
         IO.puts("    Downloading LibreQuake v0.09-beta...")
         download_file!(@librequake_url, zip_path)
+        verify_sha256!(zip_path, @librequake_sha256)
 
         IO.puts("    Extracting LibreQuake data...")
         cmd!("unzip", ["-o", zip_path, "-d", tmpdir], cd: tmpdir)
@@ -80,6 +83,15 @@ defmodule Mix.Tasks.Arcade.GameData.LibreQuake do
     bind ENTER ""
     cl_run 1
     """
+  end
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      raise "LibreQuake full.zip checksum mismatch: expected #{expected}, got #{actual}"
+    end
   end
 
   defp download_file!(url, dest) do

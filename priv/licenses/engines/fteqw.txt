@@ -1,0 +1,13 @@
+ENGINE: FTEQW (a Quake engine compiled to WebAssembly)
+
+FTEQW, by FTE's team and its contributors, a Quake engine built from id
+Software's Quake source, compiled to WebAssembly with its own web target.
+Licence: GNU General Public License, version 2 or (at your option) any later
+version. The full text is GPL-2.0.txt, beside this file.
+
+  Copyright (C) 1996-1997 Id Software, Inc.
+  Copyright (c) 2004-2025 FTE's team and its contributors
+
+Source code, the exact commit built for this page:
+https://github.com/fte-team/fteqw/tree/f09ac7cccd2d713ddf881d3f1324703082c2cfe4
+Built unmodified; how it is built: https://github.com/rodrigomarchi/retro-wasm-builder

@@ -52,10 +52,13 @@ defmodule Mix.Tasks.Arcade.LicensesTest do
     end
   end
 
-  test "the DOOM engine's licence texts name the very commits the build checks out" do
+  test "the engines' licence texts name the very commits the build checks out" do
     dir = Path.expand("priv/licenses/engines")
 
-    for {part, ref} <- Mix.Tasks.Arcade.BuildDoomEngine.refs() do
+    refs =
+      Map.merge(Mix.Tasks.Arcade.BuildDoomEngine.refs(), Mix.Tasks.Arcade.BuildFteEngine.refs())
+
+    for {part, ref} <- refs do
       assert File.read!(Path.join(dir, "#{part}.txt")) =~ ref
     end
   end

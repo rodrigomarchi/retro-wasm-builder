@@ -17,6 +17,13 @@ defmodule Mix.Tasks.Arcade.BuildQuakeEngine do
 
   @qwasm_repo "https://github.com/GMH-Code/Qwasm.git"
   @gl4es_repo "https://github.com/ptitSeb/gl4es.git"
+  # The commits built: Qwasm's main of 2024-12-09, and the GL4ES the DOOM engine uses.
+  @qwasm_ref "f56b5e71e4be8effede29bae1785a5306dcc0249"
+  @gl4es_ref "8b1a3da5d2331d0f88b70be25963182d46eed857"
+
+  @doc "The exact commits this engine is built from."
+  @spec refs() :: %{String.t() => String.t()}
+  def refs, do: %{"qwasm" => @qwasm_ref, "gl4es" => @gl4es_ref}
 
   @spec build(String.t()) :: :ok
   def build(engine_dir) do
@@ -31,7 +38,7 @@ defmodule Mix.Tasks.Arcade.BuildQuakeEngine do
 
       # Clone Qwasm
       IO.puts("    Cloning Qwasm...")
-      cmd!("git", ["clone", "--depth=1", @qwasm_repo, "qwasm"], cd: tmpdir)
+      clone_at!(@qwasm_repo, @qwasm_ref, "qwasm", tmpdir)
       qwasm_dir = Path.join(tmpdir, "qwasm")
       winquake_dir = Path.join(qwasm_dir, "WinQuake")
 
@@ -104,9 +111,18 @@ defmodule Mix.Tasks.Arcade.BuildQuakeEngine do
     end
   end
 
+  # A shallow clone of exactly `ref`, never whatever the branch points at today.
+  defp clone_at!(repo, ref, dir, cwd) do
+    path = Path.join(cwd, dir)
+    File.mkdir_p!(path)
+    cmd!("git", ["init", "--quiet"], cd: path)
+    cmd!("git", ["fetch", "--quiet", "--depth=1", repo, ref], cd: path)
+    cmd!("git", ["checkout", "--quiet", "FETCH_HEAD"], cd: path)
+  end
+
   defp build_gl4es(tmpdir) do
     IO.puts("    Cloning and building GL4ES...")
-    cmd!("git", ["clone", "--depth=1", @gl4es_repo, "gl4es"], cd: tmpdir)
+    clone_at!(@gl4es_repo, @gl4es_ref, "gl4es", tmpdir)
     gl4es_dir = Path.join(tmpdir, "gl4es")
     gl4es_build = Path.join(gl4es_dir, "build")
     File.mkdir_p!(gl4es_build)
