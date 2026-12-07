@@ -106,7 +106,7 @@ mix arcade.build (orchestrator)
   │   ├── Freedm          — freedm.wad (GitHub)
   │   ├── ChexQuest       — chex.wad (Internet Archive)
   │   ├── Hacx            — hacx.wad (drnostromo.com)
-  │   ├── Rekkr           — rekkrsa.wad (dosgamesarchive.com)
+  │   ├── Rekkr           — rekkrsa.wad (its author's standalone release)
   │   ├── QuakeShareware  — id1/pak0.pak (QuakeOfficialArchive)
   │   ├── LibreQuake      — id1/ paks, configs, music/*.ogg (GitHub)
   │   ├── Quake2Demo      — baseq2/pak0.pak (Quake2OfficialArchive)
@@ -147,7 +147,7 @@ lib/mix/tasks/arcade/
 | `freedm`            | FreeDM                            | Dwasm      | ~22 MB    |
 | `chex_quest`        | Chex Quest                        | Dwasm      | ~12 MB    |
 | `hacx`              | HacX: Twitch 'n Kill              | Dwasm      | ~19 MB    |
-| `rekkr`             | REKKR: Sunken Land                | Dwasm      | ~38 MB    |
+| `rekkr`             | REKKR                             | Dwasm      | ~38 MB    |
 | `quake_shareware`   | Quake: Dimension of the Doomed    | Qwasm      | ~18 MB    |
 | `librequake`        | LibreQuake                        | FTEQW      | ~214 MB   |
 | `quake2_shareware`  | Quake II demo                     | Qwasm2     | ~48 MB    |

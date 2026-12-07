@@ -1,0 +1,48 @@
+REKKR — LICENSE AND CREDITS
+
+GAME DATA
+
+rekkrsa.wad, REKKR's standalone IWAD (36 levels in four episodes; REKKR was
+first released 7/9/2018, this standalone in May 2019). By Revae (Matthew
+Little). The file is the one in the "STANDALONE DOWNLOAD" its author
+published on his own downloads page (archived July 2019), served unmodified:
+https://drive.google.com/open?id=1IzwaDIuTebImCjf8fnoyrNvx1I4slqLa
+(REKKR/DATA/rekkrsa.wad, SHA-256
+aec26e9433caf7bebe786ad1f3dfe5f55ea17e80ec4ff4248fcfa035ec74caba)
+
+REKKR's release on /idgames, the Doom community's archive, carries its terms:
+https://www.doomworld.com/idgames/levels/doom/megawads/rekkr
+
+REKKR: Sunken Land (2021) is a separate, later edition, sold by others; it
+is not what is served here.
+
+The terms, as REKKR.txt in that release ("Copyright / Permissions"):
+
+This work is licensed under the Creative Commons Attribution-NonCommercial
+4.0 International License. To view a copy of this license, visit
+http://creativecommons.org/licenses/by-nc/4.0/
+
+You are free to copy and redistribute the material in any medium or format;
+and remix, transform, and build upon the material. If you do so, you must
+give appropriate credit, provide a link to the license, and indicate if
+changes were made. You may do so in any reasonable manner, but not in any way
+that suggests the licensor endorses you or your use. You may not use the
+material for commercial purposes.
+
+And REK_CREDS.txt, in the standalone release: "Use anything else for
+whatever, just don't sell it. I'd appreciate it if you credit."
+
+The arcade keeps to those terms: REKKR is credited here, unchanged, served
+free of charge, with no advertising, and nothing is sold with it.
+
+CREDITS, from REKKR.txt and REK_CREDS.txt
+
+Lead: Revae
+Music: Tom Jensen (Hexenmapper)
+Sounds: TerminusEst13
+Mapping: AngrySaint, Bzzrak, AD_79, LupinxKassman, VelcroSasquatch,
+SuperCupcakeTactics, JawsInSpace, Jimmy, TerminusEst13
+Textures: Revae; those beginning with "KS_" are by LupinxKassman
+Testing: Eric, Sarioya, Hexenmapper, Wartorn, and every mapper
+The standalone IWAD: LupinxKassman ("the iwadifying"); its IWADINFO lump:
+NightFright

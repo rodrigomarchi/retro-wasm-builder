@@ -1,7 +1,15 @@
 defmodule Mix.Tasks.Arcade.GameData.Rekkr do
-  @moduledoc "Downloads REKKR standalone IWAD (rekkrsa.wad)."
+  @moduledoc """
+  Downloads REKKR's standalone IWAD (rekkrsa.wad), the 2019 release its author,
+  Revae, published himself: the "STANDALONE DOWNLOAD" of his downloads page
+  (archived July 2019), a Google Drive file he shares. It is served unmodified.
 
-  @rekkr_url "https://www.dosgamesarchive.com/file.php?id=2592"
+  The /idgames rekkr.zip is the PWAD variant: it needs textures from DOOM's own
+  IWAD, so PrBoom+ refuses to start it alone.
+  """
+
+  @rekkr_url "https://drive.usercontent.google.com/download?id=1IzwaDIuTebImCjf8fnoyrNvx1I4slqLa&export=download&confirm=t"
+  @rekkr_sha256 "aec26e9433caf7bebe786ad1f3dfe5f55ea17e80ec4ff4248fcfa035ec74caba"
 
   @spec download(String.t()) :: :ok
   def download(dest_dir) do
@@ -16,7 +24,7 @@ defmodule Mix.Tasks.Arcade.GameData.Rekkr do
         File.mkdir_p!(tmpdir)
         zip_path = Path.join(tmpdir, "rekkr.zip")
 
-        IO.puts("    Downloading REKKR standalone...")
+        IO.puts("    Downloading REKKR standalone (its author's release)...")
         download_file!(@rekkr_url, zip_path)
 
         IO.puts("    Extracting rekkrsa.wad...")
@@ -25,6 +33,7 @@ defmodule Mix.Tasks.Arcade.GameData.Rekkr do
         wad_file = find_file_recursive(tmpdir, "rekkrsa.wad")
 
         if wad_file do
+          verify_sha256!(wad_file, @rekkr_sha256)
           File.cp!(wad_file, dest)
           IO.puts("    rekkrsa.wad (#{format_size(File.stat!(dest).size)})")
         else
@@ -63,6 +72,15 @@ defmodule Mix.Tasks.Arcade.GameData.Rekkr do
     case find_file_recursive(path, target_name) do
       nil -> {:cont, nil}
       found -> {:halt, found}
+    end
+  end
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      raise "rekkrsa.wad checksum mismatch: expected #{expected}, got #{actual}"
     end
   end
 

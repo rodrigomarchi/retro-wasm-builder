@@ -86,7 +86,7 @@ data from public sources at build time.
 | `freedm`           | FreeDM                             | —    | FOSS (BSD), deathmatch IWAD  |
 | `chex_quest`       | Chex Quest                         | 1996 | Freeware (Ralston Foods promo, cleared by authors) |
 | `hacx`             | HacX: Twitch 'n Kill               | 1997 | Released as freeware by Banjo Software |
-| `rekkr`            | REKKR: Sunken Land                 | 2018 | Standalone freeware release  |
+| `rekkr`            | REKKR                              | 2018 | Free, CC BY-NC 4.0 (Revae)   |
 
 All seven share a single Dwasm engine binary; only the IWADs differ.
 
