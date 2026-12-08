@@ -112,6 +112,14 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
       assert js =~ ~S|spec[2] === "rightclick"|
       assert js =~ ~S|mouse("mousedown", at.x, at.y, 2)|
     end
+
+    test "the point-and-click pad can answer no to a quit prompt" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+      [_, scummvm] = Regex.run(~r/^    scummvm: \{(.*?)^    \}/ms, js)
+
+      assert scummvm =~ ~S|["No", ["n"]]|
+      assert js =~ ~S|n: ["n", "KeyN", 78, 0]|
+    end
   end
 
   defp count(haystack, needle), do: length(String.split(haystack, needle)) - 1

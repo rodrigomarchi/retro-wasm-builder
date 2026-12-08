@@ -34,6 +34,7 @@
     esc: ["Escape", "Escape", 27, 0],
     tab: ["Tab", "Tab", 9, 0],
     y: ["y", "KeyY", 89, 0],
+    n: ["n", "KeyN", 78, 0],
     w: ["w", "KeyW", 87, 0],
     a: ["a", "KeyA", 65, 0],
     s: ["s", "KeyS", 83, 0],
@@ -127,7 +128,15 @@
       aspect: "canvas",
       dpad: null,
       actions: [],
-      system: [["Esc", ["esc"]], ["Menu", ["ctrl", "f5"]], ["Action", [], "rightclick"]]
+      // No answers the quit prompts a tap cannot: Drascula's "press Esc again
+      // to exit" (any key cancels it) and Lure's "Quit (y/n)?". No other
+      // game here gives N a meaning.
+      system: [
+        ["Esc", ["esc"]],
+        ["No", ["n"]],
+        ["Menu", ["ctrl", "f5"]],
+        ["Action", [], "rightclick"]
+      ]
     }
   };
 
