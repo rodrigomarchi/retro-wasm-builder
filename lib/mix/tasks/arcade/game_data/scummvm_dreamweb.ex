@@ -2,12 +2,15 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmDreamweb do
   @moduledoc """
   Downloads Dreamweb (CD UK version) game data from ScummVM extras.
 
-  The CD version (~215 MB zip) includes full voice acting via raw PCM files
-  in the SPEECH/ subdirectory. All filenames are normalized to lowercase
-  since the ScummVM HTTP filesystem is case-sensitive.
+  The CD version (~215 MB zip, checked by SHA-256) includes full voice acting
+  via raw PCM files in the SPEECH/ subdirectory, and its license.txt. Its
+  licence lets the game be given away, not changed: every file is served as
+  released, byte for byte. Only the names are lowercased, since the ScummVM
+  HTTP filesystem is case-sensitive.
   """
 
   @dreamweb_url "https://downloads.scummvm.org/frs/extras/Dreamweb/dreamweb-cd-uk-1.0.zip"
+  @dreamweb_sha256 "c479ca9b925224d76a105c577ed8f0d90bdf9f39791b8a6eb00216578ec023c2"
   @marker_file "dreamweb.r00"
 
   @spec download(String.t()) :: :ok
@@ -21,6 +24,7 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmDreamweb do
       IO.puts("    Downloading Dreamweb (CD UK)...")
       zip_dest = Path.join(dest_dir, "dreamweb-cd.zip")
       download_file!(@dreamweb_url, zip_dest)
+      verify_sha256!(zip_dest, @dreamweb_sha256)
 
       IO.puts("    Extracting game data...")
       # Extract preserving directory structure (SPEECH/ subdirectory)
@@ -74,6 +78,16 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmDreamweb do
 
     unless File.dir?(speech_dir) do
       raise "speech/ directory not found — this may not be the CD version"
+    end
+  end
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      File.rm(path)
+      raise "Dreamweb zip checksum mismatch: expected #{expected}, got #{actual}"
     end
   end
 

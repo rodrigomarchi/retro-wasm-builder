@@ -1,0 +1,51 @@
+DREAMWEB — LICENCE AND CREDITS
+
+GAME DATA
+
+Dreamweb, PC DOS CD version (UK, English): every file of the release — the
+game's data, its speech files, its CD audio track, its installer and its
+license.txt. Game content is (C) 1994 Neil Dodwell and David Dew trading as
+Creative Reality. Served free of charge, from the ScummVM project's download
+of the freeware release:
+https://downloads.scummvm.org/frs/extras/Dreamweb/dreamweb-cd-uk-1.0.zip
+(SHA-256 c479ca9b925224d76a105c577ed8f0d90bdf9f39791b8a6eb00216578ec023c2)
+
+Creative Reality and Neil Dodwell made the game freeware in October 2012
+(ScummVM news, 2012-10-21). Its licence lets anyone distribute it free of
+charge on any medium, with the licence and copyright notices left intact
+(point 1), and rules out a fee for the game itself (point 3). It grants no
+right to change the game, and nothing is changed: every file is served byte
+for byte as released, its names lowercased for the web server, with
+license.txt beside them at games/dreamweb/license.txt. It is reproduced
+below.
+
+ScummVM's announcement: the game "was given a (15) certification at release
+as it features a disturbing story and violence, and is thus not suitable for
+children". It also shows brief nudity.
+
+------------------------------------------------------------------------
+license.txt, from the release, verbatim:
+
+Dreamweb PC DOS version
+(C) 1994 Neil Dodwell and David Dew trading as Creative Reality
+--------------------------------------------------------------------------------------------
+
+ 1) You may distribute this game for free on any medium, provided this license 
+and all associated copyright notices and disclaimers are left intact.
+
+ 2) You may charge a reasonable copying fee for this archive, and may distribute
+it in aggregate as part of a larger & possibly commercial software distribution
+(such as a Linux distribution or magazine coverdisk). You must provide proper
+attribution and ensure this license and all associated copyright notices, and 
+disclaimers are left intact.
+
+ 3) You may not charge a fee for the game itself. This includes reselling the
+game as an individual item.
+
+ 4) All game content is (C) Neil Dodwell and David Dew trading as Creative Reality.
+The ScummVM engine is (C) The ScummVM Team (www.scummvm.org)
+
+ 5) THE GAMEDATA IN THIS ARCHIVE IS PROVIDED "AS IS" AND WITHOUT ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING AND NOT LIMITED TO ANY IMPLIED WARRANTIES OF
+MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
