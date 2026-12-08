@@ -15,6 +15,12 @@ defmodule Mix.Tasks.Arcade.BuildQuake2Engine do
 
   @qwasm2_repo "https://github.com/GMH-Code/Qwasm2.git"
   @gl4es_repo "https://github.com/ptitSeb/gl4es.git"
+  @qwasm2_ref "c9ab09343d587ee36392aaefe29755e9a149e3af"
+  @gl4es_ref "8b1a3da5d2331d0f88b70be25963182d46eed857"
+
+  @doc "The exact commits this engine is built from."
+  @spec refs() :: %{String.t() => String.t()}
+  def refs, do: %{"qwasm2" => @qwasm2_ref, "gl4es" => @gl4es_ref}
 
   @spec build(String.t(), String.t()) :: :ok
   def build(output_dir, game_data_dir) do
@@ -29,7 +35,7 @@ defmodule Mix.Tasks.Arcade.BuildQuake2Engine do
 
       # Clone Qwasm2
       IO.puts("    Cloning Qwasm2...")
-      cmd!("git", ["clone", "--depth=1", @qwasm2_repo, "qwasm2"], cd: tmpdir)
+      clone_at!(@qwasm2_repo, @qwasm2_ref, "qwasm2", tmpdir)
       qwasm2_dir = Path.join(tmpdir, "qwasm2")
 
       # Build GL4ES with -fPIC (required for Qwasm2)
@@ -69,7 +75,7 @@ defmodule Mix.Tasks.Arcade.BuildQuake2Engine do
 
   defp build_gl4es(tmpdir) do
     IO.puts("    Cloning and building GL4ES (with -fPIC)...")
-    cmd!("git", ["clone", "--depth=1", @gl4es_repo, "gl4es"], cd: tmpdir)
+    clone_at!(@gl4es_repo, @gl4es_ref, "gl4es", tmpdir)
     gl4es_dir = Path.join(tmpdir, "gl4es")
     gl4es_build = Path.join(gl4es_dir, "build")
     File.mkdir_p!(gl4es_build)
@@ -171,6 +177,9 @@ defmodule Mix.Tasks.Arcade.BuildQuake2Engine do
     var Module={
       print:function(){console.log(Array.prototype.slice.call(arguments).join(" "));},
       canvas:canvasElement,
+      // Engine arguments from the query, "+map&demo1" for "+map demo1", as
+      // the Quake and DOOM pages take them.
+      arguments:location.search.length>1?decodeURIComponent(location.search.substring(1)).split("&"):[],
       setStatus:function(e){
         if(!Module.setStatus.last)Module.setStatus.last={time:Date.now(),text:""};
         if(e===Module.setStatus.last.text)return;
@@ -227,6 +236,15 @@ defmodule Mix.Tasks.Arcade.BuildQuake2Engine do
     if File.regular?(src) do
       File.cp!(src, Path.join(dest_dir, entry))
     end
+  end
+
+  # A shallow clone of exactly `ref`, never whatever the branch points at today.
+  defp clone_at!(repo, ref, dir, cwd) do
+    path = Path.join(cwd, dir)
+    File.mkdir_p!(path)
+    cmd!("git", ["init", "--quiet"], cd: path)
+    cmd!("git", ["fetch", "--quiet", "--depth=1", repo, ref], cd: path)
+    cmd!("git", ["checkout", "--quiet", "FETCH_HEAD"], cd: path)
   end
 
   defp check_prerequisites!(commands) do

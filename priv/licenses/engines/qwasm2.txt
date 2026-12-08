@@ -1,0 +1,16 @@
+ENGINE: Qwasm2 (Yamagi Quake II compiled to WebAssembly)
+
+Qwasm2, by Gregory Maynard-Hoare (GMH-Code), is Yamagi Quake II, a source port
+of id Software's Quake II, compiled to WebAssembly with Emscripten.
+Licence: GNU General Public License, version 2 or (at your option) any later
+version, as Quake II's source itself; its other parts and their licences are
+listed in the source's LICENSE file. The full GPL text is GPL-2.0.txt, beside
+this file.
+
+  Copyright (C) 1997-2001 Id Software, Inc.
+  Yamagi Quake II by its contributors; SDL2 and WebAssembly conversion by
+  Gregory Maynard-Hoare
+
+Source code, the exact commit built for this page:
+https://github.com/GMH-Code/Qwasm2/tree/c9ab09343d587ee36392aaefe29755e9a149e3af
+Built unmodified; how it is built: https://github.com/rodrigomarchi/retro-wasm-builder

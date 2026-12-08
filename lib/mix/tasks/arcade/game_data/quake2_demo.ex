@@ -2,6 +2,8 @@ defmodule Mix.Tasks.Arcade.GameData.Quake2Demo do
   @moduledoc "Downloads Quake II demo pak0.pak from the official archive."
 
   @quake2_demo_url "https://raw.githubusercontent.com/Jason2Brownlee/Quake2OfficialArchive/main/bin/q2-314-demo-x86.exe"
+  @demo_exe_sha256 "7ace5a43983f10d6bdc9d9b6e17a1032ba6223118d389bd170df89b945a04a1e"
+  @pak0_sha256 "cae257182f34d3913f3d663e1d7cf865d668feda6af393d4ecf3e9e408b48d09"
 
   @spec download(String.t()) :: :ok
   def download(dest_dir) do
@@ -23,6 +25,7 @@ defmodule Mix.Tasks.Arcade.GameData.Quake2Demo do
         File.mkdir_p!(tmpdir)
         exe_path = Path.join(tmpdir, "q2-314-demo-x86.exe")
         download_file!(@quake2_demo_url, exe_path)
+        verify_sha256!(exe_path, @demo_exe_sha256)
 
         IO.puts("    Extracting q2-314-demo-x86.exe...")
         cmd!("7z", ["x", "-y", exe_path, "-o#{tmpdir}"], cd: tmpdir)
@@ -31,6 +34,7 @@ defmodule Mix.Tasks.Arcade.GameData.Quake2Demo do
         pak_file = find_file_recursive(tmpdir, "pak0.pak")
 
         if pak_file do
+          verify_sha256!(pak_file, @pak0_sha256)
           File.cp!(pak_file, dest)
           IO.puts("    pak0.pak (#{format_size(File.stat!(dest).size)})")
         else
@@ -119,4 +123,13 @@ defmodule Mix.Tasks.Arcade.GameData.Quake2Demo do
   defp format_size(bytes) when bytes < 1024, do: "#{bytes} B"
   defp format_size(bytes) when bytes < 1_048_576, do: "#{Float.round(bytes / 1024, 1)} KB"
   defp format_size(bytes), do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      raise "Quake II demo checksum mismatch for #{Path.basename(path)}: expected #{expected}, got #{actual}"
+    end
+  end
 end
