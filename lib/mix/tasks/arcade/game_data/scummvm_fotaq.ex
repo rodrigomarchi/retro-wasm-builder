@@ -2,11 +2,13 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmFotaq do
   @moduledoc """
   Downloads Flight of the Amazon Queen (CD/Talkie version) from ScummVM extras.
 
-  The Talkie version (~34 MB) includes full voice acting. A single data file
-  (queen.1) contains all game assets including speech. Released as freeware in 2004.
+  The Talkie version (a 51 MB queen.1c, checked by SHA-256 as its zip) holds
+  every asset, its voices and music compressed as MP3 (the engine is built with
+  libmad for them). Served as released, with its readme. Freeware since 2004.
   """
 
   @fotaq_url "https://downloads.scummvm.org/frs/extras/Flight%20of%20the%20Amazon%20Queen/FOTAQ_Talkie-1.1.zip"
+  @fotaq_sha256 "a25cdd5e003a0a5e402af99b218cc7ea81ad032cb36b8c05df3bd1167038d8a8"
   @marker_file "queen.1c"
   @min_talkie_size 30_000_000
 
@@ -21,6 +23,7 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmFotaq do
       IO.puts("    Downloading Flight of the Amazon Queen (CD/Talkie)...")
       zip_dest = Path.join(dest_dir, "fotaq-talkie.zip")
       download_file!(@fotaq_url, zip_dest)
+      verify_sha256!(zip_dest, @fotaq_sha256)
 
       IO.puts("    Extracting game data...")
       cmd!("unzip", ["-o", "-j", zip_dest, "-d", dest_dir])
@@ -62,6 +65,17 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmFotaq do
 
     if size < @min_talkie_size do
       raise "#{@marker_file} is #{format_size(size)} — expected > 30 MB for Talkie version"
+    end
+  end
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      File.rm(path)
+
+      raise "Flight of the Amazon Queen zip checksum mismatch: expected #{expected}, got #{actual}"
     end
   end
 

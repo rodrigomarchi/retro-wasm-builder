@@ -68,6 +68,9 @@ defmodule Mix.Tasks.Arcade.BuildScummvmEngine do
       # Emscripten ports for OGG/Vorbis — activated via compiler/linker flags.
       # The build.sh passes --enable-ogg/--enable-vorbis to ScummVM's configure,
       # and configure detects the libraries via Emscripten's port system.
+      # --enable-mad makes build.sh build libmad itself: Flight of the Amazon
+      # Queen's talkie data (queen.1c) holds its voices and music as MP3, and
+      # without it the game plays silent.
       ogg_vorbis_flags = "-sUSE_OGG=1 -sUSE_VORBIS=1"
 
       cmd!(
@@ -78,6 +81,7 @@ defmodule Mix.Tasks.Arcade.BuildScummvmEngine do
           "--verbose",
           "--enable-ogg",
           "--enable-vorbis",
+          "--enable-mad",
           "--disable-all-engines",
           "--enable-engine=#{@engines}"
         ],

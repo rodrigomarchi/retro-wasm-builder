@@ -12,3 +12,9 @@ later version. The full text is GPL-3.0.txt, beside this file.
 Source code, the exact commit built for this page:
 https://github.com/scummvm/scummvm/tree/e51035f2e79f21ab2b8d1c3536b4c9c2986c7f62
 Built unmodified; how it is built: https://github.com/rodrigomarchi/retro-wasm-builder
+
+ScummVM's build script compiles libmad 0.15.1b into it, to play MP3 audio
+(Flight of the Amazon Queen's voices and music): libmad, (C) 2000-2004
+Underbit Technologies, Inc., GNU General Public License, version 2 or (at your
+option) any later version. The text is GPL-2.0.txt, beside this file.
+https://sourceforge.net/projects/mad/files/libmad/0.15.1b/
