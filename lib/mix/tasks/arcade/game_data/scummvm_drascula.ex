@@ -3,9 +3,9 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmDrascula do
   Downloads Drascula: The Vampire Strikes Back game data from ScummVM extras.
 
   Two archives, each checked by SHA-256: the English game (~31 MB: Packet.001,
-  the manual drascula.doc and its readme) and the music pack (~28 MB of MP3
-  tracks, its own readme and changelog). The English game has no voices; the
-  pack adds its musical score.
+  with its English speech, the manual drascula.doc and its readme) and the
+  music pack (~28 MB of MP3 tracks, its own readme and changelog), which adds
+  the musical score.
 
   Both readmes carry the licence, which asks for them to be left intact. They
   share a name, so the music pack's readme and changelog are kept beside the

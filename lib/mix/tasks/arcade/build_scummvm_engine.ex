@@ -228,7 +228,7 @@ defmodule Mix.Tasks.Arcade.BuildScummvmEngine do
     end)
   end
 
-  # The talkies (Beneath a Steel Sky, Flight of the Amazon Queen, Dreamweb)
+  # The talkies (Beneath a Steel Sky, Flight of the Amazon Queen, Drascula, Dreamweb)
   # speak and also show their lines: a player without sound still reads them.
   defp write_scummvm_ini!(output_dir) do
     ini = """
@@ -273,6 +273,8 @@ defmodule Mix.Tasks.Arcade.BuildScummvmEngine do
     path=/data/games/drascula
     language=en
     platform=pc
+    subtitles=true
+    speech_mute=false
 
     [dreamweb]
     engineid=dreamweb
