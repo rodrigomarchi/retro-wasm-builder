@@ -52,6 +52,13 @@ defmodule Mix.Tasks.Arcade.LicensesTest do
     end
   end
 
+  test "Drascula's file says its served data is a modified version, as its licence asks" do
+    {:ok, text} = Licenses.assemble("scummvm_drascula", Path.expand("priv/licenses"))
+
+    assert text =~ "THIS IS A MODIFIED VERSION"
+    assert text =~ "4) You may modify the game as you wish."
+  end
+
   test "the engines' licence texts name the very commits the build checks out" do
     dir = Path.expand("priv/licenses/engines")
 

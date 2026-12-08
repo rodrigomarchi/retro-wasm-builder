@@ -31,7 +31,7 @@ defmodule Mix.Tasks.Arcade.BuildScummvmFotaq do
 
   @dialyzer [:no_undefined_callbacks]
 
-  @arcade_dir "apps/retro_hex_chat_web/priv/static/arcade"
+  @arcade_dir "priv/static/arcade"
 
   @impl true
   def run(_args) do

@@ -2,8 +2,8 @@ defmodule Mix.Tasks.Arcade.BuildScummvmDrascula do
   @shortdoc "Build Drascula: The Vampire Strikes Back for the Solo Arcade (ScummVM engine)"
 
   @moduledoc """
-  Downloads Drascula game data (base game + MP3 audio) and sets it up in the
-  shared ScummVM engine directory.
+  Downloads Drascula game data (the English game + its music pack) and sets it
+  up in the shared ScummVM engine directory.
 
   If the ScummVM engine has not been compiled yet, this task will build it first.
 
@@ -16,10 +16,13 @@ defmodule Mix.Tasks.Arcade.BuildScummvmDrascula do
   Game data is placed in the shared ScummVM directory:
 
       priv/static/arcade/scummvm/games/drascula/
-      ├── packet.001       # Main game data file
-      ├── drascula.dat     # Engine data (copied from shared data/)
-      ├── track*.mp3       # Voice audio files
-      └── index.json       # HTTP filesystem manifest
+      ├── packet.001                # Main game data file
+      ├── drascula.dat              # Engine data (copied from shared data/)
+      ├── track*.ogg                # Music, converted from the pack's MP3s
+      ├── readme.txt, drascula.doc  # The game's readme (its licence) and manual
+      ├── music-pack-readme.txt     # The music pack's readme and changelog
+      ├── MODIFIED.txt              # The modified-version notice licence point 4 asks for
+      └── index.json                # HTTP filesystem manifest
 
   The game is launched via URL fragment:
 
@@ -33,7 +36,7 @@ defmodule Mix.Tasks.Arcade.BuildScummvmDrascula do
 
   @dialyzer [:no_undefined_callbacks]
 
-  @arcade_dir "apps/retro_hex_chat_web/priv/static/arcade"
+  @arcade_dir "priv/static/arcade"
 
   @impl true
   def run(_args) do
