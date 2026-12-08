@@ -59,6 +59,7 @@ defmodule Mix.Tasks.Arcade.LicensesTest do
       Mix.Tasks.Arcade.BuildDoomEngine.refs()
       |> Map.merge(Mix.Tasks.Arcade.BuildFteEngine.refs())
       |> Map.merge(Mix.Tasks.Arcade.BuildWolf3dEngine.refs())
+      |> Map.merge(Mix.Tasks.Arcade.BuildQuakeEngine.refs())
 
     for {part, ref} <- refs do
       assert File.read!(Path.join(dir, "#{part}.txt")) =~ ref

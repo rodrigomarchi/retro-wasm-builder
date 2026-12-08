@@ -2,6 +2,8 @@ defmodule Mix.Tasks.Arcade.GameData.QuakeShareware do
   @moduledoc "Downloads Quake shareware pak0.pak from the official archive."
 
   @quake_zip_url "https://raw.githubusercontent.com/Jason2Brownlee/QuakeOfficialArchive/main/bin/quake106.zip"
+  @quake_zip_sha256 "ec6c9d34b1ae0252ac0066045b6611a7919c2a0d78a3a66d9387a8f597553239"
+  @pak0_sha256 "35a9c55e5e5a284a159ad2a62e0e8def23d829561fe2f54eb402dbc0a9a946af"
 
   @spec download(String.t()) :: :ok
   def download(dest_dir) do
@@ -23,6 +25,7 @@ defmodule Mix.Tasks.Arcade.GameData.QuakeShareware do
         File.mkdir_p!(tmpdir)
         zip_path = Path.join(tmpdir, "quake106.zip")
         download_file!(@quake_zip_url, zip_path)
+        verify_sha256!(zip_path, @quake_zip_sha256)
 
         IO.puts("    Extracting quake106.zip...")
         cmd!("7z", ["x", "-y", zip_path, "-o#{tmpdir}"], cd: tmpdir)
@@ -43,6 +46,7 @@ defmodule Mix.Tasks.Arcade.GameData.QuakeShareware do
         pak_file = find_file_recursive(extract_dir, "pak0.pak")
 
         if pak_file do
+          verify_sha256!(pak_file, @pak0_sha256)
           File.cp!(pak_file, dest)
           IO.puts("    pak0.pak (#{format_size(File.stat!(dest).size)})")
         else
@@ -114,4 +118,13 @@ defmodule Mix.Tasks.Arcade.GameData.QuakeShareware do
   defp format_size(bytes) when bytes < 1024, do: "#{bytes} B"
   defp format_size(bytes) when bytes < 1_048_576, do: "#{Float.round(bytes / 1024, 1)} KB"
   defp format_size(bytes), do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      raise "Quake shareware checksum mismatch for #{Path.basename(path)}: expected #{expected}, got #{actual}"
+    end
+  end
 end

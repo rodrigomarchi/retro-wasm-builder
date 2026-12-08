@@ -1,0 +1,13 @@
+ENGINE: Qwasm (WinQuake/GLQuake compiled to WebAssembly)
+
+Qwasm, by Gregory Maynard-Hoare (GMH-Code), is id Software's own WinQuake and
+GLQuake source, as id released it, compiled to WebAssembly with Emscripten.
+Licence: GNU General Public License, version 2 or (at your option) any later
+version. The full text is GPL-2.0.txt, beside this file.
+
+  Copyright (C) 1996-1997 Id Software, Inc.
+  SDL2 and WebAssembly conversion by Gregory Maynard-Hoare
+
+Source code, the exact commit built for this page:
+https://github.com/GMH-Code/Qwasm/tree/f56b5e71e4be8effede29bae1785a5306dcc0249
+Built unmodified; how it is built: https://github.com/rodrigomarchi/retro-wasm-builder
