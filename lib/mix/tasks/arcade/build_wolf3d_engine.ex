@@ -13,6 +13,11 @@ defmodule Mix.Tasks.Arcade.BuildWolf3dEngine do
   """
 
   @ecwolf_repo "https://github.com/54ac/ecwolf-js.git"
+  @ecwolf_ref "7a635c89225686bab870513e3c4441f07585b473"
+
+  @doc "The exact commit this engine is built from."
+  @spec refs() :: %{String.t() => String.t()}
+  def refs, do: %{"ecwolf_js" => @ecwolf_ref}
 
   @spec build(String.t(), String.t()) :: :ok
   def build(output_dir, game_data_dir) do
@@ -27,7 +32,7 @@ defmodule Mix.Tasks.Arcade.BuildWolf3dEngine do
 
       # Clone ECWolf-JS
       IO.puts("    Cloning ECWolf-JS...")
-      cmd!("git", ["clone", "--depth=1", @ecwolf_repo, "ecwolf-js"], cd: tmpdir)
+      clone_at!(@ecwolf_repo, @ecwolf_ref, "ecwolf-js", tmpdir)
       ecwolf_dir = Path.join(tmpdir, "ecwolf-js")
 
       # Build SDL2 for Emscripten
@@ -88,7 +93,9 @@ defmodule Mix.Tasks.Arcade.BuildWolf3dEngine do
       "emcmake",
       # ECWolf-JS defaults EMSCRIPTEN_DEBUG to ON: -O0 -g and emrun, whose
       # stdout POSTs to stdio.html the static server refuses.
-      ["cmake", "..", "-DCMAKE_BUILD_TYPE=Release", "-DEMSCRIPTEN_DEBUG=OFF"],
+      # GPL=ON: the GPL edition (DOSBox's OPL emulator), not the one under
+      # id's non-free source licence (MAME's).
+      ["cmake", "..", "-DCMAKE_BUILD_TYPE=Release", "-DEMSCRIPTEN_DEBUG=OFF", "-DGPL=ON"],
       cd: build_dir
     )
 
@@ -204,6 +211,14 @@ defmodule Mix.Tasks.Arcade.BuildWolf3dEngine do
     if File.regular?(src) do
       File.cp!(src, Path.join(dest_dir, entry))
     end
+  end
+
+  defp clone_at!(repo, ref, dir, cwd) do
+    path = Path.join(cwd, dir)
+    File.mkdir_p!(path)
+    cmd!("git", ["init", "--quiet"], cd: path)
+    cmd!("git", ["fetch", "--quiet", "--depth=1", repo, ref], cd: path)
+    cmd!("git", ["checkout", "--quiet", "FETCH_HEAD"], cd: path)
   end
 
   defp check_prerequisites!(commands) do

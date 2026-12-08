@@ -71,10 +71,8 @@ make build.scummvm     # 6 adventures, slowest build (compiles ScummVM from sour
 
 ## The catalog
 
-All thirteen titles are **legal to redistribute** under the terms accepted by
-the original rights holders — either FOSS, public demos, or commercial games
-explicitly released as freeware by their authors. The build downloads game
-data from public sources at build time.
+The build downloads game data from public sources at build time. The titles'
+terms differ, and not every one grants redistribution: see [Legal](#legal).
 
 ### DOOM family — engine: Dwasm (PrBoom+ → WASM)
 
@@ -268,30 +266,39 @@ builds. All credit for the WASM porting work belongs upstream:
 - [Yamagi Quake II](https://github.com/yquake2/yquake2) — Quake II source port
 - [Qwasm2](https://github.com/GMH-Code/Qwasm2) — Yamagi Quake II → WebAssembly
 - [ECWolf](https://maniacsvault.net/ecwolf/) — modern Wolfenstein 3D source port
-- [ECWolf-JS](https://github.com/GMH-Code/ECWolf-JS) — ECWolf → WebAssembly
+- [ecwolf-js](https://github.com/54ac/ecwolf-js) — ECWolf → WebAssembly, by 54ac
 - [Xash3D-FWGS](https://github.com/FWGS/xash3d-fwgs) — Half-Life-compatible engine
 - [hlsdk-portable](https://github.com/FWGS/hlsdk-portable) — portable Half-Life SDK
 - [ScummVM](https://github.com/scummvm/scummvm) — adventure-game engine
 - [GL4ES](https://github.com/ptitSeb/gl4es) — OpenGL → GLES translation layer
 - [fflate](https://github.com/101arrowz/fflate) — small ZIP decompression in JS
-- [Freedoom](https://freedoom.github.io/), [LibreQuake](https://github.com/MissLavender-LQ/LibreQuake) — FOSS asset replacements
-- [HacX](http://www.drnostromo.com/hacx/) and [REKKR](https://manbitesshark.com/) — DOOM total conversions
+- [Freedoom](https://freedoom.github.io/), [LibreQuake](https://github.com/lavenderdotpet/LibreQuake) — FOSS asset replacements
+- [HacX](http://www.drnostromo.com/hacx/) and REKKR (by Revae) — DOOM total conversions
 
 Massive thanks to **Greg Hardham (GMH-Code)** in particular, whose
-Dwasm / Qwasm / Qwasm2 / ECWolf-JS work covers most of the catalog.
+Dwasm / Qwasm / Qwasm2 work covers most of the catalog.
 
 ---
 
 ## Legal
 
-Every game data source the builder downloads is either:
+The game data the builder downloads is not all under the same terms, and
+not all of it is free to redistribute. Each title's own terms, quoted from
+its primary sources, are in `priv/licenses/games/` once it has been checked.
 
-- **FOSS** (Freedoom, FreeDM, LibreQuake — explicit free licenses), or
-- **A public shareware/demo episode** distributed by the original rights
-  holder for unlimited redistribution (DOOM E1, Quake E1, Quake II demo,
-  Wolfenstein 3D E1, Half-Life: Uplink), or
-- **Commercial games released as freeware** by their authors (Chex Quest,
-  HacX, REKKR, all six ScummVM adventures).
+- **Free licences:** Freedoom, FreeDM (BSD), LibreQuake (BSD + GPL).
+- **Freeware by its authors:** HacX (its HACX.TXT), REKKR (CC BY-NC 4.0),
+  the six ScummVM adventures (the ScummVM freeware licence in their readmes).
+  Chex Quest has no written licence: it was a free cereal-box premium its
+  makers called freeware.
+- **Shareware:** DOOM E1 (id's licence lets anyone give copies away, and John
+  Carmack called the shareware wad freely distributable in 1999). The Quake
+  E1 and Quake II demo licences allow distributing the original archive as a
+  whole, not extracted files; Wolfenstein 3D's notes (READ1ST.TXT) invite
+  sharing it but ask that it not be given away altered or as part of another
+  system. The builder extracts the data files from those archives.
+- **No redistribution grant:** Half-Life: Uplink. Its 1999 end-user licence
+  (inside `hluplink.exe`) grants personal use of one copy only.
 
 Engines are FOSS (BSD / GPL / LGPL / MPL depending on the upstream — see
 each project's repo for terms).

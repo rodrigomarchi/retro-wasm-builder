@@ -16,9 +16,10 @@ under `make serve` (port 4001).
 
 - **Built assets are never committed.** `priv/static/arcade/` is generated (~1 GB, gitignored);
   `make build` or `make build.<family>` recreates it.
-- **Only redistributable data.** Every title is FOSS, a public demo, or freeware released by its
-  rights holder; data is downloaded from public sources at build time. A new title needs that
-  status established before any code.
+- **Terms from primary sources, before any code.** A title's terms are read in full from its own
+  files (licence, readme, installer EULA) and written to `priv/licenses/games/<game>.txt`; data is
+  downloaded from public sources at build time, checksummed. Not every current title grants
+  redistribution (README, Legal): a new one that does not is the owner's decision, never assumed.
 - **Serve locally with `make serve`**, which sends COOP/COEP headers; `README.md` says DOOM and
   Quake need them. Checked 2026-10-08: `static.retrohexchat.app` sends neither header and DOOM
   runs there anyway — so the claim holds at most for some engines. Verify before relying on it.

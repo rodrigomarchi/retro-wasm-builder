@@ -1,0 +1,21 @@
+ENGINE: ECWolf-JS (a Wolfenstein 3D engine compiled to WebAssembly)
+
+ECWolf-JS, by 54ac, is ECWolf — Braden "Blzut3" Obrzut's Wolfenstein 3D
+source port, built on Wolf4SDL and id Software's Wolfenstein 3D source —
+compiled to WebAssembly with Emscripten. This page is built as ECWolf's GPL
+edition (GPL=ON: DOSBox's OPL emulator, not the code under id's limited-use
+source licence). Licence: GNU General Public License, version 2 or (at your
+option) any later version; ECWolf's newer and ZDoom-derived code is also
+under the BSD 3-Clause licence. The full text is GPL-2.0.txt, beside this
+file; every part's notice is in the source's docs/copyright.
+
+  Copyright (C) 1992-1997 id Software, Inc.
+  Copyright (C) 2005-2011 Moritz "Ripper" Kroll (Wolf4SDL)
+  Copyright (C) 2008-2018 Braden "Blzut3" Obrzut (ECWolf)
+  Copyright (C) 1998-2016 Randy Heit, 2005-2018 Christoph Oelckers,
+                2015-2018 Teemu Piippo
+  Copyright (C) 2002-2010 The DOSBox Team
+
+Source code, the exact commit built for this page:
+https://github.com/54ac/ecwolf-js/tree/7a635c89225686bab870513e3c4441f07585b473
+Built unmodified; how it is built: https://github.com/rodrigomarchi/retro-wasm-builder

@@ -2,6 +2,9 @@ defmodule Mix.Tasks.Arcade.GameData.Wolf3dShareware do
   @moduledoc "Downloads Wolfenstein 3D shareware Episode 1 data files (.wl1)."
 
   @wolf3d_url "https://archive.org/download/Wolfenstein3d/Wolfenstein3dV14sw.ZIP"
+  # Its .WL1 files are byte for byte those of Apogee's 1992 v1.4 installer
+  # (Wolfenstein3dV1.4installersw1992apogeeSoftwareLtd.action.zip, same item).
+  @wolf3d_sha256 "0e7a7275ff910af104f6050926b51dbeeea89fa03afbd4c5019c0e7153dd42f7"
 
   @shareware_files ~w(
     AUDIOHED.WL1
@@ -24,6 +27,7 @@ defmodule Mix.Tasks.Arcade.GameData.Wolf3dShareware do
       zip_dest = Path.join(dest_dir, "wolf3d_shareware.zip")
       IO.puts("    Downloading Wolfenstein 3D shareware v1.4...")
       download_file!(@wolf3d_url, zip_dest)
+      verify_sha256!(zip_dest, @wolf3d_sha256)
 
       IO.puts("    Extracting shareware data...")
       cmd!("unzip", ["-o", "-j", zip_dest, "-d", dest_dir], cd: dest_dir)
@@ -69,6 +73,16 @@ defmodule Mix.Tasks.Arcade.GameData.Wolf3dShareware do
 
     unless missing == [] do
       raise "Missing Wolf3D shareware files: #{Enum.join(missing, ", ")}"
+    end
+  end
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      File.rm(path)
+      raise "Wolf3D shareware zip checksum mismatch: expected #{expected}, got #{actual}"
     end
   end
 

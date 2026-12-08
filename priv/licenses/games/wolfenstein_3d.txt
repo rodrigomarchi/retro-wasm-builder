@@ -1,0 +1,43 @@
+WOLFENSTEIN 3D: ESCAPE FROM CASTLE WOLFENSTEIN — LICENCE AND CREDITS
+
+GAME DATA
+
+The eight data files (*.WL1) of Wolfenstein 3D's shareware release, version
+1.4: Episode 1, "Escape from Castle Wolfenstein". Wolfenstein 3D is (c) 1992
+id Software, distributed by Apogee Software. The files are served exactly as
+they shipped, unmodified, and free of charge: they are byte for byte the
+ones in Apogee's 1992 v1.4 installer, kept by the Internet Archive:
+https://archive.org/details/Wolfenstein3d
+(Wolfenstein3dV1.4installersw1992apogeeSoftwareLtd.action.zip)
+
+The game has no licence file of its own. Its terms are in the notes that
+came with it. READ1ST.TXT, "Disclaimer - Agreement":
+
+  "This program is a "shareware program" and is provided at no charge to
+  the user for evaluation.  Feel free to share it with your friends, but
+  please do not give it away altered or as part of another system."
+
+  "You are encouraged to pass a copy of this program along to your friends
+  for evaluation.  Please encourage them to register their copy if they
+  find that they can use it."
+
+VENDOR.DOC, Jay Wilbur of id Software to the disk vendors who copied it:
+
+  "First, everyone at Id Software would like to thank you for distributing
+  our product."
+
+  "You wouldn't want to charge people for unused space when all you had to
+  do was copy another *.n file onto a disk already being used?  At least
+  you wouldn't want us to find out about it!"
+
+Here the original files run on ECWolf, a free engine, instead of the 1992
+DOS program, and nothing is charged for them.
+
+CREDITS
+
+id Software: John Carmack (engine), John Romero (programming), Tom Hall
+(design), Adrian Carmack (art), Jay Wilbur. Music and sound by Bobby
+Prince. Published as shareware by Apogee Software.
+
+Wolfenstein is a trademark of ZeniMax Media / id Software. This arcade is
+not affiliated with or endorsed by id Software, ZeniMax or Bethesda.
