@@ -120,6 +120,23 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
       assert js =~ ~S|Math.max(0, LEFT_PRESS_MS - (Date.now() - at.since))|
     end
 
+    test "the point-and-click pad can open the phone's keyboard and type into the game" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+      [_, scummvm] = Regex.run(~r/^    scummvm: \{(.*?)^    \}/ms, js)
+
+      assert scummvm =~ ~S|["Keys", [], "keyboard"]|
+      assert js =~ ~S|typing.addEventListener("input"|
+      assert js =~ ~S|sendKey(KEYS.enter, 13)|
+    end
+
+    test "ScummVM's page keeps one keyboard listener, so a key reaches the game once" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+      [_, scummvm] = Regex.run(~r/^    scummvm: \{(.*?)^    \}/ms, js)
+
+      assert scummvm =~ "singleKeyListener: true"
+      assert js =~ ~S|if (profile.singleKeyListener) singleKeyListener();|
+    end
+
     test "the point-and-click pad can answer no to a quit prompt" do
       js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
       [_, scummvm] = Regex.run(~r/^    scummvm: \{(.*?)^    \}/ms, js)

@@ -243,3 +243,17 @@ html.rhc-landscape .rhc-pad .rhc-dpad {
   width: 136px;
   height: 136px;
 }
+
+/* The field that holds the phone's keyboard open for Keys: unseen, off the
+   picture, at 16px so the phone does not zoom in on it. */
+.rhc-typing {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  font-size: 16px;
+}

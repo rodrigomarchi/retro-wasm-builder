@@ -39,7 +39,8 @@
     a: ["a", "KeyA", 65, 0],
     s: ["s", "KeyS", 83, 0],
     d: ["d", "KeyD", 68, 0],
-    f5: ["F5", "F5", 116, 0]
+    f5: ["F5", "F5", 116, 0],
+    backspace: ["Backspace", "Backspace", 8, 0]
   };
 
   // A button: [label, keys (pressed together, in order), style].
@@ -126,22 +127,46 @@
     // the game). Esc skips cut-scenes, Ctrl+F5 opens ScummVM's global menu.
     scummvm: {
       aspect: "canvas",
+      singleKeyListener: true,
       dpad: null,
       actions: [],
       // No answers the quit prompts a tap cannot: Drascula's "press Esc again
       // to exit" (any key cancels it) and Lure's "Quit (y/n)?". No other
-      // game here gives N a meaning.
+      // game here gives N a meaning. Keys opens the phone's own keyboard,
+      // for what a game asks to be typed: Dreamweb's computers, save names.
       system: [
         ["Esc", ["esc"]],
         ["No", ["n"]],
         ["Menu", ["ctrl", "f5"]],
-        ["Action", [], "rightclick"]
+        ["Action", [], "rightclick"],
+        ["Keys", [], "keyboard"]
       ]
     }
   };
 
   var profile = PROFILES[profileName];
   if (!profile) return;
+
+  // ScummVM sets SDL's keyboard up again each time it makes its window (the
+  // game's, a dialog's), and each time Emscripten adds another listener on
+  // `window`: six by the time a game runs, so every key reached the game six
+  // times ("aaaaaa" in a save name, six Esc). On every device, the keyboard
+  // listener the engine adds last replaces the ones before it.
+  if (profile.singleKeyListener) singleKeyListener();
+
+  function singleKeyListener() {
+    var add = window.addEventListener;
+    var remove = window.removeEventListener;
+    var current = {};
+    window.addEventListener = function (type, listener, options) {
+      if (type === "keydown" || type === "keyup" || type === "keypress") {
+        var before = current[type];
+        if (before) remove.call(window, type, before.listener, before.options);
+        current[type] = { listener: listener, options: options };
+      }
+      return add.call(window, type, listener, options);
+    };
+  }
 
   // Engines whose canvas keeps a fixed size (DOOM's 1366x768, Wolfenstein's
   // 640x480, Quake II's 1366x768) ran past a laptop's window or sat small in
@@ -303,6 +328,16 @@
     b.setAttribute("data-keys", spec[1].join("+"));
     var keys = spec[1];
 
+    if (spec[2] === "keyboard") {
+      b.setAttribute("aria-pressed", "false");
+      // The phone shows its keyboard only for a focus inside a gesture.
+      b.addEventListener("pointerup", function (e) {
+        e.preventDefault();
+        toggleTyping(b);
+      });
+      return b;
+    }
+
     if (spec[2] === "rightclick") {
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("pointerdown", function (e) {
@@ -386,6 +421,107 @@
   function onPicture(e) {
     var target = canvas || document.getElementById("canvas");
     return target && (e.target === target || target.contains(e.target));
+  }
+
+  // ---------------------------------------------------------------------
+  // Typing: the phone's keyboard, its characters sent on as keys
+  // ---------------------------------------------------------------------
+
+  // A field off the picture holds the phone's keyboard open. What is typed
+  // in it never reaches the engine as such (a phone's keyboard reports most
+  // keys as "Unidentified"): each character goes on as a key with its own
+  // code and character, as a desktop keyboard would send it.
+  var typing = null;
+  var SENTINEL = "  ";
+
+  function keyFor(c) {
+    var up = c.toUpperCase();
+    if (/^[a-z]$/i.test(c)) return [c, "Key" + up, up.charCodeAt(0), 0];
+    if (/^[0-9]$/.test(c)) return [c, "Digit" + c, c.charCodeAt(0), 0];
+    if (c === " ") return KEYS.space;
+    if (c === "-") return ["-", "Minus", 189, 0];
+    if (c === ".") return [".", "Period", 190, 0];
+    return null;
+  }
+
+  function keyEvent(type, k, code, charCode) {
+    var ev = new KeyboardEvent(type, { key: k[0], code: k[1], bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "keyCode", { get: function () { return code; } });
+    Object.defineProperty(ev, "which", { get: function () { return code; } });
+    Object.defineProperty(ev, "charCode", { get: function () { return charCode; } });
+    document.dispatchEvent(ev);
+  }
+
+  // One key at a time, each held a moment: a key let go in the same frame
+  // it went down reads as held to the engine, which repeats it.
+  var typed = [];
+  var typingBusy = false;
+
+  function sendKey(k, charCode) {
+    typed.push([k, charCode]);
+    if (!typingBusy) nextKey();
+  }
+
+  function nextKey() {
+    var item = typed.shift();
+    if (!item) { typingBusy = false; return; }
+    typingBusy = true;
+    var k = item[0];
+    keyEvent("keydown", k, k[2], 0);
+    if (item[1]) keyEvent("keypress", k, item[1], item[1]);
+    setTimeout(function () {
+      keyEvent("keyup", k, k[2], 0);
+      setTimeout(nextKey, MIN_PRESS_MS / 2);
+    }, MIN_PRESS_MS);
+  }
+
+  function typeText(text) {
+    for (var i = 0; i < text.length; i++) {
+      var k = keyFor(text[i]);
+      if (k) sendKey(k, text.charCodeAt(i));
+    }
+  }
+
+  function typingField() {
+    if (typing) return typing;
+    typing = document.createElement("input");
+    typing.className = "rhc-typing";
+    typing.setAttribute("aria-label", "Type into the game");
+    ["autocomplete", "autocorrect", "autocapitalize"].forEach(function (a) { typing.setAttribute(a, "off"); });
+    typing.spellcheck = false;
+    typing.value = SENTINEL;
+    // Its own keys stop here: the engine hears only the ones sent on.
+    ["keydown", "keypress", "keyup"].forEach(function (type) {
+      typing.addEventListener(type, function (e) {
+        e.stopPropagation();
+        if (type !== "keydown") return;
+        if (e.key === "Enter") { e.preventDefault(); sendKey(KEYS.enter, 13); }
+        else if (e.key === "Backspace" && typing.value.length >= SENTINEL.length) {
+          e.preventDefault();
+          sendKey(KEYS.backspace, 0);
+        }
+      });
+    });
+    typing.addEventListener("input", function (e) {
+      if (e.inputType && e.inputType.indexOf("delete") === 0) sendKey(KEYS.backspace, 0);
+      else if (e.data) typeText(e.data);
+      typing.value = SENTINEL;
+    });
+    document.body.appendChild(typing);
+    return typing;
+  }
+
+  function toggleTyping(b) {
+    var field = typingField();
+    var on = document.activeElement !== field;
+    if (on) field.focus();
+    else field.blur();
+    b.classList.toggle("rhc-on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    field.onblur = function () {
+      b.classList.remove("rhc-on");
+      b.setAttribute("aria-pressed", "false");
+    };
   }
 
   // A touch on the picture is the mouse itself: the button goes down where the
