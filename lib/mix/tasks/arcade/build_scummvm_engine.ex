@@ -38,6 +38,12 @@ defmodule Mix.Tasks.Arcade.BuildScummvmEngine do
   alias Mix.Tasks.Arcade.HttpIndex
 
   @scummvm_repo "https://github.com/scummvm/scummvm.git"
+  # The commit the served build reports ("ScummVM 2026.2.1gite51035f2").
+  @scummvm_ref "e51035f2e79f21ab2b8d1c3536b4c9c2986c7f62"
+
+  @doc "The exact commit this engine is built from."
+  @spec refs() :: %{String.t() => String.t()}
+  def refs, do: %{"scummvm" => @scummvm_ref}
   @engines "sky,queen,lure,drascula,dreamweb,cge"
 
   @spec build(String.t()) :: :ok
@@ -53,7 +59,7 @@ defmodule Mix.Tasks.Arcade.BuildScummvmEngine do
 
       # Clone ScummVM
       IO.puts("    Cloning ScummVM...")
-      cmd!("git", ["clone", "--depth=1", @scummvm_repo, "scummvm"], cd: tmpdir)
+      clone_at!(@scummvm_repo, @scummvm_ref, "scummvm", tmpdir)
       scummvm_dir = Path.join(tmpdir, "scummvm")
 
       # Build using official build.sh with only our engines
@@ -381,6 +387,15 @@ defmodule Mix.Tasks.Arcade.BuildScummvmEngine do
         raise "Required command '#{cmd}' not found in PATH.\nFor Emscripten: source <emsdk>/emsdk_env.sh"
       end
     end
+  end
+
+  # A shallow clone of exactly `ref`, never whatever the branch points at today.
+  defp clone_at!(repo, ref, dir, cwd) do
+    path = Path.join(cwd, dir)
+    File.mkdir_p!(path)
+    cmd!("git", ["init", "--quiet"], cd: path)
+    cmd!("git", ["fetch", "--quiet", "--depth=1", repo, ref], cd: path)
+    cmd!("git", ["checkout", "--quiet", "FETCH_HEAD"], cd: path)
   end
 
   defp cmd!(command, args, opts) do

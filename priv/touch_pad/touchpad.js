@@ -120,13 +120,14 @@
       ],
       system: [["Esc", ["esc"]], ["Strafe", ["alt"]], ["Walk", ["shift"], "toggle"]]
     },
-    // Point-and-click: taps on the picture are clicks already. Esc skips
-    // cut-scenes, Ctrl+F5 opens ScummVM's global menu (save/load/quit).
+    // Point-and-click: taps on the picture are left clicks already. Action
+    // turns the next tap into a right click (use, or a verb menu, depending on
+    // the game). Esc skips cut-scenes, Ctrl+F5 opens ScummVM's global menu.
     scummvm: {
       aspect: "canvas",
       dpad: null,
       actions: [],
-      system: [["Esc", ["esc"]], ["Menu", ["ctrl", "f5"]]]
+      system: [["Esc", ["esc"]], ["Menu", ["ctrl", "f5"]], ["Action", [], "rightclick"]]
     }
   };
 
@@ -293,6 +294,15 @@
     b.setAttribute("data-keys", spec[1].join("+"));
     var keys = spec[1];
 
+    if (spec[2] === "rightclick") {
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        armRightClick(!rightClickArmed, b);
+      });
+      return b;
+    }
+
     if (spec[2] === "toggle") {
       var on = false;
       b.addEventListener("pointerdown", function (e) {
@@ -325,6 +335,77 @@
     b.addEventListener("pointercancel", up);
     b.addEventListener("lostpointercapture", up);
     return b;
+  }
+
+  // ---------------------------------------------------------------------
+  // Right click: a phone has no second button, and ScummVM's own
+  // two-finger tap never reaches it here. Armed by the pad's Action button,
+  // the next tap on the picture is held back from the engine's touch handling
+  // and sent as a right mouse click at the same point.
+  // ---------------------------------------------------------------------
+
+  var rightClickArmed = false;
+  var rightClickButton = null;
+  var heldTouch = null;
+
+  function armRightClick(on, b) {
+    rightClickArmed = on;
+    if (b) rightClickButton = b;
+    if (rightClickButton) {
+      rightClickButton.classList.toggle("rhc-on", on);
+      rightClickButton.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+
+  function mouse(type, x, y, buttons) {
+    var target = canvas || document.getElementById("canvas");
+    if (!target) return;
+    target.dispatchEvent(new MouseEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      view: window,
+      clientX: x,
+      clientY: y,
+      screenX: x,
+      screenY: y,
+      button: 2,
+      buttons: buttons
+    }));
+  }
+
+  function onPicture(e) {
+    var target = canvas || document.getElementById("canvas");
+    return target && (e.target === target || target.contains(e.target));
+  }
+
+  function rightClickTouches() {
+    window.addEventListener("touchstart", function (e) {
+      if (!rightClickArmed || !onPicture(e)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var t = e.changedTouches[0];
+      heldTouch = { id: t.identifier, x: t.clientX, y: t.clientY };
+    }, { capture: true, passive: false });
+    window.addEventListener("touchmove", function (e) {
+      if (heldTouch) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, { capture: true, passive: false });
+    function end(e) {
+      if (!heldTouch) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var at = heldTouch;
+      heldTouch = null;
+      armRightClick(false);
+      if (e.type === "touchcancel") return;
+      mouse("mousemove", at.x, at.y, 0);
+      mouse("mousedown", at.x, at.y, 2);
+      setTimeout(function () { mouse("mouseup", at.x, at.y, 0); }, MIN_PRESS_MS);
+    }
+    window.addEventListener("touchend", end, { capture: true, passive: false });
+    window.addEventListener("touchcancel", end, { capture: true, passive: false });
   }
 
   function dpad(map) {
@@ -417,6 +498,7 @@
     pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
     document.body.appendChild(pad);
+    if (profile.system.some(function (spec) { return spec[2] === "rightclick"; })) rightClickTouches();
 
     window.addEventListener("blur", releaseAll);
     document.addEventListener("visibilitychange", function () {

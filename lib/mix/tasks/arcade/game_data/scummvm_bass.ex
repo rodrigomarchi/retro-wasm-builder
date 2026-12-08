@@ -7,6 +7,7 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmBass do
   """
 
   @bass_url "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"
+  @bass_sha256 "53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593"
   @data_files ~w(SKY.DNR SKY.DSK)
   @min_dsk_size 60_000_000
 
@@ -21,6 +22,7 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmBass do
       IO.puts("    Downloading Beneath a Steel Sky (CD)...")
       zip_dest = Path.join(dest_dir, "bass-cd.zip")
       download_file!(@bass_url, zip_dest)
+      verify_sha256!(zip_dest, @bass_sha256)
 
       IO.puts("    Extracting game data...")
       cmd!("unzip", ["-o", "-j", zip_dest, "-d", dest_dir], cd: dest_dir)
@@ -104,4 +106,14 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmBass do
   defp format_size(bytes) when bytes < 1024, do: "#{bytes} B"
   defp format_size(bytes) when bytes < 1_048_576, do: "#{Float.round(bytes / 1024, 1)} KB"
   defp format_size(bytes), do: "#{Float.round(bytes / 1_048_576, 1)} MB"
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      File.rm(path)
+      raise "Beneath a Steel Sky zip checksum mismatch: expected #{expected}, got #{actual}"
+    end
+  end
 end

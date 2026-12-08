@@ -1,0 +1,14 @@
+ENGINE: ScummVM (compiled to WebAssembly)
+
+ScummVM, by the ScummVM Team, a program that runs classic adventure games by
+replacing their original executables, compiled to WebAssembly with its own
+Emscripten target. This page's build carries the engines for Beneath a Steel
+Sky, Flight of the Amazon Queen, Lure of the Temptress, Drascula, Dreamweb and
+Soltys. Licence: GNU General Public License, version 3 or (at your option) any
+later version. The full text is GPL-3.0.txt, beside this file.
+
+  Copyright (C) 2001-2026 The ScummVM Team (https://www.scummvm.org)
+
+Source code, the exact commit built for this page:
+https://github.com/scummvm/scummvm/tree/e51035f2e79f21ab2b8d1c3536b4c9c2986c7f62
+Built unmodified; how it is built: https://github.com/rodrigomarchi/retro-wasm-builder

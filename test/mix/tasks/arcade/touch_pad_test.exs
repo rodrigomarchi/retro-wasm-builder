@@ -103,6 +103,15 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
 
       assert map_size(TouchPad.profiles()) == 13
     end
+
+    test "the point-and-click pad has a button for the right click a phone lacks" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+      [_, scummvm] = Regex.run(~r/^    scummvm: \{(.*?)^    \}/ms, js)
+
+      assert scummvm =~ ~S|["Action", [], "rightclick"]|
+      assert js =~ ~S|spec[2] === "rightclick"|
+      assert js =~ ~S|mouse("mousedown", at.x, at.y, 2)|
+    end
   end
 
   defp count(haystack, needle), do: length(String.split(haystack, needle)) - 1
