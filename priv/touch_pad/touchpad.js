@@ -366,7 +366,8 @@
     }
   }
 
-  function mouse(type, x, y, buttons) {
+  // button: 0 left, 2 right (MouseEvent.button); buttons: those held (1, 2).
+  function mouse(type, x, y, button, buttons) {
     var target = canvas || document.getElementById("canvas");
     if (!target) return;
     target.dispatchEvent(new MouseEvent(type, {
@@ -377,7 +378,7 @@
       clientY: y,
       screenX: x,
       screenY: y,
-      button: 2,
+      button: button,
       buttons: buttons
     }));
   }
@@ -387,31 +388,61 @@
     return target && (e.target === target || target.contains(e.target));
   }
 
-  function rightClickTouches() {
+  // A touch on the picture is the mouse itself: the button goes down where the
+  // finger lands, the pointer follows it, and the button comes up when it
+  // lifts, held at least LEFT_PRESS_MS. ScummVM's own tap is a click with no
+  // length, which an engine that reads whether the button is down (Drascula's
+  // walk) never sees. With Action armed, the touch is a right click instead,
+  // where the finger lifts.
+  var LEFT_PRESS_MS = 150;
+
+  function pictureTouches() {
+    function touchOf(e) {
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === heldTouch.id) return e.changedTouches[i];
+      }
+      return null;
+    }
     window.addEventListener("touchstart", function (e) {
-      if (!rightClickArmed || !onPicture(e)) return;
+      if (!onPicture(e)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (heldTouch) return;
       var t = e.changedTouches[0];
-      heldTouch = { id: t.identifier, x: t.clientX, y: t.clientY };
+      heldTouch = {
+        id: t.identifier, x: t.clientX, y: t.clientY,
+        right: rightClickArmed, since: Date.now()
+      };
+      if (heldTouch.right) return;
+      mouse("mousemove", t.clientX, t.clientY, 0, 0);
+      mouse("mousedown", t.clientX, t.clientY, 0, 1);
     }, { capture: true, passive: false });
     window.addEventListener("touchmove", function (e) {
-      if (heldTouch) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
+      if (!heldTouch) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var t = touchOf(e);
+      if (!t) return;
+      heldTouch.x = t.clientX;
+      heldTouch.y = t.clientY;
+      if (!heldTouch.right) mouse("mousemove", t.clientX, t.clientY, 0, 1);
     }, { capture: true, passive: false });
     function end(e) {
-      if (!heldTouch) return;
+      if (!heldTouch || !touchOf(e)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       var at = heldTouch;
       heldTouch = null;
-      armRightClick(false);
-      if (e.type === "touchcancel") return;
-      mouse("mousemove", at.x, at.y, 0);
-      mouse("mousedown", at.x, at.y, 2);
-      setTimeout(function () { mouse("mouseup", at.x, at.y, 0); }, MIN_PRESS_MS);
+      if (at.right) {
+        armRightClick(false);
+        if (e.type === "touchcancel") return;
+        mouse("mousemove", at.x, at.y, 0, 0);
+        mouse("mousedown", at.x, at.y, 2, 2);
+        setTimeout(function () { mouse("mouseup", at.x, at.y, 2, 0); }, MIN_PRESS_MS);
+        return;
+      }
+      var wait = Math.max(0, LEFT_PRESS_MS - (Date.now() - at.since));
+      setTimeout(function () { mouse("mouseup", at.x, at.y, 0, 0); }, wait);
     }
     window.addEventListener("touchend", end, { capture: true, passive: false });
     window.addEventListener("touchcancel", end, { capture: true, passive: false });
@@ -507,7 +538,7 @@
     pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
     document.body.appendChild(pad);
-    if (profile.system.some(function (spec) { return spec[2] === "rightclick"; })) rightClickTouches();
+    if (profile.system.some(function (spec) { return spec[2] === "rightclick"; })) pictureTouches();
 
     window.addEventListener("blur", releaseAll);
     document.addEventListener("visibilitychange", function () {

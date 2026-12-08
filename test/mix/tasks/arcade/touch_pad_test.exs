@@ -110,7 +110,14 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
 
       assert scummvm =~ ~S|["Action", [], "rightclick"]|
       assert js =~ ~S|spec[2] === "rightclick"|
-      assert js =~ ~S|mouse("mousedown", at.x, at.y, 2)|
+      assert js =~ ~S|mouse("mousedown", at.x, at.y, 2, 2)|
+    end
+
+    test "a touch on the point-and-click picture holds the left button while the finger is down" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+
+      assert js =~ ~S|mouse("mousedown", t.clientX, t.clientY, 0, 1)|
+      assert js =~ ~S|Math.max(0, LEFT_PRESS_MS - (Date.now() - at.since))|
     end
 
     test "the point-and-click pad can answer no to a quit prompt" do
