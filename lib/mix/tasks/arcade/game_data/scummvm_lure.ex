@@ -2,12 +2,16 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmLure do
   @moduledoc """
   Downloads Lure of the Temptress game data from ScummVM extras.
 
-  The English version (~5 MB) is Revolution Software's debut game (1992),
-  released as freeware. Files: lure.dat (engine data) and DISK1-4.VGA (graphics).
-  All filenames are normalized to lowercase for the case-sensitive HTTP filesystem.
+  The English PC version (a 5.7 MB zip, checked by SHA-256) is Revolution
+  Software's debut game (1992), released as freeware: its executable, the VGA
+  and EGA graphics (DISK1-4), the manual and the copy-protection sheet as PDFs,
+  ScummVM's README and notes, and its LICENSE.txt. Every file is served as
+  released, byte for byte; only the names are lowercased for the case-sensitive
+  HTTP filesystem. lure.dat, the engine's own data, comes from ScummVM.
   """
 
   @lure_url "https://downloads.scummvm.org/frs/extras/Lure%20of%20the%20Temptress/lure-1.1.zip"
+  @lure_sha256 "f3178245a1483da1168c3a11e70b65d33c389f1f5df63d4f3a356886c1890108"
   @marker_file "disk1.vga"
 
   @spec download(String.t()) :: :ok
@@ -21,6 +25,7 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmLure do
       IO.puts("    Downloading Lure of the Temptress...")
       zip_dest = Path.join(dest_dir, "lure.zip")
       download_file!(@lure_url, zip_dest)
+      verify_sha256!(zip_dest, @lure_sha256)
 
       IO.puts("    Extracting game data...")
       cmd!("unzip", ["-o", "-j", zip_dest, "-d", dest_dir])
@@ -56,6 +61,16 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmLure do
 
     unless File.exists?(marker_path) do
       raise "#{@marker_file} not found after extraction — download may have failed"
+    end
+  end
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      File.rm(path)
+      raise "Lure of the Temptress zip checksum mismatch: expected #{expected}, got #{actual}"
     end
   end
 

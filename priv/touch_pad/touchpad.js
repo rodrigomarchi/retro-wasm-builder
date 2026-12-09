@@ -140,12 +140,32 @@
         ["Menu", ["ctrl", "f5"]],
         ["Action", [], "rightclick"],
         ["Keys", [], "keyboard"]
-      ]
+      ],
+      // One page runs every ScummVM game, named last in its fragment
+      // ("#-p /data/games/lure/ lure"); a game can add its own buttons.
+      // Lure's verb menus move to an item with the pointer while no button
+      // is down, which a finger cannot do; its Up and Down move them too, and
+      // a tap on the picture then picks the item lit.
+      forGame: {
+        lure: { actions: [["▲", ["up"]], ["▼", ["down"]]] }
+      }
     }
   };
 
   var profile = PROFILES[profileName];
   if (!profile) return;
+  var gameExtras = profile.forGame && profile.forGame[fragmentGame()];
+  if (gameExtras) {
+    var base = profile;
+    profile = {};
+    Object.keys(base).forEach(function (k) { profile[k] = base[k]; });
+    Object.keys(gameExtras).forEach(function (k) { profile[k] = gameExtras[k]; });
+  }
+
+  function fragmentGame() {
+    var words = decodeURIComponent(location.hash.slice(1)).trim().split(/\s+/);
+    return words[words.length - 1] || "";
+  }
 
   // ScummVM sets SDL's keyboard up again each time it makes its window (the
   // game's, a dialog's), and each time Emscripten adds another listener on

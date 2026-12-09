@@ -199,6 +199,11 @@ html.rhc-portrait .rhc-pad[data-profile="scummvm"] .rhc-system {
   bottom: calc(12px + env(safe-area-inset-bottom));
 }
 
+/* A ScummVM game's own buttons (Lure's Up and Down): above the row. */
+html.rhc-portrait .rhc-pad[data-profile="scummvm"] .rhc-actions {
+  bottom: calc(12px + 48px + 14px + env(safe-area-inset-bottom));
+}
+
 /* On its side: picture in the middle, pad at the edges. */
 html.rhc-landscape .rhc-pad .rhc-dpad {
   left: calc(10px + env(safe-area-inset-left));

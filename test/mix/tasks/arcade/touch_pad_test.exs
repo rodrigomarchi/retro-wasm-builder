@@ -144,6 +144,15 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
       assert scummvm =~ ~S|["No", ["n"]]|
       assert js =~ ~S|n: ["n", "KeyN", 78, 0]|
     end
+
+    test "Lure's pad moves its verb menus up and down, which a finger cannot" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+      [_, scummvm] = Regex.run(~r/^    scummvm: \{(.*?)^    \}/ms, js)
+
+      assert scummvm =~ ~S|lure: { actions: [["▲", ["up"]], ["▼", ["down"]]] }|
+      assert js =~ ~S|profile.forGame && profile.forGame[fragmentGame()]|
+      assert js =~ ~S|decodeURIComponent(location.hash.slice(1))|
+    end
   end
 
   defp count(haystack, needle), do: length(String.split(haystack, needle)) - 1
