@@ -2,12 +2,14 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmSoltys do
   @moduledoc """
   Downloads Soltys (English version) game data from ScummVM extras.
 
-  A surreal Polish puzzle adventure (~4 MB) by LK Avalon (1995), released as
-  freeware. All filenames are normalized to lowercase for the case-sensitive
-  HTTP filesystem.
+  LK Avalon's 1995 Polish adventure, in its English freeware release of 2011
+  (a 3.5 MB zip, checked by SHA-256): vol.cat, vol.dat and its license.txt.
+  Every file is served as released, byte for byte; only the names are
+  lowercased for the case-sensitive HTTP filesystem.
   """
 
   @soltys_url "https://downloads.scummvm.org/frs/extras/Soltys/soltys-en-v1.0.zip"
+  @soltys_sha256 "87b89e654b8a5b8ebe342cb4c5c6049ab9a43a5efb474d9c49bafb77dcce48f6"
   @marker_file "vol.dat"
 
   @spec download(String.t()) :: :ok
@@ -21,6 +23,7 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmSoltys do
       IO.puts("    Downloading Soltys (English)...")
       zip_dest = Path.join(dest_dir, "soltys.zip")
       download_file!(@soltys_url, zip_dest)
+      verify_sha256!(zip_dest, @soltys_sha256)
 
       IO.puts("    Extracting game data...")
       cmd!("unzip", ["-o", "-j", zip_dest, "-d", dest_dir])
@@ -56,6 +59,16 @@ defmodule Mix.Tasks.Arcade.GameData.ScummvmSoltys do
 
     unless File.exists?(marker_path) do
       raise "#{@marker_file} not found after extraction — download may have failed"
+    end
+  end
+
+  defp verify_sha256!(path, expected) do
+    actual =
+      path |> File.read!() |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+
+    unless actual == expected do
+      File.rm(path)
+      raise "Soltys zip checksum mismatch: expected #{expected}, got #{actual}"
     end
   end
 
