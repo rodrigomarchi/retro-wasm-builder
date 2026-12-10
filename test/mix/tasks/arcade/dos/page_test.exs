@@ -38,6 +38,15 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
 
   defp page_has?(text), do: BuildDos.page(@disk) =~ text
 
+  # Placed at the middle with an automatic width, the screen was measured
+  # against half the page: at 1280 px an 80-column text screen (672 px) read
+  # as 640, so it was scaled and centred a little off.
+  test "measures the screen at its own width and centres it in pixels" do
+    assert page_has?("width: max-content")
+    assert page_has?("translate(${x}px, ${y}px) scale(${scale})")
+    refute page_has?("left: 50%")
+  end
+
   test "carries its own viewport, since the touch pad that would add one is not there", %{
     page: page
   } do
