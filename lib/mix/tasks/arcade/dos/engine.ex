@@ -6,8 +6,10 @@ defmodule Mix.Tasks.Arcade.Dos.Engine do
   taken from npm. Compiling v86 from source would need Rust, an LLVM with the
   wasm32 target and Java (Closure Compiler), none of them part of this build.
 
-  The page loads `libv86.mjs`, which picks `v86.wasm` or, on a browser
-  without the features it needs, `v86-fallback.wasm`.
+  The page loads `libv86.js` as a classic script (the static host serves
+  `.mjs` as `application/octet-stream`, which browsers refuse as a module),
+  which picks `v86.wasm` or, on a browser without the features it needs,
+  `v86-fallback.wasm`.
   """
 
   @version "0.5.494"
@@ -16,7 +18,7 @@ defmodule Mix.Tasks.Arcade.Dos.Engine do
   @commit "3d290f2fcdde31e41a70374fc87fc6ba19bc6849"
   @integrity "sha512-ADC7I/RMC7u/FSgYv8d68I3DkL2+drxalZsjMXKqJ/XIbM62KvHvk4mFAjavloQSH0svkFY72EUzg5RM34BQug=="
   @files %{
-    "package/build/libv86.mjs" => "libv86.mjs",
+    "package/build/libv86.js" => "libv86.js",
     "package/build/v86.wasm" => "v86.wasm",
     "package/build/v86-fallback.wasm" => "v86-fallback.wasm",
     "package/LICENSE" => "LICENSE.v86"

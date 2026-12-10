@@ -20,7 +20,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { pathToFileURL } from "node:url";
+import { createRequire } from "node:module";
 
 function parseArgs(argv) {
   const opts = { screenHas: [], screenLacks: [], timeout: 180 };
@@ -76,7 +76,7 @@ function inOrder(lines, expected) {
 async function main() {
   const opts = parseArgs(process.argv);
   const game = path.resolve(opts.game);
-  const { V86 } = await import(pathToFileURL(path.join(game, "libv86.mjs")).href);
+  const { V86 } = createRequire(import.meta.url)(path.join(game, "libv86.js"));
 
   const config = {
     wasm_path: path.join(game, "v86.wasm"),

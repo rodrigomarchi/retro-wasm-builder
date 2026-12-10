@@ -13,9 +13,11 @@ defmodule Mix.Tasks.Arcade.Dos.EngineTest do
       assert byte_size(Base.decode64!(b64)) == 64
     end
 
-    test "ships the module build, both WebAssembly builds and the licence" do
+    # libv86.js, not libv86.mjs: the static host serves .mjs as
+    # application/octet-stream, which browsers refuse as a module.
+    test "ships the script build, both WebAssembly builds and the licence" do
       assert Engine.files() == %{
-               "package/build/libv86.mjs" => "libv86.mjs",
+               "package/build/libv86.js" => "libv86.js",
                "package/build/v86.wasm" => "v86.wasm",
                "package/build/v86-fallback.wasm" => "v86-fallback.wasm",
                "package/LICENSE" => "LICENSE.v86"

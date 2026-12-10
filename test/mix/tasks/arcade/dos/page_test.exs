@@ -25,11 +25,18 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
   end
 
   test "starts the engine and BIOS downloads at once, not one after another", %{page: page} do
-    assert page =~ ~s(<link rel="modulepreload" href="libv86.mjs">)
+    assert page =~ ~s(<link rel="preload" href="libv86.js" as="script">)
     assert page =~ ~s(<link rel="preload" href="v86.wasm" as="fetch" crossorigin>)
     assert page =~ ~s(<link rel="preload" href="seabios.bin" as="fetch" crossorigin>)
     assert page =~ ~s(<link rel="preload" href="vgabios.bin" as="fetch" crossorigin>)
   end
+
+  test "loads v86 as a classic script, which any static host serves with a script type" do
+    assert page_has?(~s(<script src="libv86.js"></script>))
+    refute page_has?("libv86.mjs")
+  end
+
+  defp page_has?(text), do: BuildDos.page(@disk) =~ text
 
   test "carries its own viewport, since the touch pad that would add one is not there", %{
     page: page

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DOS Prompt — FreeDOS in your browser</title>
-<link rel="modulepreload" href="libv86.mjs">
+<link rel="preload" href="libv86.js" as="script">
 <link rel="preload" href="v86.wasm" as="fetch" crossorigin>
 <link rel="preload" href="seabios.bin" as="fetch" crossorigin>
 <link rel="preload" href="vgabios.bin" as="fetch" crossorigin>
@@ -36,8 +36,9 @@
   <div id="status">Starting the PC…</div>
   <div id="screen_container"><div></div><canvas style="display: none"></canvas></div>
 </div>
-<script type="module">
-  import { V86 } from "./libv86.mjs";
+<script src="libv86.js"></script>
+<script>
+  const V86 = window.V86;
 
   const params = new URLSearchParams(location.search);
   if (params.get("embed") === "1") document.body.classList.add("embed");
