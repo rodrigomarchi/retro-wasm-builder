@@ -1,0 +1,16 @@
+BIOS: SeaBIOS and SeaVGABIOS (the PC's BIOS and VGA BIOS)
+
+SeaBIOS, by Kevin O'Connor and the SeaBIOS contributors. Licence: GNU Lesser
+General Public License, version 3. The full text is LGPL-3.0.txt, beside this
+file; it builds on the GNU General Public License, version 3, GPL-3.0.txt,
+beside this file.
+
+Built for this page from source: release rel-1.16.2, the release v86 itself
+uses, at commit ea1b7a0733906b8425d948ae94fba63c32b1d425
+(https://github.com/coreboot/seabios/tree/ea1b7a0733906b8425d948ae94fba63c32b1d425),
+with v86's own configuration, bios/seabios.config of commit b8a39b11dd20
+(https://github.com/copy/v86/blob/b8a39b11dd20/bios/seabios.config). Compiled
+with GCC 12.2.0 in a Debian bookworm container (pinned by digest). Built
+unmodified. The source of that very commit, as built, and the configuration
+are published beside this PC: source/seabios-rel-1.16.2.tar.gz and
+source/seabios.config. How it is built: https://github.com/rodrigomarchi/retro-wasm-builder

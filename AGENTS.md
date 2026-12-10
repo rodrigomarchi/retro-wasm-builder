@@ -1,7 +1,8 @@
 # AGENTS.md — retro-wasm-builder
 
 Compiles classic game engines to WebAssembly and packages each game with its legally
-distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines.
+distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines,
+plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86, see README).
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
 
@@ -23,7 +24,22 @@ under `make serve` (port 4001).
 - **Serve locally with `make serve`**, which sends COOP/COEP headers; `README.md` says DOOM and
   Quake need them. Checked 2026-10-08: `static.retrohexchat.app` sends neither header and DOOM
   runs there anyway — so the claim holds at most for some engines. Verify before relying on it.
-- `.tool-versions` pins Erlang/Elixir; `emcc` (Emscripten), `cmake` and `p7zip` are required.
+- `.tool-versions` pins Erlang/Elixir; `emcc` (Emscripten), `cmake` and `p7zip` are required;
+  the DOS family also needs `nasm`, `mtools`, `zstd`, `node` and `docker`.
+
+## The DOS family
+
+`make build.dos` writes `freedos/`; `make test.dos.boot` is its real proof (boots the shipped
+parts in Node and runs `test/dos/runtests/*.bat`). Rules specific to it:
+- **Licences are generated** for the DOS PC: `licenses/freedos.txt` = the hand-written
+  `games/freedos.txt`, then `tmp/dos/freedos_packages.txt` (written by the build from each
+  package's own files, `Dos.Licenses`), then `engines/v86.txt` and `engines/seabios.txt`. One
+  hand-written text per package would drift from `Dos.Packages`.
+- **A package is added only after its licence is read** and it is checked in v86
+  (`scripts/dos_shots.mjs` for graphical programs); what does not run goes to `excluded/0`
+  with the reason. Search the v86 issues before experimenting with a failure.
+- **C: follows FreeDOS's own `fdnpkg.cfg`**; launchers must point at files on the drive (the
+  build checks).
 
 ## Phone touch pad
 

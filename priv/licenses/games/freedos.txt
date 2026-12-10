@@ -1,0 +1,24 @@
+DOS PROMPT — FREEDOS 1.4 IN YOUR BROWSER — LICENSES AND CREDITS
+
+A PC that boots FreeDOS 1.4 from its own hard disk, inside the browser: the
+FreeDOS kernel and FreeCOM shell, the DOS commands, Unix tools, archivers,
+editors, desktops, games and programming languages the FreeDOS community
+packages. FreeDOS is free software by the FreeDOS Project and its contributors:
+https://www.freedos.org/
+
+Every program on the disk is a FreeDOS 1.4 package from the official
+repository (https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/),
+unmodified, checked by SHA-256 and laid on the disk the way the FreeDOS
+installer does. Each package, its version, its own licence terms and where its
+source is, are listed below. The source of every program on the disk is
+published beside this PC: https://static.retrohexchat.app/arcade/freedos/source/
+(its index lists each archive).
+
+Added by this page, in the root of C: and in C:\FDOS\LINKS: the boot files
+FDCONFIG.SYS and FDAUTO.BAT (after FreeDOS's own samples), README.TXT, the
+banner, the GAMES, MENU and GEM commands, a launcher per game, and the program
+launchers (LAUNCH.ASM, assembled with NASM). Their source is in the build
+linked at the end of this file (MIT License).
+
+"FreeDOS" is the name of the FreeDOS Project. This page is not made by, nor
+endorsed by, the FreeDOS Project.

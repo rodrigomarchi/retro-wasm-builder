@@ -52,6 +52,46 @@ defmodule Mix.Tasks.Arcade.LicensesTest do
     end
   end
 
+  test "the DOS PC's file is its own text, the generated list of packages, then v86 and SeaBIOS" do
+    {:ok, text} =
+      Licenses.assemble("freedos", Path.expand("priv/licenses"), ["THE FREEDOS PACKAGES ON C:"])
+
+    positions =
+      Enum.map(
+        ["DOS PROMPT", "THE FREEDOS PACKAGES ON C:", "ENGINE: v86", "BIOS: SeaBIOS", "THIS PAGE"],
+        &position(text, &1)
+      )
+
+    assert positions == Enum.sort(positions)
+    assert Enum.all?(positions, &(&1 >= 0))
+  end
+
+  test "the DOS PC's file is not written without its generated list of packages", %{
+    tmp_dir: dir
+  } do
+    assert_raise Mix.Error, ~r/make build.dos/, fn ->
+      Licenses.write_all(dir, ["freedos"], Path.join(dir, "missing.txt"))
+    end
+  end
+
+  test "v86 and SeaBIOS name the exact builds the DOS PC uses" do
+    dir = Path.expand("priv/licenses/engines")
+    v86 = File.read!(Path.join(dir, "v86.txt"))
+
+    assert v86 =~ Mix.Tasks.Arcade.Dos.Engine.version()
+    assert v86 =~ Mix.Tasks.Arcade.Dos.Engine.commit()
+    assert v86 =~ Mix.Tasks.Arcade.Dos.Engine.integrity()
+    assert File.read!(Path.join(dir, "seabios.txt")) =~ Mix.Tasks.Arcade.Dos.Seabios.commit()
+  end
+
+  test "every full licence text the DOS packages may be pointed at ships in texts/" do
+    shipped = "priv/licenses/texts/*.txt" |> Path.wildcard() |> Enum.map(&Path.basename/1)
+
+    for text <- Mix.Tasks.Arcade.Dos.Licenses.standard_texts() do
+      assert text in shipped, text
+    end
+  end
+
   test "Drascula's file says its served data is a modified version, as its licence asks" do
     {:ok, text} = Licenses.assemble("scummvm_drascula", Path.expand("priv/licenses"))
 

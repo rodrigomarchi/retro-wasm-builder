@@ -7,6 +7,19 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- **DOS Prompt** (`freedos`, `make build.dos`): FreeDOS 1.4 on the v86 emulator, booting a
+  hard disk written entirely by script — 154 FreeDOS packages laid by FreeDOS's own installer
+  table, FreeDOS's boot code assembled with nasm, SeaBIOS built from source, the disk split into
+  zstd parts fetched on demand. Every package's source and licence published beside it.
+- `make test.dos.boot` (boots the PC in Node and runs DOS test scripts), `make measure.dos`.
+
+### Changed
+
+- Toolchain: Erlang 28.5.0.8 / Elixir 1.20.4.
+- `mix arcade.compress` leaves `.zst` files alone.
+
 ## [0.1.0] — 2026-05-28
 
 Initial public release. Thirteen games across six engine families, all built

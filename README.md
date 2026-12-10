@@ -2,7 +2,8 @@
 
 A reproducible build pipeline that compiles classic game engines to
 **WebAssembly** and packages each game with its freeware/shareware data so it
-runs straight in a browser tab. Thirteen titles across seven engines —
+runs straight in a browser tab. Thirteen titles across seven engines, plus a
+DOS PC (FreeDOS on v86) —
 all open source or legally distributable demos — bundled by a single
 `mix arcade.build`.
 
@@ -63,9 +64,10 @@ make build.quake       # Quake shareware (Qwasm) + LibreQuake (FTEQW, ~214 MB da
 make build.quake2
 make build.wolf3d
 make build.scummvm     # 6 adventures, slowest build (compiles ScummVM from source)
+make build.dos         # the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools, docker)
 ```
 
-`make help` lists all 19 targets.
+`make help` lists every target.
 
 ---
 
@@ -144,6 +146,41 @@ later released them as freeware. The ScummVM engine itself is GPL-2.
 ScummVM games share one `scummvm.wasm` binary plus on-demand plugins
 (`plugins/sky.wasm`, `plugins/queen.wasm`, etc) loaded via an HTTP virtual
 filesystem.
+
+### DOS Prompt — FreeDOS 1.4 on v86
+
+| ID        | What                                                              |
+|-----------|-------------------------------------------------------------------|
+| `freedos` | A PC booting FreeDOS 1.4 from its own hard disk: 154 FreeDOS packages (system, Unix tools, archivers, editors, OpenGEM, 22 games, 14 languages incl. Free Pascal and DJGPP) |
+
+Not a game engine but a PC: [v86](https://github.com/copy/v86) (BSD-2, from
+npm, pinned by integrity) emulates an x86 with SeaBIOS (LGPL-3, **built here
+from source** in an x86 Debian container), and boots a hard disk this build
+writes entirely by script — no DOS runs to make it:
+
+- the packages (`Dos.Packages`, each pinned by SHA-256) are laid on C: by
+  FreeDOS 1.4's own installer table (`fdnpkg.cfg`, `Dos.Install`); our
+  launchers are a small `.COM` (`priv/dos/LAUNCH.ASM`) so redirection works;
+- FreeDOS's boot code is assembled from its sources with nasm (FDISK's MBR,
+  the kernel's FAT32 boot sector) and written the way FreeDOS `SYS` does;
+- the image is split into 256 KiB zstd parts in a folder named by its hash
+  (`disk-<sha8>/`), fetched on demand by the browser; the same inputs give the
+  same image;
+- every package's source zip, DJGPP's own source archives (the nine DJGPP
+  packages ship none; each proven by binary hash, `Dos.Sources`) and SeaBIOS's
+  source go to `freedos/source/`, with an index; `licenses/freedos.txt` lists
+  every package with its own licence terms (generated, `Dos.Licenses`).
+
+Packages that do not run in v86 are left off with the reason
+(`Dos.Packages.excluded/0`): garbled VESA graphics (copy/v86#1414), v86's
+`#GP handler` gap, two that stop at start.
+
+Tests: `make test` covers the pure parts; `make test.dos.boot` boots the
+shipped parts in Node — a clean boot, then every `test/dos/runtests/*.bat`
+script from a test disk (D:), its results read on COM1 (14 languages compile a
+hello; tools and archivers give known results). `scripts/dos_shots.mjs`
+photographs every graphical program; `make measure.dos` times it over a
+Moon-like link.
 
 ---
 

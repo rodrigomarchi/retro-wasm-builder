@@ -16,7 +16,18 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   `scripts/dos_boot_check.mjs` (`make test.dos.boot`) then boots the result.
   """
 
-  alias Mix.Tasks.Arcade.Dos.{Chunks, Engine, Fetch, Image, Install, Packages, Seabios, Sources}
+  alias Mix.Tasks.Arcade.Dos.{
+    Chunks,
+    Engine,
+    Fetch,
+    Image,
+    Install,
+    Licenses,
+    Packages,
+    Seabios,
+    SourceIndex,
+    Sources
+  }
 
   @cache "tmp/dos"
   @priv "priv/dos"
@@ -95,7 +106,57 @@ defmodule Mix.Tasks.Arcade.BuildDos do
         do: File.cp!(Path.join(seabios, bin), Path.join(game, bin))
 
     File.write!(Path.join(game, "index.html"), page(disk))
+
+    IO.puts("  Licences and source...")
+    extract_dir = Path.join(@cache, "extract")
+
+    packages_text =
+      Licenses.generate!(
+        Packages.all(),
+        extract_dir,
+        Path.join(@cache, "packages"),
+        &source_files/1
+      )
+
+    File.write!(Path.join(@cache, "freedos_packages.txt"), packages_text)
+    publish_sources!(Path.join(game, "source"), seabios)
     :ok
+  end
+
+  @doc "The source archives published for a package: its own zip, or DJGPP's."
+  @spec source_files(map()) :: [String.t()]
+  def source_files(%{id: id, source: :own}), do: [id <> ".zip"]
+  def source_files(%{source: {:external, ids}}), do: Enum.map(ids, &(&1 <> ".zip"))
+
+  defp publish_sources!(dir, seabios) do
+    File.mkdir_p!(dir)
+
+    own =
+      for %{source: :own} = p <- Packages.all() do
+        {zip(p.id), "FreeDOS 1.4 package #{p.id} #{p.version} (its SOURCE/ tree inside)"}
+      end
+
+    djgpp =
+      for s <- Sources.all() do
+        users = for %{source: {:external, ids}} = p <- Packages.all(), s.id in ids, do: p.id
+
+        {Path.join([@cache, "sources", s.id <> ".zip"]),
+         "DJGPP's source archive, for #{Enum.join(users, ", ")}"}
+      end
+
+    bios = [
+      {Path.join(seabios, "seabios-#{Seabios.release()}.tar.gz"),
+       "SeaBIOS #{Seabios.release()} (commit #{Seabios.commit()}), as built"},
+      {Path.join(seabios, "seabios.config"), "v86's SeaBIOS configuration, as built"}
+    ]
+
+    entries =
+      for {path, what} <- own ++ djgpp ++ bios do
+        File.cp!(path, Path.join(dir, Path.basename(path)))
+        %{file: Path.basename(path), what: what, sha256: Fetch.sha256_file(path)}
+      end
+
+    File.write!(Path.join(dir, "index.html"), SourceIndex.html(entries))
   end
 
   @doc "The page, with the disk's address, size and part size baked in."

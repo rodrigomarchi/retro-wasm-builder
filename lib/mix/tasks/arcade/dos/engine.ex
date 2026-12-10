@@ -11,6 +11,9 @@ defmodule Mix.Tasks.Arcade.Dos.Engine do
   """
 
   @version "0.5.494"
+  # The npm package records no commit; the project's CI published it from this
+  # one (its run on 2026-11-27 23:38 UTC, the package at 23:58).
+  @commit "3d290f2fcdde31e41a70374fc87fc6ba19bc6849"
   @integrity "sha512-ADC7I/RMC7u/FSgYv8d68I3DkL2+drxalZsjMXKqJ/XIbM62KvHvk4mFAjavloQSH0svkFY72EUzg5RM34BQug=="
   @files %{
     "package/build/libv86.mjs" => "libv86.mjs",
@@ -21,6 +24,9 @@ defmodule Mix.Tasks.Arcade.Dos.Engine do
 
   @spec version() :: String.t()
   def version, do: @version
+
+  @spec commit() :: String.t()
+  def commit, do: @commit
 
   @spec integrity() :: String.t()
   def integrity, do: @integrity
