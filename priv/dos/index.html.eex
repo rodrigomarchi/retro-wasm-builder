@@ -9,35 +9,248 @@
 <link rel="preload" href="seabios.bin" as="fetch" crossorigin>
 <link rel="preload" href="vgabios.bin" as="fetch" crossorigin>
 <style>
-  html, body { margin: 0; height: 100%; background: #000; color: #c0c0c0; overflow: hidden; }
-  body { display: flex; flex-direction: column; font: 13px/1.2 system-ui, sans-serif; }
-  #bar { display: flex; gap: 8px; align-items: center; padding: 4px 8px; background: #c0c0c0; color: #000; }
-  #bar button { font: inherit; padding: 2px 10px; }
-  #bar .grow { flex: 1; }
-  #bar a { color: #000080; }
-  body.embed #bar { display: none; }
-  #stage { flex: 1; position: relative; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; flex-direction: column; font: 13px/1.25 "Source Code Pro", "Courier New", monospace; color: #000; }
+  .icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .icon--brand { width: 18px; height: 18px; }
+  /* Windows 98, as the chat draws it: raised grey, a navy title bar. */
+  .titlebar { display: flex; align-items: center; gap: 6px; padding: 3px 6px; color: #fff; font-weight: bold;
+    background: linear-gradient(90deg, #000080, #1084d0); }
+  .titlebar .grow { flex: 1; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; font-size: 11px; font-weight: bold;
+    color: #000; background: #c0c0c0; box-shadow: inset -1px -1px #404040, inset 1px 1px #fff; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 6px; background: #c0c0c0;
+    border-bottom: 1px solid #808080; box-shadow: inset 0 1px #fff; }
+  .toolbar .grow { flex: 1; }
+  .sep { width: 2px; align-self: stretch; margin: 2px 4px; box-shadow: inset 1px 0 #808080, inset -1px 0 #fff; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 10px; font: inherit; color: #000;
+    text-decoration: none; cursor: pointer; background: #c0c0c0; border: 0;
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+  .btn:active, .btn[aria-pressed="true"] { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf; padding: 3px 9px 1px 11px; }
+  .btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+  .btn--armed { color: #a00000; font-weight: bold; }
+  .powered { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+  #keyboard { display: none; }
+  @media (hover: none) { #keyboard { display: inline-flex; } }
+  @media (max-width: 640px) { .btn .label { display: none; } .btn { padding: 2px 6px; } .powered .label { display: none; } }
+  #stage { flex: 1; position: relative; overflow: hidden; background: #000; }
   #screen_container { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 0 0; }
-  #screen_container > div { white-space: pre; font: 14px monospace; line-height: 14px; }
+  #screen_container > div { white-space: pre; font: 14px monospace; line-height: 14px; color: #c0c0c0; }
   #screen_container canvas { display: block; image-rendering: pixelated; }
   /* v86's own way to a phone's keyboard: an invisible field, moved under the tap. */
   .phone_keyboard { position: absolute; left: -9999em; top: 0; width: 0; height: 0; opacity: 0; resize: none; z-index: -10; }
-  #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 14px monospace; }
+  #status[hidden] { display: none; }
+  #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 14px monospace; color: #c0c0c0; }
+  .statusbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px 4px; font-size: 12px; background: #c0c0c0; border-top: 1px solid #fff; }
+  .statusbar .field { display: inline-flex; align-items: center; gap: 6px; padding: 1px 6px; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+  .statusbar .field--grow { flex: 1; }
+  .statusbar kbd { font: inherit; font-weight: bold; }
+  body.embed .titlebar, body.embed .toolbar, body.embed .statusbar { display: none; }
 </style>
 </head>
 <body>
-<div id="bar">
-  <button type="button" id="restart">Restart</button>
-  <button type="button" id="fullscreen">Full screen</button>
+<header class="titlebar">
+  <svg data-icon="hex-stone" class="icon icon--brand" viewBox="0 0 256 256" shape-rendering="crispEdges" aria-hidden="true">
+      <%!-- 16px grid (256/16 = 16px per cell) --%>
+      <%!-- Drop shadow (offset 4px) --%>
+      <polygon
+        points="132,12 228,68 228,180 132,236 36,180 36,68"
+        fill="#000"
+        transform="translate(4,4)"
+      />
+      <%!-- Outer hexagon — dark teal border --%>
+      <polygon
+        points="132,12 228,68 228,180 132,236 36,180 36,68"
+        fill="#006060"
+        stroke="#000"
+        stroke-width="4"
+      />
+      <%!-- Inner hexagon — main teal fill --%>
+      <polygon
+        points="132,32 212,76 212,172 132,216 52,172 52,76"
+        fill="#008080"
+      />
+      <%!-- Top-left bevel highlight --%>
+      <polygon points="132,32 212,76 132,76 52,76" fill="#00AAAA" />
+      <polygon points="132,32 52,76 52,124" fill="#00AAAA" />
+      <%!-- Bottom-right bevel shadow --%>
+      <polygon points="132,216 212,172 212,124" fill="#005050" />
+      <polygon points="132,216 52,172 212,172" fill="#005050" />
+      <%!-- Inner gem facets --%>
+      <polygon
+        points="132,64 180,92 180,156 132,184 84,156 84,92"
+        fill="#00BBBB"
+        stroke="#006060"
+        stroke-width="2"
+      />
+      <%!-- Gem center highlight --%>
+      <polygon
+        points="132,84 160,100 160,148 132,164 104,148 104,100"
+        fill="#00DDDD"
+      />
+      <%!-- Gem top facet (brightest) --%>
+      <polygon points="132,84 160,100 132,100 104,100" fill="#00FFFF" />
+      <%!-- Gem center line --%>
+      <line x1="132" y1="84" x2="132" y2="164" stroke="#008080" stroke-width="2" />
+      <line x1="104" y1="100" x2="160" y2="148" stroke="#008080" stroke-width="2" />
+      <line x1="160" y1="100" x2="104" y2="148" stroke="#008080" stroke-width="2" />
+      <%!-- Specular highlight (top-left corner) --%>
+      <rect x="96" y="88" width="16" height="8" fill="#fff" opacity="0.4" />
+      <rect x="88" y="96" width="8" height="12" fill="#fff" opacity="0.3" />
+    </svg>
+  <span>RetroHexChat — DOS Prompt</span>
   <span class="grow"></span>
-  <a href="../licenses/freedos.txt" target="_blank" rel="noopener">Licences</a>
-  <a href="source/" target="_blank" rel="noopener">Source</a>
-  <span>powered by FreeDOS</span>
-</div>
+  <span class="badge"><svg data-icon="dos" class="icon" width="14" height="14" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="3" y="1" width="26" height="20" fill="#000" transform="translate(1,1)" />
+      <rect x="3" y="1" width="26" height="20" fill="#d8d0b8" stroke="#000" />
+      <rect x="4" y="2" width="24" height="1" fill="#fff" />
+      <rect x="4" y="2" width="1" height="17" fill="#fff" />
+      <rect x="4" y="19" width="25" height="1" fill="#a8a088" />
+      <rect x="28" y="2" width="1" height="18" fill="#a8a088" />
+      <rect x="6" y="4" width="20" height="13" fill="#000" stroke="#606060" />
+      <rect x="7" y="5" width="19" height="2" fill="#0000a8" />
+      <rect x="8" y="5" width="4" height="1" fill="#fff" />
+      <rect x="20" y="6" width="5" height="1" fill="#fff" />
+      <rect x="8" y="9" width="3" height="1" fill="#fff" />
+      <rect x="8" y="10" width="1" height="3" fill="#fff" />
+      <rect x="8" y="13" width="3" height="1" fill="#fff" />
+      <rect x="12" y="10" width="1" height="1" fill="#fff" />
+      <rect x="12" y="12" width="1" height="1" fill="#fff" />
+      <rect x="14" y="9" width="1" height="2" fill="#fff" />
+      <rect x="15" y="11" width="1" height="1" fill="#fff" />
+      <rect x="16" y="12" width="1" height="2" fill="#fff" />
+      <rect x="18" y="9" width="1" height="1" fill="#fff" />
+      <rect x="19" y="10" width="1" height="1" fill="#fff" />
+      <rect x="20" y="11" width="1" height="1" fill="#fff" />
+      <rect x="19" y="12" width="1" height="1" fill="#fff" />
+      <rect x="18" y="13" width="1" height="1" fill="#fff" />
+      <rect x="22" y="13" width="3" height="1" fill="#00fc00" />
+      <rect x="25" y="18" width="2" height="1" fill="#00fc00" />
+      <rect x="13" y="21" width="6" height="2" fill="#a8a088" stroke="#000" />
+      <rect x="1" y="23" width="29" height="7" fill="#000" transform="translate(1,1)" />
+      <rect x="1" y="23" width="29" height="7" fill="#d8d0b8" stroke="#000" />
+      <rect x="2" y="24" width="27" height="1" fill="#fff" />
+      <rect x="2" y="29" width="28" height="1" fill="#a8a088" />
+      <rect x="4" y="26" width="10" height="2" fill="#a8a088" stroke="#000" />
+      <rect x="5" y="27" width="8" height="1" fill="#000" />
+      <rect x="16" y="26" width="1" height="3" fill="#a8a088" />
+      <rect x="18" y="26" width="1" height="3" fill="#a8a088" />
+      <rect x="20" y="26" width="1" height="3" fill="#a8a088" />
+      <rect x="24" y="26" width="2" height="1" fill="#00fc00" />
+      <rect x="27" y="26" width="2" height="1" fill="#fcfc00" />
+    </svg> FreeDOS 1.4</span>
+</header>
+<nav class="toolbar" aria-label="PC">
+  <button type="button" class="btn" id="restart" title="Restart the PC">
+    <svg data-icon="restart" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="#000"/><rect x="3" y="2" width="2" height="2" fill="#000"/><rect x="11" y="2" width="2" height="2" fill="#000"/><rect x="2" y="4" width="2" height="7" fill="#000"/><rect x="3" y="11" width="2" height="2" fill="#000"/><rect x="5" y="13" width="6" height="2" fill="#000"/><rect x="11" y="11" width="2" height="2" fill="#000"/><rect x="5" y="2" width="6" height="1" fill="#00c000"/><rect x="3" y="4" width="1" height="7" fill="#00c000"/><rect x="5" y="13" width="6" height="1" fill="#00c000"/><rect x="11" y="11" width="1" height="1" fill="#00c000"/><rect x="10" y="4" width="5" height="1" fill="#000"/><rect x="11" y="5" width="4" height="1" fill="#000"/><rect x="12" y="6" width="3" height="1" fill="#000"/><rect x="13" y="7" width="2" height="1" fill="#000"/><rect x="14" y="2" width="1" height="5" fill="#000"/><rect x="12" y="5" width="2" height="1" fill="#54fc54"/><rect x="13" y="6" width="1" height="1" fill="#54fc54"/></svg>
+    <span class="label">Restart</span>
+  </button>
+  <button type="button" class="btn" id="fullscreen" title="Full screen" aria-pressed="false">
+    <svg data-icon="fullscreen" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="11" fill="#000"/><rect x="2" y="3" width="12" height="9" fill="#0000a8"/><rect x="2" y="3" width="12" height="1" fill="#5454fc"/><rect x="6" y="13" width="4" height="1" fill="#808080"/><rect x="4" y="14" width="8" height="1" fill="#000"/><rect x="3" y="4" width="3" height="1" fill="#fff"/><rect x="3" y="4" width="1" height="3" fill="#fff"/><rect x="10" y="4" width="3" height="1" fill="#fff"/><rect x="12" y="4" width="1" height="3" fill="#fff"/><rect x="3" y="10" width="3" height="1" fill="#fff"/><rect x="3" y="8" width="1" height="3" fill="#fff"/><rect x="10" y="10" width="3" height="1" fill="#fff"/><rect x="12" y="8" width="1" height="3" fill="#fff"/><rect x="7" y="7" width="2" height="1" fill="#fcfc54"/></svg>
+    <span class="label">Full screen</span>
+  </button>
+  <button type="button" class="btn" id="keyboard" title="Show the keyboard">
+    <svg data-icon="keyboard" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="1" y="3" width="14" height="10" fill="#fff" />
+      <path d="M0 2h16v1H1v10h15v1H0zM15 3v10h1V3z M0 3v10h1V3z" fill="#000" />
+      <rect x="3" y="5" width="2" height="2" fill="#000080" />
+      <rect x="6" y="5" width="2" height="2" fill="#000080" />
+      <rect x="9" y="5" width="2" height="2" fill="#000080" />
+      <rect x="12" y="5" width="2" height="2" fill="#000080" />
+      <rect x="3" y="8" width="2" height="2" fill="#000080" />
+      <rect x="6" y="8" width="6" height="2" fill="#000080" />
+      <rect x="13" y="8" width="1" height="2" fill="#000080" />
+    </svg>
+    <span class="label">Keyboard</span>
+  </button>
+  <span class="sep"></span>
+  <a class="btn" id="licences" href="../licenses/freedos.txt" target="_blank" rel="noopener" title="Licences">
+    <svg data-icon="licences" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="11" height="14" fill="#000"/><rect x="3" y="2" width="9" height="12" fill="#fffbe8"/><rect x="4" y="4" width="7" height="1" fill="#000080"/><rect x="4" y="6" width="7" height="1" fill="#808080"/><rect x="4" y="8" width="5" height="1" fill="#808080"/><rect x="9" y="10" width="5" height="5" fill="#000"/><rect x="10" y="11" width="3" height="3" fill="#e00000"/><rect x="10" y="11" width="1" height="1" fill="#ff9c9c"/><rect x="10" y="15" width="1" height="1" fill="#e00000"/><rect x="12" y="15" width="1" height="1" fill="#e00000"/></svg>
+    <span class="label">Licences</span>
+  </a>
+  <a class="btn" id="source" href="source/" target="_blank" rel="noopener" title="Source code">
+    <svg data-icon="source" class="icon" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="2" y="3" width="28" height="25" fill="#000" transform="translate(1,1)" />
+      <rect x="2" y="3" width="28" height="25" fill="#0000a8" stroke="#000" />
+      <rect x="3" y="4" width="26" height="3" fill="#c0c0c0" />
+      <rect x="4" y="5" width="1" height="1" fill="#c00000" />
+      <rect x="9" y="5" width="1" height="1" fill="#c00000" />
+      <rect x="14" y="5" width="1" height="1" fill="#c00000" />
+      <rect x="19" y="5" width="1" height="1" fill="#c00000" />
+      <rect x="4" y="9" width="24" height="1" fill="#00a8a8" />
+      <rect x="5" y="12" width="7" height="1" fill="#fcfc54" />
+      <rect x="13" y="12" width="6" height="1" fill="#fff" />
+      <rect x="5" y="15" width="5" height="1" fill="#fcfc54" />
+      <rect x="7" y="18" width="8" height="1" fill="#fff" />
+      <rect x="16" y="18" width="7" height="1" fill="#54fc54" />
+      <rect x="5" y="21" width="4" height="1" fill="#fcfc54" />
+      <rect x="10" y="21" width="2" height="2" fill="#fff" />
+      <rect x="3" y="25" width="26" height="2" fill="#c0c0c0" />
+      <rect x="4" y="25" width="2" height="1" fill="#c00000" />
+      <rect x="9" y="25" width="2" height="1" fill="#c00000" />
+    </svg>
+    <span class="label">Source code</span>
+  </a>
+  <span class="grow"></span>
+  <span class="powered"><svg data-icon="dos" class="icon" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="3" y="1" width="26" height="20" fill="#000" transform="translate(1,1)" />
+      <rect x="3" y="1" width="26" height="20" fill="#d8d0b8" stroke="#000" />
+      <rect x="4" y="2" width="24" height="1" fill="#fff" />
+      <rect x="4" y="2" width="1" height="17" fill="#fff" />
+      <rect x="4" y="19" width="25" height="1" fill="#a8a088" />
+      <rect x="28" y="2" width="1" height="18" fill="#a8a088" />
+      <rect x="6" y="4" width="20" height="13" fill="#000" stroke="#606060" />
+      <rect x="7" y="5" width="19" height="2" fill="#0000a8" />
+      <rect x="8" y="5" width="4" height="1" fill="#fff" />
+      <rect x="20" y="6" width="5" height="1" fill="#fff" />
+      <rect x="8" y="9" width="3" height="1" fill="#fff" />
+      <rect x="8" y="10" width="1" height="3" fill="#fff" />
+      <rect x="8" y="13" width="3" height="1" fill="#fff" />
+      <rect x="12" y="10" width="1" height="1" fill="#fff" />
+      <rect x="12" y="12" width="1" height="1" fill="#fff" />
+      <rect x="14" y="9" width="1" height="2" fill="#fff" />
+      <rect x="15" y="11" width="1" height="1" fill="#fff" />
+      <rect x="16" y="12" width="1" height="2" fill="#fff" />
+      <rect x="18" y="9" width="1" height="1" fill="#fff" />
+      <rect x="19" y="10" width="1" height="1" fill="#fff" />
+      <rect x="20" y="11" width="1" height="1" fill="#fff" />
+      <rect x="19" y="12" width="1" height="1" fill="#fff" />
+      <rect x="18" y="13" width="1" height="1" fill="#fff" />
+      <rect x="22" y="13" width="3" height="1" fill="#00fc00" />
+      <rect x="25" y="18" width="2" height="1" fill="#00fc00" />
+      <rect x="13" y="21" width="6" height="2" fill="#a8a088" stroke="#000" />
+      <rect x="1" y="23" width="29" height="7" fill="#000" transform="translate(1,1)" />
+      <rect x="1" y="23" width="29" height="7" fill="#d8d0b8" stroke="#000" />
+      <rect x="2" y="24" width="27" height="1" fill="#fff" />
+      <rect x="2" y="29" width="28" height="1" fill="#a8a088" />
+      <rect x="4" y="26" width="10" height="2" fill="#a8a088" stroke="#000" />
+      <rect x="5" y="27" width="8" height="1" fill="#000" />
+      <rect x="16" y="26" width="1" height="3" fill="#a8a088" />
+      <rect x="18" y="26" width="1" height="3" fill="#a8a088" />
+      <rect x="20" y="26" width="1" height="3" fill="#a8a088" />
+      <rect x="24" y="26" width="2" height="1" fill="#00fc00" />
+      <rect x="27" y="26" width="2" height="1" fill="#fcfc00" />
+    </svg> <span class="label">powered by FreeDOS</span></span>
+</nav>
 <div id="stage">
   <div id="status">Starting the PC…</div>
   <div id="screen_container"><div></div><canvas style="display: none"></canvas></div>
 </div>
+<footer class="statusbar">
+  <span class="field field--grow"><svg data-icon="nothing-saved" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="13" height="13" fill="#000"/><rect x="2" y="2" width="11" height="11" fill="#1c1c94"/><rect x="4" y="2" width="6" height="4" fill="#c0c0c0"/><rect x="8" y="3" width="1" height="2" fill="#1c1c94"/><rect x="4" y="8" width="7" height="5" fill="#fff"/><rect x="8" y="8" width="8" height="8" fill="#000"/><rect x="9" y="9" width="6" height="6" fill="#fff"/><rect x="9" y="9" width="6" height="6" fill="none" stroke="#e00000" stroke-width="1"/><path d="M10 14 L14 10" stroke="#e00000" stroke-width="1.5"/></svg> Nothing is saved: closing this tab switches the PC off.</span>
+  <span class="field"><svg data-icon="keyboard" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="1" y="3" width="14" height="10" fill="#fff" />
+      <path d="M0 2h16v1H1v10h15v1H0zM15 3v10h1V3z M0 3v10h1V3z" fill="#000" />
+      <rect x="3" y="5" width="2" height="2" fill="#000080" />
+      <rect x="6" y="5" width="2" height="2" fill="#000080" />
+      <rect x="9" y="5" width="2" height="2" fill="#000080" />
+      <rect x="12" y="5" width="2" height="2" fill="#000080" />
+      <rect x="3" y="8" width="2" height="2" fill="#000080" />
+      <rect x="6" y="8" width="6" height="2" fill="#000080" />
+      <rect x="13" y="8" width="1" height="2" fill="#000080" />
+    </svg> US keyboard</span>
+  <span class="field"><svg data-icon="prompt" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#000"/><rect x="2" y="3" width="12" height="10" fill="#000"/><rect x="1" y="2" width="14" height="12" fill="none" stroke="#808080"/><rect x="3" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="3" y="6" width="1" height="2" fill="#c0c0c0"/><rect x="3" y="8" width="2" height="1" fill="#c0c0c0"/><rect x="6" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="6" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="10" y="7" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="9" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="11" width="3" height="1" fill="#54fc54"/></svg> <span>Type <kbd>HELP</kbd>, <kbd>MENU</kbd>, <kbd>GAMES</kbd> or <kbd>GEM</kbd></span></span>
+</footer>
 <textarea class="phone_keyboard" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="0" aria-label="Keyboard"></textarea>
 <script src="libv86.js"></script>
 <script>
@@ -75,14 +288,16 @@
 
   emulator.add_listener("emulator-started", () => { status.hidden = true; });
 
-  // Fit the DOS screen, whatever its mode, inside the page, centred. It is
+  // Fit the DOS screen, whatever its mode, inside the page, centred — at the
+  // top on a phone held upright, where the keyboard rises from below. It is
   // measured at its own width (max-content), never squeezed by the page.
   function fit() {
     const width = container.offsetWidth || 720;
     const height = container.offsetHeight || 400;
     const scale = Math.max(0.1, Math.min(stage.clientWidth / width, stage.clientHeight / height));
     const x = (stage.clientWidth - width * scale) / 2;
-    const y = (stage.clientHeight - height * scale) / 2;
+    const upright = stage.clientHeight > stage.clientWidth;
+    const y = upright ? 0 : (stage.clientHeight - height * scale) / 2;
     container.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
   }
   emulator.add_listener("screen-set-size", () => requestAnimationFrame(fit));
@@ -111,21 +326,35 @@
   // Restart throws away everything done since boot: the first click asks, a
   // second within a few seconds restarts.
   const restart = document.getElementById("restart");
+  const restartLabel = restart.querySelector(".label");
   let armed = null;
+  const disarm = () => { armed = null; restartLabel.textContent = "Restart"; restart.classList.remove("btn--armed"); };
   restart.addEventListener("click", () => {
     if (armed) {
       clearTimeout(armed);
-      armed = null;
-      restart.textContent = "Restart";
+      disarm();
       emulator.restart();
     } else {
-      restart.textContent = "Click again to restart";
-      armed = setTimeout(() => { armed = null; restart.textContent = "Restart"; }, 4000);
+      restartLabel.textContent = "Click again to restart";
+      restart.classList.add("btn--armed");
+      armed = setTimeout(disarm, 4000);
     }
   });
-  document.getElementById("fullscreen").addEventListener("click", () => {
+  const fullscreen = document.getElementById("fullscreen");
+  fullscreen.addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen();
+  });
+  document.addEventListener("fullscreenchange", () =>
+    fullscreen.setAttribute("aria-pressed", String(!!document.fullscreenElement)));
+
+  // On a touch screen the keyboard is a button too, for a PC waiting at a
+  // prompt with nothing to tap on.
+  document.getElementById("keyboard").addEventListener("click", () => {
+    phoneKeyboard.style.top = window.scrollY + stage.offsetTop + 20 + "px";
+    phoneKeyboard.style.left = "8px";
+    phoneKeyboard.value = "";
+    phoneKeyboard.focus();
   });
 </script>
 </body>

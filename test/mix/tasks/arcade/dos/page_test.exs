@@ -46,6 +46,43 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
     assert page_has?("phoneKeyboard.focus()")
   end
 
+  describe "the PC's tab, framed as a window of the platform" do
+    test "a title bar with RetroHexChat's hex stone, the program's name and the FreeDOS version" do
+      assert page_has?(~s(<header class="titlebar"))
+      assert page_has?(~s(data-icon="hex-stone"))
+      assert page_has?("RetroHexChat — DOS Prompt")
+      assert page_has?("FreeDOS 1.4")
+    end
+
+    test "every button and link of the toolbar carries an icon" do
+      for id <- ~w(restart fullscreen keyboard licences source) do
+        assert BuildDos.page(@disk) =~ ~r{id="#{id}"[^>]*>\s*<svg}, "#{id} has no icon"
+      end
+    end
+
+    test "a status bar says nothing is saved, the keyboard is American, and what to type" do
+      assert page_has?(~s(<footer class="statusbar"))
+      assert page_has?("Nothing is saved")
+      assert page_has?("US keyboard")
+      assert page_has?("HELP")
+    end
+
+    test "the keyboard button is for touch screens, and gives the keyboard to the PC" do
+      assert page_has?("@media (hover: none)")
+      assert page_has?(~s|getElementById("keyboard").addEventListener|)
+    end
+  end
+
+  # Its display: flex beat the hidden attribute: the notice stayed, behind the
+  # screen on a desktop and in plain sight under it on a phone.
+  test "the starting notice really goes once the PC has started" do
+    assert page_has?("#status[hidden] { display: none; }")
+  end
+
+  test "on a phone held upright the screen sits at the top, clear of the keyboard" do
+    assert page_has?("const upright = stage.clientHeight > stage.clientWidth;")
+  end
+
   # Placed at the middle with an automatic width, the screen was measured
   # against half the page: at 1280 px an 80-column text screen (672 px) read
   # as 640, so it was scaled and centred a little off.
@@ -61,9 +98,12 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
     assert page =~ ~s(<meta name="viewport")
   end
 
-  test "inside the chat's window (?embed=1) shows only the screen", %{page: page} do
+  # Captures of the programs and measurements take the screen alone.
+  test "?embed=1 shows only the screen, no window around it", %{page: page} do
     assert page =~ ~s[params.get("embed") === "1"]
-    assert page =~ "body.embed #bar { display: none; }"
+
+    assert page =~
+             "body.embed .titlebar, body.embed .toolbar, body.embed .statusbar { display: none; }"
   end
 
   test "resumes the sound on the first key or touch inside it", %{page: page} do
