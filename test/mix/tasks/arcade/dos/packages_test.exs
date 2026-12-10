@@ -6,10 +6,10 @@ defmodule Mix.Tasks.Arcade.Dos.PackagesTest do
   @groups ~w(apps archiver base boot devel disk drivers edit emulator games gui net sound tools unix util)
   @layers [:system, :unix, :editors, :apps, :games, :languages, :pascal, :djgpp]
 
-  test "the C: drive carries 154 packages, each once" do
+  test "the C: drive carries 153 packages, each once" do
     ids = Packages.ids()
 
-    assert length(ids) == 154
+    assert length(ids) == 153
     assert ids == Enum.uniq(ids)
   end
 

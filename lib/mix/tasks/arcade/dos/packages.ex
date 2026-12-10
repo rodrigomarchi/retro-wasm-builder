@@ -900,14 +900,6 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       sha256: "af4670b67866db841292a8c52ba61334ea7745262e921f13ff814152d8387fcc"
     },
     %{
-      id: "dosdef",
-      group: "games",
-      version: "1.1.0",
-      layer: :games,
-      source: :own,
-      sha256: "25cf5805ef369dc0297a9e27dca6d23b89a29c2a2a004f530968b76b6c95d3da"
-    },
-    %{
       id: "eliza",
       group: "games",
       version: "1.01a",
@@ -1281,6 +1273,8 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
     "ozonegui" =>
       "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
     "dn2" => "stops v86 at start: \"Unimplemented: #GP handler\" (a known v86 gap)",
+    "dosdef" =>
+      "reads only a joystick during play, which v86 does not emulate: it starts and cannot be played",
     "flpybird" =>
       "stops at start in v86 with \"Jemm386: exception 06\" (invalid opcode) once the mouse driver is loaded",
     "ev4de" =>

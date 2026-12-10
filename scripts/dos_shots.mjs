@@ -20,7 +20,6 @@ const { chromium } = require("playwright");
 // id, folder to CD into ("" = stay at C:\), command, seconds to wait, keys after (optional)
 export const PROGRAMS = [
   ["blkdrop", "C:\\GAMES\\BLKDROP", "BLKDROP", 8],
-  ["dosdef", "C:\\GAMES\\DOSDEF", "DOSDEF", 8],
   ["eliza", "C:\\GAMES\\ELIZA", "ELIZA", 6],
   ["empong", "C:\\GAMES\\EMPONG", "EMPONG", 8],
   ["fmines", "C:\\GAMES\\FMINES", "FMINES", 12],

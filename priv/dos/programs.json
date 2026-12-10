@@ -1,0 +1,807 @@
+{
+  "categories": [
+    "games",
+    "desktops",
+    "editors",
+    "tools",
+    "programming"
+  ],
+  "programs": [
+    {
+      "id": "blkdrop",
+      "category": "games",
+      "title": "BlockDrop",
+      "folder": "",
+      "command": "BLKDROP",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ESC}{ESC}"
+      }
+    },
+    {
+      "id": "eliza",
+      "category": "games",
+      "title": "Eliza",
+      "folder": "",
+      "command": "ELIZA",
+      "wait": 6,
+      "quit": {
+        "sequence": "QUIT{ENTER}"
+      }
+    },
+    {
+      "id": "empong",
+      "category": "games",
+      "title": "Emeritus Pong",
+      "folder": "",
+      "command": "EMPONG",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "fmines",
+      "category": "games",
+      "title": "FancyMines",
+      "folder": "",
+      "command": "FMINES",
+      "wait": 40,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "gnuchess",
+      "category": "games",
+      "title": "GNU Chess",
+      "folder": "",
+      "command": "GNUCHESS",
+      "wait": 8,
+      "quit": {
+        "sequence": "1{ENTER}quit{ENTER}"
+      }
+    },
+    {
+      "id": "hangman",
+      "category": "games",
+      "title": "Hangman",
+      "folder": "",
+      "command": "HANGMAN",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "ivan",
+      "category": "games",
+      "title": "IVAN",
+      "folder": "",
+      "command": "IVAN",
+      "wait": 15,
+      "quit": {
+        "sequence": "5"
+      }
+    },
+    {
+      "id": "lincrawl",
+      "category": "games",
+      "title": "Linley's Dungeon Crawl",
+      "folder": "",
+      "command": "LINCRAWL",
+      "wait": 10,
+      "quit": {
+        "sequence": "{ENTER}X"
+      }
+    },
+    {
+      "id": "liquiwar",
+      "category": "games",
+      "title": "Liquid War",
+      "folder": "",
+      "command": "LIQUIWAR",
+      "wait": 15,
+      "quit": {
+        "sequence": "{F10}"
+      }
+    },
+    {
+      "id": "mistral",
+      "category": "games",
+      "title": "The Mistral Report",
+      "folder": "",
+      "command": "MISTRAL",
+      "wait": 60,
+      "quit": {
+        "sequence": "{DOWN}{WAIT600}{DOWN}{WAIT600}{DOWN}{WAIT600}{ENTER}"
+      },
+      "demo": "4{WAIT15000}"
+    },
+    {
+      "id": "nethack",
+      "category": "games",
+      "title": "NetHack",
+      "folder": "",
+      "command": "NETHACK",
+      "wait": 10,
+      "quit": {
+        "sequence": "player{ENTER}q"
+      }
+    },
+    {
+      "id": "nge_nibb",
+      "category": "games",
+      "title": "NGE Nibbles",
+      "folder": "",
+      "command": "NGE_NIBB",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "noudar",
+      "category": "games",
+      "title": "Dungeons of Noudar 3D",
+      "folder": "",
+      "command": "NOUDAR",
+      "wait": 12,
+      "quit": {
+        "sequence": "{ESC}"
+      },
+      "demo": "4{WAIT8000}{ENTER}{WAIT2500}{ENTER}{WAIT5000}"
+    },
+    {
+      "id": "qtetris",
+      "category": "games",
+      "title": "TETRIS Queen",
+      "folder": "",
+      "command": "QTETRIS",
+      "wait": 40,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "row4",
+      "category": "games",
+      "title": "Four in a Row",
+      "folder": "",
+      "command": "ROW4",
+      "wait": 6,
+      "quit": {
+        "sequence": "q"
+      }
+    },
+    {
+      "id": "sayswho",
+      "category": "games",
+      "title": "SaysWho",
+      "folder": "",
+      "command": "SAYSWHO",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ESC}{ESC}{ESC}{ESC}"
+      }
+    },
+    {
+      "id": "senet",
+      "category": "games",
+      "title": "Senet",
+      "folder": "",
+      "command": "SENET",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ESC}y{ENTER}"
+      }
+    },
+    {
+      "id": "smiley",
+      "category": "games",
+      "title": "Smiley",
+      "folder": "",
+      "command": "SMILEY",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "sudoku86",
+      "category": "games",
+      "title": "Sudoku86",
+      "folder": "",
+      "command": "SUDOKU86",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "vitetris",
+      "category": "games",
+      "title": "Vitetris",
+      "folder": "",
+      "command": "VITETRIS",
+      "wait": 8,
+      "quit": {
+        "sequence": "q"
+      }
+    },
+    {
+      "id": "zmiy",
+      "category": "games",
+      "title": "Zmiy",
+      "folder": "",
+      "command": "ZMIY",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "opengem",
+      "category": "desktops",
+      "title": "OpenGEM",
+      "folder": "",
+      "command": "GEM",
+      "wait": 40,
+      "quit": {
+        "sequence": "",
+        "manual": "the mouse: File menu, then Quit"
+      }
+    },
+    {
+      "id": "dosshell",
+      "category": "desktops",
+      "title": "DOS Shell",
+      "folder": "",
+      "command": "DOSSHELL",
+      "wait": 10,
+      "quit": {
+        "sequence": "{CTRL+Q}"
+      }
+    },
+    {
+      "id": "fdtui",
+      "category": "desktops",
+      "title": "FreeDOS TUI",
+      "folder": "",
+      "command": "FDTUI",
+      "wait": 10,
+      "quit": {
+        "sequence": "e{ENTER}"
+      }
+    },
+    {
+      "id": "doszip",
+      "category": "tools",
+      "title": "Doszip Commander",
+      "folder": "",
+      "command": "DZ",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ALT+X}{ENTER}"
+      }
+    },
+    {
+      "id": "grafx2",
+      "category": "tools",
+      "title": "GrafX2",
+      "folder": "",
+      "command": "GRAFX2",
+      "wait": 40,
+      "quit": {
+        "sequence": "{SPACE}{WAIT1500}q"
+      }
+    },
+    {
+      "id": "imgedit",
+      "category": "tools",
+      "title": "IMGEDIT",
+      "folder": "",
+      "command": "IMGEDIT",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ALT+X}"
+      }
+    },
+    {
+      "id": "pgme",
+      "category": "desktops",
+      "title": "Program Manager Eternity",
+      "folder": "",
+      "command": "PGM",
+      "wait": 10,
+      "quit": {
+        "sequence": "{ALT+Q}"
+      }
+    },
+    {
+      "id": "blocek",
+      "category": "editors",
+      "title": "Blocek",
+      "folder": "C:\\APPS\\BLOCEK",
+      "command": "BLOCEK",
+      "wait": 15,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "e3",
+      "category": "editors",
+      "title": "e3",
+      "folder": "C:\\APPS\\E3",
+      "command": "E3",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ENTER}"
+      }
+    },
+    {
+      "id": "elvis",
+      "category": "editors",
+      "title": "Elvis",
+      "folder": "C:\\APPS\\ELVIS",
+      "command": "ELVIS",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}:q!{ENTER}"
+      },
+      "demo": ":e C:\\README.TXT{ENTER}"
+    },
+    {
+      "id": "fed",
+      "category": "editors",
+      "title": "FED",
+      "folder": "C:\\APPS\\FED",
+      "command": "FED",
+      "wait": 8,
+      "quit": {
+        "sequence": "{CTRL+Q}"
+      }
+    },
+    {
+      "id": "freemacs",
+      "category": "editors",
+      "title": "Freemacs",
+      "folder": "C:\\APPS\\EMACS",
+      "command": "EMACS",
+      "wait": 8,
+      "quit": {
+        "sequence": "n"
+      }
+    },
+    {
+      "id": "mbedit",
+      "category": "editors",
+      "title": "MBEDIT",
+      "folder": "C:\\APPS\\MBEDIT",
+      "command": "MBEDIT",
+      "wait": 8,
+      "quit": {
+        "sequence": "qa"
+      }
+    },
+    {
+      "id": "mined",
+      "category": "editors",
+      "title": "MinEd",
+      "folder": "",
+      "command": "MINED",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}q"
+      }
+    },
+    {
+      "id": "msedit",
+      "category": "editors",
+      "title": "MSEdit",
+      "folder": "",
+      "command": "MSEDIT",
+      "wait": 40,
+      "quit": {
+        "sequence": "{ALT}{WAIT800}{ENTER}{WAIT800}x"
+      }
+    },
+    {
+      "id": "ospedit",
+      "category": "editors",
+      "title": "OSPEDIT",
+      "folder": "",
+      "command": "OSPEDIT",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ALT+X}"
+      }
+    },
+    {
+      "id": "pico",
+      "category": "editors",
+      "title": "Pico",
+      "folder": "",
+      "command": "PICO",
+      "wait": 6,
+      "quit": {
+        "sequence": "{CTRL+X}"
+      }
+    },
+    {
+      "id": "setedit",
+      "category": "editors",
+      "title": "SETEDIT",
+      "folder": "",
+      "command": "SETEDIT",
+      "wait": 40,
+      "quit": {
+        "sequence": "{ENTER}{WAIT1500}{ENTER}{WAIT1500}{ALT+X}"
+      }
+    },
+    {
+      "id": "tde",
+      "category": "editors",
+      "title": "TDE",
+      "folder": "",
+      "command": "TDER",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "biew",
+      "category": "tools",
+      "title": "BIEW",
+      "folder": "",
+      "command": "BIEW C:\\KERNEL.SYS",
+      "wait": 40,
+      "quit": {
+        "sequence": "{ENTER}{WAIT1500}{F10}"
+      }
+    },
+    {
+      "id": "hexed",
+      "category": "tools",
+      "title": "DOSHEXED",
+      "folder": "C:\\APPS\\DOSHEXED",
+      "command": "HEXED C:\\KERNEL.SYS",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "uhex",
+      "category": "tools",
+      "title": "uHex",
+      "folder": "",
+      "command": "UHEX C:\\KERNEL.SYS",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "vim",
+      "category": "editors",
+      "title": "Vim",
+      "folder": "",
+      "command": "VIM",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ESC}:q!{ENTER}"
+      }
+    },
+    {
+      "id": "edit",
+      "category": "editors",
+      "title": "FreeDOS Edit",
+      "folder": "",
+      "command": "EDIT",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ALT+X}"
+      }
+    },
+    {
+      "id": "foxcalc",
+      "category": "tools",
+      "title": "FoxCalc",
+      "folder": "",
+      "command": "FOXCALC",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "foxtype",
+      "category": "tools",
+      "title": "FoxType",
+      "folder": "",
+      "command": "FOXTYPE C:\\README.TXT",
+      "wait": 6,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "mysysinf",
+      "category": "tools",
+      "title": "MySysInf",
+      "folder": "",
+      "command": "MYSYSINF",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      }
+    },
+    {
+      "id": "fp",
+      "category": "programming",
+      "title": "Free Pascal IDE",
+      "folder": "",
+      "command": "FP",
+      "wait": 15,
+      "quit": {
+        "sequence": "{ALT+X}"
+      }
+    },
+    {
+      "id": "rhide",
+      "category": "programming",
+      "title": "RHIDE",
+      "folder": "",
+      "command": "RHIDE",
+      "wait": 40,
+      "quit": {
+        "sequence": "{ENTER}{WAIT1500}{ALT+X}"
+      }
+    },
+    {
+      "id": "fpc",
+      "category": "programming",
+      "title": "Free Pascal compiler",
+      "folder": "",
+      "command": "FPC HELLO.PAS",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO program Hello;> HELLO.PAS",
+        "ECHO begin>> HELLO.PAS",
+        "ECHO   WriteLn('Hello from Pascal');>> HELLO.PAS",
+        "ECHO end.>> HELLO.PAS"
+      ],
+      "after": [
+        "HELLO"
+      ]
+    },
+    {
+      "id": "gcc",
+      "category": "programming",
+      "title": "GCC (C and C++, DJGPP)",
+      "folder": "",
+      "command": "GCC -o HELLO.EXE HELLO.C",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO #include \"stdio.h\"> HELLO.C",
+        "ECHO int main(void) { printf(\"Hello from C\\n\"); return 0; }>> HELLO.C"
+      ],
+      "after": [
+        "HELLO"
+      ]
+    },
+    {
+      "id": "fbc",
+      "category": "programming",
+      "title": "FreeBASIC",
+      "folder": "",
+      "command": "FBC HELLO.BAS",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO PRINT \"Hello from FreeBASIC\"> HELLO.BAS"
+      ],
+      "after": [
+        "HELLO"
+      ]
+    },
+    {
+      "id": "bwbasic",
+      "category": "programming",
+      "title": "Bywater BASIC",
+      "folder": "",
+      "command": "BWBASIC",
+      "wait": 6,
+      "quit": {
+        "sequence": "SYSTEM{ENTER}"
+      },
+      "demo": "PRINT \"Hello from BASIC\"{ENTER}"
+    },
+    {
+      "id": "bcc",
+      "category": "programming",
+      "title": "Bruce's C Compiler",
+      "folder": "",
+      "command": "BCC -Md -o hello.com hello.c",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO main() { printf(\"Hello from BCC\\n\"); }> hello.c"
+      ],
+      "after": [
+        "hello"
+      ]
+    },
+    {
+      "id": "lua",
+      "category": "programming",
+      "title": "Lua",
+      "folder": "",
+      "command": "LUA",
+      "wait": 6,
+      "quit": {
+        "sequence": "os.exit(){ENTER}"
+      },
+      "demo": "print(\"Hello from Lua\"){ENTER}"
+    },
+    {
+      "id": "euphoria",
+      "category": "programming",
+      "title": "Euphoria",
+      "folder": "",
+      "command": "EX HELLO.EX",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO puts(1, \"Hello from Euphoria\\n\")> HELLO.EX"
+      ]
+    },
+    {
+      "id": "rexx",
+      "category": "programming",
+      "title": "Regina REXX",
+      "folder": "",
+      "command": "REXX HELLO.REX",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO say \"Hello from REXX\"> HELLO.REX"
+      ]
+    },
+    {
+      "id": "sqlite",
+      "category": "programming",
+      "title": "SQLite",
+      "folder": "",
+      "command": "SQLITE3",
+      "wait": 6,
+      "quit": {
+        "sequence": ".quit{ENTER}"
+      },
+      "demo": "SELECT 'Hello from SQLite ' || (6 * 7);{ENTER}"
+    },
+    {
+      "id": "nasm",
+      "category": "programming",
+      "title": "NASM",
+      "folder": "",
+      "command": "NASM -f bin -o HELLO.COM HELLO.ASM",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO org 100h> HELLO.ASM",
+        "ECHO mov dx, msg>> HELLO.ASM",
+        "ECHO mov ah, 9>> HELLO.ASM",
+        "ECHO int 21h>> HELLO.ASM",
+        "ECHO mov ax, 4C00h>> HELLO.ASM",
+        "ECHO int 21h>> HELLO.ASM",
+        "ECHO msg db 'Hello from NASM', 13, 10, '$'>> HELLO.ASM"
+      ],
+      "after": [
+        "HELLO"
+      ]
+    },
+    {
+      "id": "fasm",
+      "category": "programming",
+      "title": "flat assembler",
+      "folder": "",
+      "command": "FASM HELLO.ASM HELLO.COM",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO org 100h> HELLO.ASM",
+        "ECHO mov dx, msg>> HELLO.ASM",
+        "ECHO mov ah, 9>> HELLO.ASM",
+        "ECHO int 21h>> HELLO.ASM",
+        "ECHO mov ax, 4C00h>> HELLO.ASM",
+        "ECHO int 21h>> HELLO.ASM",
+        "ECHO msg db 'Hello from FASM', 13, 10, '$'>> HELLO.ASM"
+      ],
+      "after": [
+        "HELLO"
+      ]
+    },
+    {
+      "id": "jwasm",
+      "category": "programming",
+      "title": "JWasm",
+      "folder": "",
+      "command": "JWASM -bin -FoHELLO.COM HELLO.ASM",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO .model tiny> HELLO.ASM",
+        "ECHO .code>> HELLO.ASM",
+        "ECHO org 100h>> HELLO.ASM",
+        "ECHO start:>> HELLO.ASM",
+        "ECHO mov dx, offset msg>> HELLO.ASM",
+        "ECHO mov ah, 9>> HELLO.ASM",
+        "ECHO int 21h>> HELLO.ASM",
+        "ECHO mov ax, 4C00h>> HELLO.ASM",
+        "ECHO int 21h>> HELLO.ASM",
+        "ECHO msg db 'Hello from JWasm', 13, 10, '$'>> HELLO.ASM",
+        "ECHO end start>> HELLO.ASM"
+      ],
+      "after": [
+        "HELLO"
+      ]
+    },
+    {
+      "id": "tinyasm",
+      "category": "programming",
+      "title": "TinyASM",
+      "folder": "",
+      "command": "TINYASM -f bin HELLO.ASM -o HELLO.COM",
+      "wait": 6,
+      "quit": {
+        "sequence": ""
+      },
+      "setup": [
+        "CD \\TEMP",
+        "ECHO org 0x0100> HELLO.ASM",
+        "ECHO mov dx,msg>> HELLO.ASM",
+        "ECHO mov ah,0x09>> HELLO.ASM",
+        "ECHO int 0x21>> HELLO.ASM",
+        "ECHO mov ax,0x4c00>> HELLO.ASM",
+        "ECHO int 0x21>> HELLO.ASM",
+        "ECHO msg: db \"Hello from TinyASM\",13,10,\"$\">> HELLO.ASM"
+      ],
+      "after": [
+        "HELLO"
+      ]
+    }
+  ]
+}

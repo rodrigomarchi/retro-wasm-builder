@@ -40,6 +40,12 @@ parts in Node and runs `test/dos/runtests/*.bat`). Rules specific to it:
   with the reason. Search the v86 issues before experimenting with a failure.
 - **C: follows FreeDOS's own `fdnpkg.cfg`**; launchers must point at files on the drive (the
   build checks).
+- **`priv/dos/programs.json` is what the app's catalogue promises** (`RetroHexChat.Dos.Catalog`,
+  in `../retro_hex_chat`, whose test compares the two): each program's category, folder, command
+  and the keys that quit it. `make test.dos.programs` (with `make serve` running) starts every one
+  on the real PC and proves its quit keys bring back `C:\>`; `--shots dir` also takes the pictures
+  the app's `make dos.shots` turns into its catalogue's. A program that cannot be quit by keyboard
+  declares how (`quit.manual`). Change a command or a quit here, prove it, then the app's sheet.
 
 ## Phone touch pad
 

@@ -172,7 +172,6 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   # package brings a launcher of the same name, ours takes its place.
   @games [
     %{id: "blkdrop", dir: "BLKDROP", exe: "BLKDROP.EXE", title: "BlockDrop"},
-    %{id: "dosdef", dir: "DOSDEF", exe: "DOSDEF.COM", title: "DOS Defender"},
     %{id: "eliza", dir: "ELIZA", exe: "ELIZA.EXE", title: "Eliza"},
     %{id: "empong", dir: "EMPONG", exe: "EMPONG.EXE", title: "Emeritus Pong"},
     %{id: "fmines", dir: "FMINES", exe: "FMINES.EXE", title: "FancyMines"},

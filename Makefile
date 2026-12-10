@@ -1,6 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
-        build.dos test.dos.boot measure.dos \
+        build.dos test.dos.boot test.dos.programs measure.dos \
         build.skip-engines touchpad licenses compress \
         serve \
         format format.check test lint
@@ -55,6 +55,9 @@ build.dos: ## Build only the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools,
 
 DOS_GAME := priv/static/arcade/freedos
 DOS_CHECK := node scripts/dos_boot_check.mjs --game $(DOS_GAME)
+
+test.dos.programs: ## Every program in priv/dos/programs.json starts and quits back to C:\> on the real PC (needs make serve)
+	node scripts/dos_programs_check.mjs
 
 test.dos.boot: ## Boot the built DOS PC in Node: a clean boot, then every test/dos/runtests script
 	$(DOS_CHECK) --screen-has "RetroHexChat DOS" --screen-lacks "Invalid drive" --screen-lacks "Bad command"

@@ -5,7 +5,7 @@ This is a real PC running FreeDOS 1.4, an open source DOS, inside your
 browser. It boots from its own hard disk (drive C:) and runs the DOS
 programs, games and programming languages the FreeDOS community packages.
 
-Nothing is saved. When you close the window or restart the PC, the disk
+Nothing is saved. When you close the tab or restart the PC, the disk
 goes back to how it shipped. Copy anything you want to keep elsewhere.
 
 Getting around

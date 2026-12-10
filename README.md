@@ -151,7 +151,7 @@ filesystem.
 
 | ID        | What                                                              |
 |-----------|-------------------------------------------------------------------|
-| `freedos` | A PC booting FreeDOS 1.4 from its own hard disk: 154 FreeDOS packages (system, Unix tools, archivers, editors, OpenGEM, 22 games, 14 languages incl. Free Pascal and DJGPP) |
+| `freedos` | A PC booting FreeDOS 1.4 from its own hard disk: 153 FreeDOS packages (system, Unix tools, archivers, editors, OpenGEM, 21 games, 14 languages incl. Free Pascal and DJGPP) |
 
 Not a game engine but a PC: [v86](https://github.com/copy/v86) (BSD-2, from
 npm, pinned by integrity) emulates an x86 with SeaBIOS (LGPL-3, **built here
