@@ -1,6 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
-        build.dos test.dos.boot \
+        build.dos test.dos.boot measure.dos \
         build.skip-engines touchpad licenses compress \
         serve \
         format format.check test lint
@@ -66,6 +66,9 @@ test.dos.boot: ## Boot the built DOS PC in Node: a clean boot, then every test/d
 	  { cat tmp/dos/check.log; exit 1; }; \
 	  tail -1 tmp/dos/check.log; \
 	done
+
+measure.dos: ## Time the DOS PC in Chromium over a Moon-like network (SCENARIO=session|idle|jank; needs make serve)
+	node scripts/dos_measure.mjs $(or $(SCENARIO),session)
 
 build.skip-engines: ## Re-package games reusing existing engine binaries
 	mix arcade.build --skip-engines

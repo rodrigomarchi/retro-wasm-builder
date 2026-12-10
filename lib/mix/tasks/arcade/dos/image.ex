@@ -100,6 +100,11 @@ defmodule Mix.Tasks.Arcade.Dos.Image do
 
   `fat: 32` (the default) is the bootable C: — FAT32 LBA with FreeDOS's boot
   sector (`boot.vbr`); `fat: 16` is a plain data disk, as the test disk is.
+  `boot_files:` lists the files the boot reads (paths on the drive, any case):
+  they are written before anything else, so they sit together at the start of
+  the disk and lead their folders, and the browser fetches few parts to boot.
+  `first:` names the folders to write next, right after the root's files (see
+  `copy_order/3`).
   """
   @spec build!(%{String.t() => binary() | {:file, String.t()}}, map(), String.t(), keyword()) ::
           :ok
@@ -134,10 +139,23 @@ defmodule Mix.Tasks.Arcade.Dos.Image do
       mbr(boot.mbr, @start_lba, sectors, if(fat == 32, do: @fat32_lba, else: @fat16))
     )
 
-    copy_files!(files, target, image <> ".staging")
+    copy_files!(files, target, image <> ".staging", opts)
   end
 
-  defp copy_files!(files, target, staging) do
+  @doc """
+  The order of the root's entries when writing the drive: its files first, then
+  the `first` folders in that order, then the other folders alphabetically.
+  The browser fetches the disk in parts, so the boot is faster when the files it
+  reads are written one after the other at the start.
+  """
+  @spec copy_order([String.t()], (String.t() -> boolean()), [String.t()]) :: [String.t()]
+  def copy_order(entries, dir?, first) do
+    {dirs, files} = Enum.split_with(entries, dir?)
+    leading = Enum.filter(first, &(&1 in dirs))
+    Enum.sort(files) ++ leading ++ Enum.sort(dirs -- leading)
+  end
+
+  defp copy_files!(files, target, staging, opts) do
     File.rm_rf!(staging)
 
     # Same inputs, same image: a package file keeps its own date, ours and every
@@ -161,7 +179,33 @@ defmodule Mix.Tasks.Arcade.Dos.Image do
         File.dir?(dir),
         do: File.touch!(dir, @fixed_mtime)
 
-    for entry <- File.ls!(staging) |> Enum.sort() do
+    # The boot's files go first, on an empty drive (each folder made once), and
+    # leave the staging tree, so the copy of the rest merges without clashes.
+    Enum.reduce(Keyword.get(opts, :boot_files, []), MapSet.new(), fn path, made ->
+      dest = String.upcase(path)
+      parents = dest |> Path.dirname() |> Path.split() |> Enum.reject(&(&1 == "."))
+      dirs = for depth <- 1..length(parents)//1, do: Enum.join(Enum.take(parents, depth), "/")
+
+      made =
+        Enum.reduce(dirs, made, fn dir, made ->
+          if dir in made do
+            made
+          else
+            mtools!("mmd", ["-i", target, "::/" <> dir])
+            MapSet.put(made, dir)
+          end
+        end)
+
+      staged = Path.join(staging, dest)
+      mtools!("mcopy", ["-m", "-Q", "-i", target, staged, "::/" <> dest])
+      File.rm!(staged)
+      made
+    end)
+
+    first = Keyword.get(opts, :first, [])
+    order = copy_order(File.ls!(staging), &File.dir?(Path.join(staging, &1)), first)
+
+    for entry <- order do
       mtools!("mcopy", ["-s", "-m", "-Q", "-i", target, Path.join(staging, entry), "::/"])
     end
 

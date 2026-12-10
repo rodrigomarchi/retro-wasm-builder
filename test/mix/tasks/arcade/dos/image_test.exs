@@ -68,8 +68,44 @@ defmodule Mix.Tasks.Arcade.Dos.ImageTest do
     end
   end
 
+  describe "the order files are written in" do
+    test "the root's files, then the folders the boot reads, then the rest alphabetically" do
+      entries = ~w(APPS DEVEL FDAUTO.BAT FDOS GAMES KERNEL.SYS RHC)
+      dirs = ~w(APPS DEVEL FDOS GAMES RHC)
+
+      assert Image.copy_order(entries, &(&1 in dirs), ~w(FDOS RHC)) ==
+               ~w(FDAUTO.BAT KERNEL.SYS FDOS RHC APPS DEVEL GAMES)
+    end
+  end
+
   describe "writing an image" do
     @describetag :tmp_dir
+
+    test "the boot's files are written first, so they lead their folder", %{tmp_dir: dir} do
+      files =
+        for name <- ~w(AAA.EXE BBB.EXE NANSI.SYS ZZZ.EXE), into: %{} do
+          {"FDOS/BIN/" <> name, name}
+        end
+        |> Map.put("FDOS/BIN/HimemX.exe", "HIMEMX")
+
+      image = Path.join(dir, "c.img")
+
+      Image.build!(files, %{mbr: :binary.copy(<<0>>, 512)}, image,
+        fat: 16,
+        size_mib: 16,
+        boot_files: ~w(FDOS/BIN/HIMEMX.EXE FDOS/BIN/NANSI.SYS)
+      )
+
+      {listing, 0} =
+        System.cmd("mdir", ["-b", "-i", image <> "@@1048576", "::/FDOS/BIN"],
+          env: [{"MTOOLS_SKIP_CHECK", "1"}]
+        )
+
+      names = listing |> String.split("\n", trim: true) |> Enum.map(&Path.basename/1)
+
+      assert Enum.take(names, 2) == ~w(HIMEMX.EXE NANSI.SYS)
+      assert Enum.sort(names) == ~w(AAA.EXE BBB.EXE HIMEMX.EXE NANSI.SYS ZZZ.EXE)
+    end
 
     test "the same files make the same image, byte for byte, whenever it is built", %{
       tmp_dir: dir

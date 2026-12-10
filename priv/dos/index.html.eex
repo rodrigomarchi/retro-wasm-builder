@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DOS Prompt — FreeDOS in your browser</title>
+<link rel="modulepreload" href="libv86.mjs">
+<link rel="preload" href="v86.wasm" as="fetch" crossorigin>
+<link rel="preload" href="seabios.bin" as="fetch" crossorigin>
+<link rel="preload" href="vgabios.bin" as="fetch" crossorigin>
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #c0c0c0; overflow: hidden; }
   body { display: flex; flex-direction: column; font: 13px/1.2 system-ui, sans-serif; }
@@ -86,7 +90,21 @@
   addEventListener("keydown", unlock, { once: true });
   addEventListener("pointerdown", unlock, { once: true });
 
-  document.getElementById("restart").addEventListener("click", () => emulator.restart());
+  // Restart throws away everything done since boot: the first click asks, a
+  // second within a few seconds restarts.
+  const restart = document.getElementById("restart");
+  let armed = null;
+  restart.addEventListener("click", () => {
+    if (armed) {
+      clearTimeout(armed);
+      armed = null;
+      restart.textContent = "Restart";
+      emulator.restart();
+    } else {
+      restart.textContent = "Click again to restart";
+      armed = setTimeout(() => { armed = null; restart.textContent = "Restart"; }, 4000);
+    }
+  });
   document.getElementById("fullscreen").addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen();

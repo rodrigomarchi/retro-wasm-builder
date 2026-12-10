@@ -23,6 +23,12 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   @chunk_size 262_144
   @paths ~w(C:\\FDOS\\BIN C:\\FDOS\\LINKS)
 
+  # What the boot reads, in the order it reads it: written first, they sit
+  # together at the start of the disk and lead their folders.
+  @boot_files ~w(KERNEL.SYS FDCONFIG.SYS FDOS/BIN/COUNTRY.SYS FDOS/BIN/HIMEMX.EXE
+                 FDOS/BIN/JEMM386.EXE FDOS/BIN/NANSI.SYS FDOS/BIN/COMMAND.COM COMMAND.COM
+                 FDAUTO.BAT FDOS/BIN/FDAPM.COM FDOS/BIN/CTMOUSE.EXE RHC/BANNER.ANS)
+
   @spec build(String.t()) :: :ok
   def build(arcade_dir) do
     check_prerequisites!(~w(curl nasm mformat mcopy docker))
@@ -41,7 +47,11 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     IO.puts("  Writing the disk image...")
     boot = Image.assemble_boot_code!(zip("kernel"), zip("fdisk"), Path.join(@cache, "boot"))
     image = Path.join(@cache, "hda.img")
-    Image.build!(Map.merge(files, our_files(files)), boot, image)
+
+    Image.build!(Map.merge(files, our_files(files)), boot, image,
+      boot_files: @boot_files,
+      first: ~w(FDOS RHC)
+    )
 
     File.rm_rf!(game)
     dir = Chunks.dir_name(Fetch.sha256_file(image))
