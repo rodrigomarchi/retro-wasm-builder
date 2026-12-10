@@ -24,6 +24,20 @@ defmodule Mix.Tasks.Arcade.CompressTest do
     assert Path.wildcard(Path.join(dir, "*.gz")) == []
   end
 
+  test "the DOS disk's zstd parts get no gzip copy, which nginx would serve in their place", %{
+    tmp_dir: dir
+  } do
+    File.write!(
+      Path.join(dir, "hda-0-262144.img.zst"),
+      :zstd.compress(:binary.copy(<<0>>, 262_144))
+      |> IO.iodata_to_binary()
+      |> String.duplicate(400)
+    )
+
+    assert {0, 0, 0} = Compress.compress_all(dir)
+    assert Path.wildcard(Path.join(dir, "*.gz")) == []
+  end
+
   test "a second run keeps fresh copies, and drops copies whose file is gone", %{tmp_dir: dir} do
     File.mkdir_p!(Path.join(dir, "licenses"))
     File.write!(Path.join(dir, "licenses/doom.txt"), String.duplicate("GPL ", 1_000))

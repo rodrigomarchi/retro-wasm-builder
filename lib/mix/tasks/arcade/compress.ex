@@ -24,7 +24,7 @@ defmodule Mix.Tasks.Arcade.Compress do
   @arcade_dir "priv/static/arcade"
   @min_size 1024
   # Formats that are compressed already: gzip only makes them bigger.
-  @skip ~w(.gz .br .zip .7z .png .jpg .jpeg .gif .webp .ogg .mp3 .flac .mp4 .webm .bik .smk .avi)
+  @skip ~w(.gz .br .zst .zip .7z .png .jpg .jpeg .gif .webp .ogg .mp3 .flac .mp4 .webm .bik .smk .avi)
 
   @impl true
   def run(_args) do

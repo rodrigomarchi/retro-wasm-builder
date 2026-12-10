@@ -36,12 +36,14 @@ defmodule Mix.Tasks.Arcade.Build do
       mix arcade.build --only wolf3d      # Only Wolf3D engine games
       mix arcade.build --only halflife    # Only Half-Life engine games
       mix arcade.build --only scummvm     # Only ScummVM engine games
+      mix arcade.build --only dos         # Only the DOS Prompt (FreeDOS on v86)
   """
 
   use Mix.Task
 
   alias Mix.Tasks.Arcade.{
     BuildDoomEngine,
+    BuildDos,
     BuildFteEngine,
     BuildGame,
     BuildQuake2Engine,
@@ -253,6 +255,11 @@ defmodule Mix.Tasks.Arcade.Build do
     if only in [nil, :scummvm] do
       IO.puts("\n── ScummVM Games ──")
       build_scummvm_games(wads_dir, arcade_dir, skip_engines)
+    end
+
+    if only in [nil, :dos] do
+      IO.puts("\n── DOS Prompt (FreeDOS on v86) ──")
+      BuildDos.build(arcade_dir)
     end
   end
 
@@ -538,13 +545,24 @@ defmodule Mix.Tasks.Arcade.Build do
         &File.exists?(Path.join([arcade_dir, entry, &1]))
       )
 
+    # The DOS PC's data is its hard disk, split into parts beside disk.json.
+    disk = Path.join([arcade_dir, entry, "disk.json"])
+
     {label, size} =
       cond do
         found -> {found, format_size(File.stat!(Path.join([arcade_dir, entry, found])).size)}
+        File.exists?(disk) -> {"disk parts", format_size(disk_parts_size(Path.dirname(disk)))}
         true -> {"data", "missing"}
       end
 
     IO.puts("  #{String.pad_trailing(entry, 20)} #{label}: #{size}")
+  end
+
+  defp disk_parts_size(game_dir) do
+    game_dir
+    |> Path.join("disk-*/*.zst")
+    |> Path.wildcard()
+    |> Enum.reduce(0, &(File.stat!(&1).size + &2))
   end
 
   defp format_size(bytes) when bytes < 1024, do: "#{bytes} B"

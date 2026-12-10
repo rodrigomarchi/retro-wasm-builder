@@ -1,5 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
+        build.dos test.dos.boot \
         build.skip-engines touchpad licenses compress \
         serve \
         format format.check test lint
@@ -48,6 +49,23 @@ build.halflife: ## Build only Half-Life: Uplink (npm engine + compiled hlsdk)
 
 build.scummvm: ## Build only ScummVM adventures (6 titles)
 	mix arcade.build --only scummvm
+
+build.dos: ## Build only the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools, docker)
+	mix arcade.build --only dos
+
+DOS_GAME := priv/static/arcade/freedos
+DOS_CHECK := node scripts/dos_boot_check.mjs --game $(DOS_GAME)
+
+test.dos.boot: ## Boot the built DOS PC in Node: a clean boot, then every test/dos/runtests script
+	$(DOS_CHECK) --screen-has "RetroHexChat DOS" --screen-lacks "Invalid drive" --screen-lacks "Bad command"
+	@for script in test/dos/runtests/*.bat; do \
+	  expected="$${script%.bat}.expected"; \
+	  echo "── $$script"; \
+	  mix arcade.dos.test_disk "$$script" tmp/dos/test.img && \
+	  $(DOS_CHECK) --test-disk tmp/dos/test.img --expect "$$expected" > tmp/dos/check.log 2>&1 || \
+	  { cat tmp/dos/check.log; exit 1; }; \
+	  tail -1 tmp/dos/check.log; \
+	done
 
 build.skip-engines: ## Re-package games reusing existing engine binaries
 	mix arcade.build --skip-engines
