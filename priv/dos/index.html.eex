@@ -20,6 +20,8 @@
   #screen_container { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 0 0; }
   #screen_container > div { white-space: pre; font: 14px monospace; line-height: 14px; }
   #screen_container canvas { display: block; image-rendering: pixelated; }
+  /* v86's own way to a phone's keyboard: an invisible field, moved under the tap. */
+  .phone_keyboard { position: absolute; left: -9999em; top: 0; width: 0; height: 0; opacity: 0; resize: none; z-index: -10; }
   #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 14px monospace; }
 </style>
 </head>
@@ -36,6 +38,7 @@
   <div id="status">Starting the PC…</div>
   <div id="screen_container"><div></div><canvas style="display: none"></canvas></div>
 </div>
+<textarea class="phone_keyboard" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="0" aria-label="Keyboard"></textarea>
 <script src="libv86.js"></script>
 <script>
   const V86 = window.V86;
@@ -92,6 +95,17 @@
     if (ctx && ctx.state === "suspended") ctx.resume();
   };
   addEventListener("keydown", unlock, { once: true });
+
+  // A phone opens its keyboard only for a text field: a tap on the screen
+  // focuses the hidden one v86 reads keys from, as v86's own page does.
+  const phoneKeyboard = document.querySelector(".phone_keyboard");
+  stage.addEventListener("click", (event) => {
+    if (!window.getSelection().isCollapsed) return;
+    phoneKeyboard.style.top = window.scrollY + event.clientY + 20 + "px";
+    phoneKeyboard.style.left = window.scrollX + event.clientX + "px";
+    phoneKeyboard.value = "";
+    phoneKeyboard.focus();
+  });
   addEventListener("pointerdown", unlock, { once: true });
 
   // Restart throws away everything done since boot: the first click asks, a

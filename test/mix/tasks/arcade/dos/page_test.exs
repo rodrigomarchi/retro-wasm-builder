@@ -38,6 +38,14 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
 
   defp page_has?(text), do: BuildDos.page(@disk) =~ text
 
+  # A phone opens its keyboard only for a text field, and v86 takes keys only
+  # from one with the class phone_keyboard — its own demo's way, copied.
+  test "a tap on the screen gives the keyboard to a hidden phone_keyboard field" do
+    assert page_has?(~s(<textarea class="phone_keyboard"))
+    assert page_has?(~s(autocapitalize="off"))
+    assert page_has?("phoneKeyboard.focus()")
+  end
+
   # Placed at the middle with an automatic width, the screen was measured
   # against half the page: at 1280 px an 80-column text screen (672 px) read
   # as 640, so it was scaled and centred a little off.
