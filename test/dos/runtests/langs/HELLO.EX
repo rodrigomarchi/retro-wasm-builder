@@ -1,0 +1,1 @@
+puts(1, "HELLO FROM EUPHORIA\n")

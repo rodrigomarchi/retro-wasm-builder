@@ -21,7 +21,25 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   @cache "tmp/dos"
   @priv "priv/dos"
   @chunk_size 262_144
-  @paths ~w(C:\\FDOS\\BIN C:\\FDOS\\LINKS)
+  # DJGPP and Free Pascal run their own tools (cc1, as, ld) from their folders.
+  @paths ~w(C:\\FDOS\\BIN C:\\FDOS\\LINKS C:\\DEVEL\\DJGPP\\BIN C:\\DEVEL\\FPC\\BIN\\GO32V2)
+  @env %{"DJGPP" => "C:\\DEVEL\\DJGPP\\DJGPP.ENV", "EUDIR" => "C:\\DEVEL\\EUPHORIA"}
+
+  # The languages whose packages bring no launcher: name typed at the prompt → program.
+  @launchers [
+    {"FBC", "DEVEL/FBC/FBC.EXE"},
+    {"BWBASIC", "DEVEL/BWBASIC/BWBASIC.EXE"},
+    {"BCC", "DEVEL/BCC/BIN/BCC.EXE"},
+    {"FASM", "DEVEL/FASM/FASM.EXE"},
+    # JWasmd (DPMI, HX) prints garbage under the resident CWSDPMI; the real-mode build does not.
+    {"JWASM", "DEVEL/JWASM/JWASMR.EXE"},
+    {"TINYASM", "DEVEL/TINYASM/TINYASM.EXE"},
+    {"LUA", "DEVEL/LUA/BIN/LUA.EXE"},
+    {"LUAC", "DEVEL/LUA/BIN/LUAC.EXE"},
+    {"EX", "DEVEL/EUPHORIA/BIN/EX.EXE"},
+    {"REXX", "DEVEL/REGINA/REXX.EXE"},
+    {"SQLITE3", "DEVEL/SQLITE/SQLITE3.EXE"}
+  ]
 
   # What the boot reads, in the order it reads it: written first, they sit
   # together at the start of the disk and lead their folders.
@@ -41,14 +59,21 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     Enum.each(Sources.all(), &fetch_source!/1)
 
     IO.puts("  Laying out C:...")
-    plan = packages |> Enum.map(&extract!/1) |> Install.plan()
+
+    launch =
+      Image.nasm!(File.read!(Path.join(@priv, "LAUNCH.ASM")), "launch", Path.join(@cache, "boot"))
+
+    plan = packages |> Enum.map(&extract!/1) |> Install.plan(launch)
     files = Map.new(plan, fn {dest, {_package, content}} -> {dest, content} end)
 
     IO.puts("  Writing the disk image...")
     boot = Image.assemble_boot_code!(zip("kernel"), zip("fdisk"), Path.join(@cache, "boot"))
     image = Path.join(@cache, "hda.img")
 
-    Image.build!(Map.merge(files, our_files(files)), boot, image,
+    drive = Map.merge(files, our_files(files, launch))
+    check_launchers!(drive, launch)
+
+    Image.build!(drive, boot, image,
       boot_files: @boot_files,
       first: ~w(FDOS RHC)
     )
@@ -81,18 +106,133 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     |> EEx.eval_file(assigns: [disk_json: JSON.encode!(disk)])
   end
 
-  @doc "Our files on C:: the boot files, a copy of the kernel and shell at the root, banner, README."
-  @spec our_files(map()) :: map()
-  def our_files(files) do
+  # The games: each gets a command with its name (C:\\FDOS\\LINKS\\<ID>.BAT) that
+  # enters its folder, runs it and comes back, and a line in GAMES. Where the
+  # package brings a launcher of the same name, ours takes its place.
+  @games [
+    %{id: "blkdrop", dir: "BLKDROP", exe: "BLKDROP.EXE", title: "BlockDrop"},
+    %{id: "dosdef", dir: "DOSDEF", exe: "DOSDEF.COM", title: "DOS Defender"},
+    %{id: "eliza", dir: "ELIZA", exe: "ELIZA.EXE", title: "Eliza"},
+    %{id: "empong", dir: "EMPONG", exe: "EMPONG.EXE", title: "Emeritus Pong"},
+    %{id: "fmines", dir: "FMINES", exe: "FMINES.EXE", title: "FancyMines"},
+    %{id: "gnuchess", dir: "GNUCHESS", exe: "GNUCHESS.EXE", title: "GNU Chess"},
+    %{id: "hangman", dir: "HANGMAN", exe: "HANGMAN.EXE", title: "Hangman"},
+    %{id: "ivan", dir: "IVAN", exe: "IVAN.EXE", title: "Iter Vehemens ad Necem (IVAN)"},
+    %{id: "lincrawl", dir: "LINCRAWL", exe: "CRAWL.EXE", title: "Linley's Dungeon Crawl"},
+    %{id: "liquiwar", dir: "LIQUIWAR", exe: "LWDOS.EXE", title: "Liquid War"},
     %{
+      id: "mistral",
+      dir: "MISTRAL",
+      exe: "GAME.EXE",
+      title: "The Mistral Report: Invisible Affairs"
+    },
+    %{id: "nethack", dir: "NETHACK", exe: "NETHACK.EXE", title: "NetHack"},
+    %{id: "nge_nibb", dir: "NGE_NIBB", exe: "NIBBLES.EXE", title: "NGE Nibbles"},
+    %{id: "noudar", dir: "NOUDAR", exe: "NOUDAR.EXE", title: "Dungeons of Noudar 3D"},
+    %{id: "qtetris", dir: "QTETRIS", exe: "QTETRIS.EXE", title: "TETRIS Queen"},
+    %{id: "row4", dir: "ROW4", exe: "ROW4T.COM", title: "Four in a row"},
+    %{id: "sayswho", dir: "SAYSWHO", exe: "SAYSWHO.EXE", title: "SaysWho"},
+    %{id: "senet", dir: "SENET", exe: "SENET.EXE", title: "Senet"},
+    %{id: "smiley", dir: "SMILEY", exe: "SMILEY.EXE", title: "Smiley"},
+    %{id: "sudoku86", dir: "SUDOKU86", exe: "SUDOKU86.EXE", title: "Sudoku86"},
+    %{id: "vitetris", dir: "VITETRIS", exe: "TETRIS.EXE", title: "Vitetris"},
+    %{id: "zmiy", dir: "ZMIY", exe: "ZMIY.EXE", title: "Zmiy"}
+  ]
+
+  @doc "The games on C:: id (the command), folder under C:\\GAMES, program, title."
+  @spec games() :: [%{id: String.t(), dir: String.t(), exe: String.t(), title: String.t()}]
+  def games, do: @games
+
+  @doc "Launchers written for the languages that bring none: `{name, program on C:}`."
+  @spec launchers() :: [{String.t(), String.t()}]
+  def launchers, do: @launchers
+
+  @doc """
+  Our files on C:: the boot files, a copy of the kernel and shell at the root,
+  the languages' launchers (`launch` is the assembled launcher code), DOS/4GW
+  on the PATH, banner and README. Raises when a launcher's program is not on
+  the drive.
+  """
+  @spec our_files(map(), binary()) :: map()
+  def our_files(files, launch) do
+    by_upper = Map.new(files, fn {path, content} -> {String.upcase(path), content} end)
+
+    launchers =
+      for {name, target} <- @launchers, into: %{} do
+        unless Map.has_key?(by_upper, target),
+          do: raise("launcher #{name}: #{target} is not on the drive")
+
+        {"FDOS/LINKS/#{name}.COM", Install.launcher(launch, target)}
+      end
+
+    ours =
+      for file <- File.ls!(Path.join(@priv, "LINKS")), into: %{} do
+        {"FDOS/LINKS/" <> file,
+         @priv |> Path.join("LINKS/" <> file) |> File.read!() |> Image.dos_lines()}
+      end
+
+    game_launchers =
+      for %{id: id, dir: dir, exe: exe} <- @games, into: %{} do
+        unless Map.has_key?(by_upper, "GAMES/#{dir}/#{exe}"),
+          do: raise("game #{id}: GAMES/#{dir}/#{exe} is not on the drive")
+
+        script =
+          "@ECHO OFF\nC:\nCD \\GAMES\\#{dir}\n#{Path.rootname(exe)} %1 %2 %3 %4 %5 %6 %7 %8 %9\nCD \\\n"
+
+        {"FDOS/LINKS/#{String.upcase(id)}.BAT", Image.dos_lines(script)}
+      end
+
+    launchers
+    |> Map.merge(game_launchers)
+    |> Map.merge(ours)
+    |> Map.put("RHC/GAMES.TXT", games_list())
+    |> Map.merge(%{
+      "FDOS/BIN/DOS4GW.EXE" => Map.fetch!(by_upper, "DEVEL/BWBASIC/DOS4GW.EXE"),
       "KERNEL.SYS" => Map.fetch!(files, "FDOS/BIN/KERNL386.SYS"),
       "COMMAND.COM" => Map.fetch!(files, "FDOS/BIN/COMMAND.COM"),
       "FDCONFIG.SYS" => Image.fdconfig(),
-      "FDAUTO.BAT" => Image.fdauto(@paths, %{}),
+      "FDAUTO.BAT" => Image.fdauto(@paths, @env),
       "README.TXT" => @priv |> Path.join("README.TXT") |> File.read!() |> Image.dos_lines(),
       "RHC/BANNER.ANS" => {:file, Path.join(@priv, "RHC/BANNER.ANS")},
       "TEMP/README.TXT" => Image.dos_lines("Temporary files.\n")
-    }
+    })
+  end
+
+  @doc "Raise unless every `.COM` launcher on the drive points at a file that is on it."
+  @spec check_launchers!(map(), binary()) :: :ok
+  def check_launchers!(files, launch) do
+    on_drive = MapSet.new(Map.keys(files), &String.upcase/1)
+
+    broken =
+      for {"FDOS/LINKS/" <> name = path, content} <- files,
+          String.ends_with?(String.upcase(name), ".COM"),
+          is_binary(content),
+          String.starts_with?(content, launch),
+          "C:\\" <> program =
+            content
+            |> binary_part(byte_size(launch), byte_size(content) - byte_size(launch))
+            |> String.trim_trailing(<<0>>),
+          not MapSet.member?(on_drive, String.replace(program, "\\", "/")),
+          do: "#{path} → C:\\#{program}"
+
+    if broken == [],
+      do: :ok,
+      else: raise("launchers point at missing files: #{Enum.join(broken, ", ")}")
+  end
+
+  defp games_list do
+    rows =
+      for %{id: id, title: title} <- @games,
+          do: "  " <> String.pad_trailing(String.upcase(id), 10) <> title
+
+    Image.dos_lines(
+      Enum.join(
+        ["The games on this PC. Type a game's command to play it."] ++
+          ["Most games quit with Esc; read each game's own help for its keys.", ""] ++
+          rows,
+        "\n"
+      ) <> "\n"
+    )
   end
 
   defp fetch_package!(package) do

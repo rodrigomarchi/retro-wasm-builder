@@ -6,10 +6,10 @@ defmodule Mix.Tasks.Arcade.Dos.PackagesTest do
   @groups ~w(apps archiver base boot devel disk drivers edit emulator games gui net sound tools unix util)
   @layers [:system, :unix, :editors, :apps, :games, :languages, :pascal, :djgpp]
 
-  test "the C: drive carries 165 packages, each once" do
+  test "the C: drive carries 154 packages, each once" do
     ids = Packages.ids()
 
-    assert length(ids) == 165
+    assert length(ids) == 154
     assert ids == Enum.uniq(ids)
   end
 
@@ -36,6 +36,23 @@ defmodule Mix.Tasks.Arcade.Dos.PackagesTest do
           ~w(unrar usbdos drmind kiloblas slowdown memteste lha cal tail psrinvad boom freedoom) do
       assert is_binary(excluded[id]) and excluded[id] != "", "#{id} has no reason"
     end
+  end
+
+  test "what does not run in v86 is excluded, saying why and where that is known" do
+    excluded = Packages.excluded()
+
+    for id <- ~w(kraptor wing vertigo mirmagic ewsnake bolitare seal ozonegui paint2) do
+      assert excluded[id] =~ "v86", id
+      assert excluded[id] =~ "issues/1414", id
+    end
+
+    assert excluded["dn2"] =~ "#GP handler"
+    assert excluded["ev4de"] =~ "Error code: 5"
+    assert excluded["flpybird"] =~ "exception 06"
+  end
+
+  test "SWSUBST is on the drive: OpenGEM runs only from the root of a substituted drive" do
+    assert "swsubst" in Packages.ids()
   end
 
   test "a package whose zip carries no source names the archives that do" do

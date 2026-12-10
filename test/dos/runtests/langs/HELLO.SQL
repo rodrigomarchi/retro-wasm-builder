@@ -1,0 +1,1 @@
+SELECT 'HELLO FROM SQLITE ' || (6 * 7);

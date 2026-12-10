@@ -221,7 +221,10 @@ defmodule Mix.Tasks.Arcade.Dos.Image do
     bytes
   end
 
-  defp nasm!(source, name, work_dir) do
+  @doc "Assemble `source` with nasm into a flat binary (`work_dir` holds the files)."
+  @spec nasm!(binary(), String.t(), String.t()) :: binary()
+  def nasm!(source, name, work_dir) do
+    File.mkdir_p!(work_dir)
     asm = Path.join(work_dir, name <> ".asm")
     bin = Path.join(work_dir, name <> ".bin")
     File.write!(asm, source)

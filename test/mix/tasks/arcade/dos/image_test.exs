@@ -167,7 +167,11 @@ defmodule Mix.Tasks.Arcade.Dos.ImageTest do
       assert auto =~ "SET PATH=" <> Enum.join(paths, ";")
       assert auto =~ "SET DJGPP=C:\\DEVEL\\DJGPP\\DJGPP.ENV"
       assert auto =~ "FDAPM APMDOS"
-      assert auto =~ "CTMOUSE"
+      # A resident DPMI host: FASM and others need one and do not load their own.
+      assert auto =~ "CWSDPMI -p"
+      # Plain CTMOUSE: with /O (wheel detection) it does not install on v86's PS/2 mouse.
+      assert auto =~ "CTMOUSE > NUL"
+      refute auto =~ "CTMOUSE /O"
       assert auto =~ "TYPE C:\\RHC\\BANNER.ANS"
       assert auto =~ "ECHO RHC-READY > COM1"
     end

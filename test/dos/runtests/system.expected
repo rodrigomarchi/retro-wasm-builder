@@ -2,7 +2,15 @@ FreeCom version 0.86 - WATCOMC - XMS_Swap [Dec 30 2024 22:10:51]
 FreeDOS is resident in the high memory area.
 EMS driver version  4.0
 HMA                       exists        A20 line                  enabled
-GRAFX2  C:\FDOS\LINKS\GRAFX2.BAT
+GRAFX2  C:\FDOS\LINKS\GRAFX2.COM
 BLKDROP C:\FDOS\LINKS\BLKDROP.BAT
 KERNEL-AT-ROOT
 XCOPY-IN-BIN
+Resident part reset to PS/2 port
+NETHACK C:\FDOS\LINKS\NETHACK.BAT
+GAMES   C:\FDOS\LINKS\GAMES.BAT
+MENU    C:\FDOS\LINKS\MENU.BAT
+GEM     C:\FDOS\LINKS\GEM.BAT
+The games on this PC. Type a game's command to play it.
+NETHACK   NetHack
+ZMIY      Zmiy

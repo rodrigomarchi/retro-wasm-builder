@@ -1,7 +1,8 @@
 defmodule Mix.Tasks.Arcade.Dos.Packages do
   @moduledoc """
   The FreeDOS 1.4 packages on the DOS PC's C: drive, chosen in the discovery of
-  2026-12-10: the base system, the Unix tools, archivers and utilities, the
+  2026-12-10 and checked one by one in v86 (what did not run was taken off,
+  with the reason, in `excluded/0`): the base system, the Unix tools, archivers and utilities, the
   editors, the applications and graphical desktops, the free games, the light
   languages, Free Pascal and DJGPP.
 
@@ -345,6 +346,14 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       layer: :system,
       source: :own,
       sha256: "3c9ed55ef7425272c313431ac3e02605d1e9ce1ce1d8e32cefb575e36077d6cf"
+    },
+    %{
+      id: "swsubst",
+      group: "base",
+      version: "3.2a",
+      layer: :system,
+      source: :own,
+      sha256: "25b66347dc8ca47aaf52a0e4a4c6698f01925c66ccb8b0e5eeb773460706b7f6"
     },
     %{
       id: "tree",
@@ -827,14 +836,6 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       sha256: "cbc82653fa1543936dff81c9b98f7f4d4e29d96fae0d38acf8054884b3c99cc6"
     },
     %{
-      id: "dn2",
-      group: "apps",
-      version: "2.14 beta",
-      layer: :apps,
-      source: :own,
-      sha256: "9eb350276ab925ec2f02d9927a0b663cdbbee1f091501cac606bb0859895046e"
-    },
-    %{
       id: "doszip",
       group: "apps",
       version: "2.68",
@@ -883,22 +884,6 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       sha256: "148836915236a0f3d9fbcd0dacb2375cf933ea9a4b844f15f9de7fee2c732231"
     },
     %{
-      id: "ozonegui",
-      group: "gui",
-      version: "0.5.3.0a",
-      layer: :apps,
-      source: :own,
-      sha256: "b756976289895419bd11a5c5b8b69c19eaccb5e18061242e142c4404f91b8d89"
-    },
-    %{
-      id: "paint2",
-      group: "apps",
-      version: "2a",
-      layer: :apps,
-      source: :own,
-      sha256: "42cca03ed5c655a8dae8655aed911c6cc0b9cb3c42c551ce429ee556af150d96"
-    },
-    %{
       id: "pgme",
       group: "apps",
       version: "2024-07-24",
@@ -907,28 +892,12 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       sha256: "aa2a351dd0b5c7a1ece6562f07f3288f8f2e28cb61a72dbaeb11e5a57d444a99"
     },
     %{
-      id: "seal",
-      group: "gui",
-      version: "2.0.11a",
-      layer: :apps,
-      source: :own,
-      sha256: "fd92280b7561cb2ec4f457caf4860e354a5c9935df718a17e92b14992e72b9c5"
-    },
-    %{
       id: "blkdrop",
       group: "games",
       version: "0.2",
       layer: :games,
       source: :own,
       sha256: "af4670b67866db841292a8c52ba61334ea7745262e921f13ff814152d8387fcc"
-    },
-    %{
-      id: "bolitare",
-      group: "games",
-      version: "0.62b",
-      layer: :games,
-      source: :own,
-      sha256: "1a41d4220136f8008ddad2c9db073ffbd9ac36bd26ad01ff84224a47a587cb8c"
     },
     %{
       id: "dosdef",
@@ -953,30 +922,6 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       layer: :games,
       source: :own,
       sha256: "143e1d37309cd6ee92be80c157b4641baeff32348638a9b792985164b116c0d4"
-    },
-    %{
-      id: "ev4de",
-      group: "games",
-      version: "1.2a",
-      layer: :games,
-      source: :own,
-      sha256: "3a10c513af8f1c82fae73c5f9cd1d4d84594aec10aff4275253eeed133301f78"
-    },
-    %{
-      id: "ewsnake",
-      group: "games",
-      version: "0.5a",
-      layer: :games,
-      source: :own,
-      sha256: "04f2de474bb0f108a053159c0657f9df67a4d88268d4c766a5ceacf56f6141bc"
-    },
-    %{
-      id: "flpybird",
-      group: "games",
-      version: "1.0a",
-      layer: :games,
-      source: :own,
-      sha256: "a6f5c0c1bf5aa1746c9a335714c58835d4ce1ed90caa8de9072d9fb7f1d08ac9"
     },
     %{
       id: "fmines",
@@ -1011,14 +956,6 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       sha256: "b261f6049d696e257882ef9281ed413eed4c0843d3fb3583d63539da64de3109"
     },
     %{
-      id: "kraptor",
-      group: "games",
-      version: "Apr_2004",
-      layer: :games,
-      source: :own,
-      sha256: "d14e3a780a488be427dbaa577aef8e878f2d62e8b6ab516902c4e9fc99c929cd"
-    },
-    %{
       id: "lincrawl",
       group: "games",
       version: "4.0.0b26",
@@ -1033,14 +970,6 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       layer: :games,
       source: :own,
       sha256: "5ad1a6507883f9aacb0ad1914b7dbc266afc640f081797a0638e7e8de92f9ad9"
-    },
-    %{
-      id: "mirmagic",
-      group: "games",
-      version: "2.0.2a",
-      layer: :games,
-      source: :own,
-      sha256: "e5cba89357adff4fb9bda8847fa81f8616071489fc386f1274cfae7850063998"
     },
     %{
       id: "mistral",
@@ -1123,28 +1052,12 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       sha256: "12c13caecd098748f5a8ace6667bbcacc333da209a70f26e49504fd11cb21eb3"
     },
     %{
-      id: "vertigo",
-      group: "games",
-      version: "0.26a",
-      layer: :games,
-      source: :own,
-      sha256: "10f0beccb8f8126575a2511f8466e7006b71e48b75c0977f63a81549e97975dc"
-    },
-    %{
       id: "vitetris",
       group: "games",
       version: "0.55a",
       layer: :games,
       source: :own,
       sha256: "53a0be1c42ae9f2cb3e501d9cbf5e4b9d1d829b934966e2ca0d6ab0486dd7843"
-    },
-    %{
-      id: "wing",
-      group: "games",
-      version: "0.7a",
-      layer: :games,
-      source: :own,
-      sha256: "dfafabe3aacb6cdd503b34dcff4b90870a2ed7e2a7373ccf3b257e93f511affd"
     },
     %{
       id: "zmiy",
@@ -1349,6 +1262,29 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
   ]
 
   @excluded %{
+    "kraptor" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "wing" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "vertigo" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "mirmagic" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "ewsnake" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "bolitare" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "seal" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "paint2" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "ozonegui" =>
+      "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
+    "dn2" => "stops v86 at start: \"Unimplemented: #GP handler\" (a known v86 gap)",
+    "flpybird" =>
+      "stops at start in v86 with \"Jemm386: exception 06\" (invalid opcode) once the mouse driver is loaded",
+    "ev4de" =>
+      "stops at start with \"Fatal error! Error code: 5\" in v86; no documentation of the code",
     "adplay" => "a music player with no free music to play; AdLib FM is not emulated by v86",
     "bladeenc" => "a music player with no free music to play; AdLib FM is not emulated by v86",
     "boom" => "DOOM: the Arcade already runs it",
