@@ -79,6 +79,13 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
     assert page_has?("#status[hidden] { display: none; }")
   end
 
+  # On a narrow screen the buttons show only their icons: an armed Restart
+  # whose only change was its hidden label looked as if the tap did nothing.
+  test "an armed Restart shows itself, its label included, on a narrow screen too" do
+    assert page_has?(".btn--armed { color: #fff; background: #a00000; }")
+    assert page_has?(".btn.btn--armed .label { display: inline; }")
+  end
+
   test "on a phone held upright the screen sits at the top, clear of the keyboard" do
     assert page_has?("const upright = stage.clientHeight > stage.clientWidth;")
   end

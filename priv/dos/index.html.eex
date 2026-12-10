@@ -28,11 +28,13 @@
     box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
   .btn:active, .btn[aria-pressed="true"] { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf; padding: 3px 9px 1px 11px; }
   .btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
-  .btn--armed { color: #a00000; font-weight: bold; }
+  .btn--armed { color: #fff; background: #a00000; }
   .powered { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
   #keyboard { display: none; }
   @media (hover: none) { #keyboard { display: inline-flex; } }
   @media (max-width: 640px) { .btn .label { display: none; } .btn { padding: 2px 6px; } .powered .label { display: none; } }
+  /* Armed, Restart says so even where buttons show only their icons. */
+  @media (max-width: 640px) { .btn.btn--armed .label { display: inline; } }
   #stage { flex: 1; position: relative; overflow: hidden; background: #000; }
   #screen_container { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 0 0; }
   #screen_container > div { white-space: pre; font: 14px monospace; line-height: 14px; color: #c0c0c0; }

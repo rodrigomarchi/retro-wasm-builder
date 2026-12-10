@@ -258,7 +258,7 @@
       "title": "DOS Shell",
       "folder": "",
       "command": "DOSSHELL",
-      "wait": 10,
+      "wait": 20,
       "quit": {
         "sequence": "{CTRL+Q}"
       }
@@ -580,7 +580,8 @@
       ],
       "after": [
         "HELLO"
-      ]
+      ],
+      "expect": "Hello from Pascal"
     },
     {
       "id": "gcc",
@@ -599,7 +600,8 @@
       ],
       "after": [
         "HELLO"
-      ]
+      ],
+      "expect": "Hello from C"
     },
     {
       "id": "fbc",
@@ -617,7 +619,8 @@
       ],
       "after": [
         "HELLO"
-      ]
+      ],
+      "expect": "Hello from FreeBASIC"
     },
     {
       "id": "bwbasic",
@@ -629,7 +632,8 @@
       "quit": {
         "sequence": "SYSTEM{ENTER}"
       },
-      "demo": "PRINT \"Hello from BASIC\"{ENTER}"
+      "demo": "PRINT \"Hello from BASIC\"{ENTER}",
+      "expect": "Hello from BASIC"
     },
     {
       "id": "bcc",
@@ -647,7 +651,8 @@
       ],
       "after": [
         "hello"
-      ]
+      ],
+      "expect": "Hello from BCC"
     },
     {
       "id": "lua",
@@ -659,7 +664,8 @@
       "quit": {
         "sequence": "os.exit(){ENTER}"
       },
-      "demo": "print(\"Hello from Lua\"){ENTER}"
+      "demo": "print(\"Hello from Lua\"){ENTER}",
+      "expect": "Hello from Lua"
     },
     {
       "id": "euphoria",
@@ -674,7 +680,8 @@
       "setup": [
         "CD \\TEMP",
         "ECHO puts(1, \"Hello from Euphoria\\n\")> HELLO.EX"
-      ]
+      ],
+      "expect": "Hello from Euphoria"
     },
     {
       "id": "rexx",
@@ -689,7 +696,8 @@
       "setup": [
         "CD \\TEMP",
         "ECHO say \"Hello from REXX\"> HELLO.REX"
-      ]
+      ],
+      "expect": "Hello from REXX"
     },
     {
       "id": "sqlite",
@@ -701,7 +709,8 @@
       "quit": {
         "sequence": ".quit{ENTER}"
       },
-      "demo": "SELECT 'Hello from SQLite ' || (6 * 7);{ENTER}"
+      "demo": "SELECT 'Hello from SQLite ' || (6 * 7);{ENTER}",
+      "expect": "Hello from SQLite 42"
     },
     {
       "id": "nasm",
@@ -725,7 +734,8 @@
       ],
       "after": [
         "HELLO"
-      ]
+      ],
+      "expect": "Hello from NASM"
     },
     {
       "id": "fasm",
@@ -749,7 +759,8 @@
       ],
       "after": [
         "HELLO"
-      ]
+      ],
+      "expect": "Hello from FASM"
     },
     {
       "id": "jwasm",
@@ -777,7 +788,8 @@
       ],
       "after": [
         "HELLO"
-      ]
+      ],
+      "expect": "Hello from JWasm"
     },
     {
       "id": "tinyasm",
@@ -801,7 +813,8 @@
       ],
       "after": [
         "HELLO"
-      ]
+      ],
+      "expect": "Hello from TinyASM"
     }
   ]
 }

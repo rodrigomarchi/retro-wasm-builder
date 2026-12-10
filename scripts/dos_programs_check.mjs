@@ -10,6 +10,12 @@
 // program still running just swallows the letters. A program that fails is
 // followed by a restart of the PC, so the next one starts clean.
 //
+// The marker alone would pass a program that never ran: DOS answers a wrong
+// command with "Bad command or filename" and stays at the prompt, where the
+// quit keys do no harm. So the screen is read once the program has had its
+// time: a DOS error there fails it, and a program with `expect` (a compiler's
+// program, an interpreter's demo) must show that text.
+//
 // A program may also carry `setup` lines typed first (a sample source made
 // with ECHO), `after` lines typed once it has run (the program it compiled)
 // and a `demo` typed into it (an interpreter's first line), so the proof and
@@ -152,6 +158,13 @@ async function boot(page) {
   await page.evaluate(() => window.rhcDos.ready);
 }
 
+// FreeCOM's own words (it writes "filename" as one word).
+const DOS_ERRORS = ["Bad command or filename", "Invalid directory"];
+
+function screenText(page) {
+  return page.evaluate(() => window.rhcDos.emulator.screen_adapter.get_text_screen().join("\n"));
+}
+
 async function check(page, program) {
   const marker = `RHC-BACK-${program.id.toUpperCase()}`;
   for (const line of program.setup || []) await type(page, `${line}\n`);
@@ -166,6 +179,10 @@ async function check(page, program) {
     await type(page, program.demo);
     await page.waitForTimeout(1500);
   }
+  const shown = await screenText(page);
+  const error = DOS_ERRORS.find((e) => shown.includes(e));
+  if (error) return `DOS said "${error}"`;
+  if (program.expect && !shown.includes(program.expect)) return `"${program.expect}" never showed`;
   if (shots) await page.screenshot({ path: path.join(shots, `${program.id}.png`) });
   await type(page, program.quit.sequence);
   // Leaving a graphics mode, fading out, freeing memory: some programs take
@@ -173,10 +190,14 @@ async function check(page, program) {
   await page.waitForTimeout(4000);
   await type(page, `\nCD \\\nECHO ${marker} > COM1\n`);
   try {
-    await page.waitForFunction((m) => window.rhcSerial.includes(m), marker, { timeout: 20000 });
-    return true;
+    // The whole line: RHC-BACK-FP must not pass on RHC-BACK-FPC's marker.
+    // ECHO keeps the space before ">": lines are compared trimmed.
+    await page.waitForFunction((m) => window.rhcSerial.split(/\r?\n/).some((l) => l.trim() === m), marker, {
+      timeout: 20000,
+    });
+    return null;
   } catch {
-    return false;
+    return "never came back to C:\\>";
   }
 }
 
@@ -196,8 +217,9 @@ await boot(page);
 
 const failed = [];
 for (const program of programs) {
-  const ok = await check(page, program);
-  console.log(`${ok ? "OK  " : "FAIL"} ${program.id.padEnd(10)} ${program.command}  quit: ${program.quit.sequence || "(by itself)"}`);
+  const problem = await check(page, program);
+  const ok = problem === null;
+  console.log(`${ok ? "OK  " : "FAIL"} ${program.id.padEnd(10)} ${program.command}  quit: ${program.quit.sequence || "(by itself)"}${ok ? "" : `  — ${problem}`}`);
   if (!ok) {
     failed.push(program.id);
     await page.screenshot({ path: path.join(ROOT, "tmp", "dos", `quit-${program.id}.png`) });
