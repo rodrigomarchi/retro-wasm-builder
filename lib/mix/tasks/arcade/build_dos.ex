@@ -27,6 +27,7 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     Install,
     Licenses,
     Packages,
+    Shr,
     Seabios,
     SourceIndex,
     Sources
@@ -391,6 +392,29 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     names = Fetch.extract_all!(path, outer)
     unless member in names, do: raise("#{extra.id}: #{member} is not in #{download.file}")
     unpack_extra!(extra, %{download | unpack: {:zip, layout}}, Path.join(outer, member))
+  end
+
+  # An Apogee shareware installer: the files its .SHR archive holds (what
+  # INSTALL.EXE writes, the version VENDOR.DOC names for distribution).
+  defp unpack_extra!(extra, %{unpack: {:shr, member, layout}} = download, path) do
+    {:ok, entries} = :zip.unzip(String.to_charlist(path), [:memory])
+
+    shr =
+      Enum.find_value(entries, fn {name, bytes} ->
+        if String.upcase(List.to_string(name)) == String.upcase(member), do: bytes
+      end) || raise("#{extra.id}: #{member} is not in #{download.file}")
+
+    dest_dir = Path.join([@cache, "extract-extras", extra.id, Path.rootname(member)])
+    File.rm_rf!(dest_dir)
+    File.mkdir_p!(dest_dir)
+
+    for {name, data} <- Shr.files(shr), reduce: %{} do
+      acc ->
+        file = Path.join(dest_dir, name)
+        File.write!(file, data)
+        {:copy, dest} = Extras.place(name, layout, extra.exclude)
+        merge_disjoint!(acc, %{dest => {:file, file}})
+    end
   end
 
   defp unpack_extra!(extra, %{unpack: {:zip, layout}}, path) do

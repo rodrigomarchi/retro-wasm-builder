@@ -1120,6 +1120,66 @@
       "quit": {
         "sequence": "{DOWN}{WAIT400}{DOWN}{WAIT400}{DOWN}{WAIT400}{DOWN}{WAIT400}{DOWN}{WAIT400}{ENTER}{WAIT6000}"
       }
+    },
+    {
+      "id": "keen1",
+      "category": "action",
+      "title": "Commander Keen 1",
+      "folder": "",
+      "command": "KEEN1",
+      "wait": 8,
+      "demo": "{ENTER}{WAIT3000}",
+      "quit": {
+        "sequence": "{ESC}{WAIT2000}Y{WAIT3000}"
+      }
+    },
+    {
+      "id": "keen4",
+      "category": "action",
+      "title": "Commander Keen 4",
+      "folder": "",
+      "command": "KEEN4",
+      "wait": 10,
+      "demo": "{HOLD300+ENTER}{WAIT9500}{HOLD300+SPACE}{WAIT3000}",
+      "quit": {
+        "manual": "Press Esc for the main menu, then Esc again (or choose Quit) and answer Y"
+      }
+    },
+    {
+      "id": "cosmo",
+      "category": "action",
+      "title": "Cosmo's Cosmic Adventure",
+      "folder": "",
+      "command": "COSMO",
+      "wait": 8,
+      "demo": "{ENTER}{WAIT3000}",
+      "quit": {
+        "sequence": "{HOLD300+ESC}{WAIT2000}{HOLD300+Y}{WAIT2500}{HOLD300+ESC}{WAIT2000}{HOLD300+Y}{WAIT3000}"
+      }
+    },
+    {
+      "id": "crystal",
+      "category": "action",
+      "title": "Crystal Caves",
+      "folder": "",
+      "command": "CRYSTAL",
+      "wait": 8,
+      "demo": "{ENTER}{WAIT3000}",
+      "quit": {
+        "sequence": "{HOLD300+Q}{WAIT1500}{HOLD300+Y}{WAIT2500}{HOLD300+Q}{WAIT1500}{HOLD300+Y}{WAIT3000}"
+      }
+    },
+    {
+      "id": "secretag",
+      "category": "action",
+      "title": "Secret Agent",
+      "folder": "",
+      "command": "SECRETAG",
+      "wait": 8,
+      "demo": "{ENTER}{WAIT3000}",
+      "quit": {
+        "sequence": "{HOLD300+Q}{WAIT1500}{HOLD300+Y}{WAIT2500}{HOLD300+Q}{WAIT1500}{HOLD300+Y}{WAIT3000}"
+      }
     }
   ]
 }

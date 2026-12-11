@@ -17,7 +17,8 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
   - `downloads`: `file` (name in the cache), `url`, `sha256`, and how it lands:
     `{:zip, layout}` unpacks it, `layout` mapping each path prefix inside the
     archive to a folder on C: (`""` matches everything); `{:nested_zip,
-    member, layout}` does the same for an archive inside it; `{:file, dest}`
+    member, layout}` does the same for an archive inside it; `{:shr, member,
+    layout}` lays the files of an Apogee installer's `.SHR` (`Dos.Shr`); `{:file, dest}`
     copies it as one file. Inside a zip, a path no prefix maps fails the build,
     except those `exclude` names (`Regex`), which stay off C: — never a file of
     the program, only material the archive carries that is not ours to pass on.
@@ -38,6 +39,7 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
           unpack:
             {:zip, layout()}
             | {:nested_zip, String.t(), layout()}
+            | {:shr, String.t(), layout()}
             | {:file, String.t()}
             | :none
         }
@@ -64,6 +66,13 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
   @borland_pmode "a Borland Pascal protected-mode program (RTM, DPMI16BI.OVL): it refuses the " <>
                    "resident CWSDPMI, and without it stops on \"Runtime error 200\"; the fix would " <>
                    "patch the program, and its files stay as released"
+
+  # Apogee's VENDOR.DOC, in every shareware episode it distributed.
+  @apogee_vendor "Everyone can -- and is encouraged! -- to copy, upload and generally pass around " <>
+                   "this Program without charging for it."
+
+  @redwood_hang "stops as it starts on this PC, with nothing on the screen, also without BLASTER " <>
+                  "and without the mouse driver"
 
   @apogee_2009 "https://legacy.3drealms.com/news/2009/03/several_old_games_released_as_freeware.html"
   @apogee_gpl "the source for these other games, so it's all been GPL'ed, and you can check it all out for free!"
@@ -704,6 +713,133 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
       commands: [
         %{name: "OMF", title: "One Must Fall 2097", dir: "GAMES/OMF/GAME", run: "OMF.EXE"}
       ]
+    },
+    %{
+      id: "keen1",
+      title: "Commander Keen: Marooned on Mars (episode 1)",
+      kind: :shareware,
+      owner: "id Software, licensed for distribution by Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms:
+        "https://discmaster.textfiles.com/file/11878/2016.01.27.ftp.3drealms.com.tar.xz/2016.01.27.ftp.3drealms.com.tar/ftp.3drealms.com/share/1keen.zip",
+      downloads: [
+        %{
+          file: "1keen.zip",
+          url:
+            "https://discmaster.textfiles.com/file/11878/2016.01.27.ftp.3drealms.com.tar.xz/2016.01.27.ftp.3drealms.com.tar/ftp.3drealms.com/share/1keen.zip",
+          sha256: "c1b6c2ba73183a4e4fa049694a4da68628113229346fc6d0ed410d740d17791b",
+          unpack: {:shr, "CK1SW131.SHR", [{"", "GAMES/KEEN1/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/KEEN1/VENDOR.DOC"],
+      sources: [],
+      commands: [
+        %{name: "KEEN1", title: "Commander Keen 1", dir: "GAMES/KEEN1", run: "KEEN1.EXE"}
+      ]
+    },
+    %{
+      id: "keen4",
+      title: "Commander Keen: Secret of the Oracle (episode 4)",
+      kind: :shareware,
+      owner: "id Software, licensed for distribution by Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms:
+        "https://discmaster.textfiles.com/file/11878/2016.01.27.ftp.3drealms.com.tar.xz/2016.01.27.ftp.3drealms.com.tar/ftp.3drealms.com/share/4keen.zip",
+      downloads: [
+        %{
+          file: "4keen.zip",
+          url:
+            "https://discmaster.textfiles.com/file/11878/2016.01.27.ftp.3drealms.com.tar.xz/2016.01.27.ftp.3drealms.com.tar/ftp.3drealms.com/share/4keen.zip",
+          sha256: "f7c63feb8bbec817646d95aa26313df1654c01eda8f7ccc5cfd0c0bc0b5e305e",
+          unpack: {:shr, "CK4SW14.SHR", [{"", "GAMES/KEEN4/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/KEEN4/VENDOR.DOC"],
+      sources: [],
+      commands: [
+        %{name: "KEEN4", title: "Commander Keen 4", dir: "GAMES/KEEN4", run: "KEEN4E.EXE /NOEMS"}
+      ]
+    },
+    %{
+      id: "cosmo",
+      title: "Cosmo's Cosmic Adventure (episode 1)",
+      kind: :shareware,
+      owner: "Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms: "https://www.classicdosgames.com/files/games/apogee/1cosmo.zip",
+      downloads: [
+        %{
+          file: "1cosmo.zip",
+          url: "https://www.classicdosgames.com/files/games/apogee/1cosmo.zip",
+          sha256: "45e30c651e2676b818187d466a1135701b0b26145c7ad2f40775ed2d43acec4c",
+          unpack: {:shr, "COSSW12.SHR", [{"", "GAMES/COSMO/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/COSMO/VENDOR.DOC"],
+      sources: [],
+      commands: [
+        %{name: "COSMO", title: "Cosmo's Cosmic Adventure", dir: "GAMES/COSMO", run: "COSMO1.EXE"}
+      ]
+    },
+    %{
+      id: "crystal",
+      title: "Crystal Caves (episode 1)",
+      kind: :shareware,
+      owner: "Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms: "https://www.classicdosgames.com/files/games/apogee/1cc10a.zip",
+      downloads: [
+        %{
+          file: "1cc10a.zip",
+          url: "https://www.classicdosgames.com/files/games/apogee/1cc10a.zip",
+          sha256: "4cbf03e7965c4bbb7920821075e0c862667c7bbe35761bf08c395bbc0a5396b3",
+          unpack: {:shr, "CCSW10A.SHR", [{"", "GAMES/CRYSTAL/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/CRYSTAL/VENDOR.DOC"],
+      sources: [],
+      commands: [%{name: "CRYSTAL", title: "Crystal Caves", dir: "GAMES/CRYSTAL", run: "CC1.EXE"}]
+    },
+    %{
+      id: "secretag",
+      title: "Secret Agent (episode 1)",
+      kind: :shareware,
+      owner: "Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms: "https://www.classicdosgames.com/files/games/apogee/1sa10a.zip",
+      downloads: [
+        %{
+          file: "1sa10a.zip",
+          url: "https://www.classicdosgames.com/files/games/apogee/1sa10a.zip",
+          sha256: "d42ee4ac2023926fcf4fd7958d95fd48511fa3dd8f81cb83d360bc9de123aeec",
+          unpack: {:shr, "SAMSW10A.SHR", [{"", "GAMES/SECRETAG/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/SECRETAG/VENDOR.DOC"],
+      sources: [],
+      commands: [
+        %{name: "SECRETAG", title: "Secret Agent", dir: "GAMES/SECRETAG", run: "SAM1.EXE"}
+      ]
     }
   ]
 
@@ -722,6 +858,13 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
       "dreamweb" =>
         "needs EMS with a page frame (\"Unable to allocate Expanded Memory\"), which this PC's JEMM386 " <>
           "cannot set up without upper memory; the Arcade plays it through ScummVM",
+      "wordresc" => @redwood_hang,
+      "mathresc" => @redwood_hang,
+      "duke1" =>
+        "freezes on this PC at the first key, the picture standing still (also with held keys)",
+      "paga" =>
+        "stops while loading with \"Illegal function call in line 0 of module P1 TITB\", with the " <>
+          "sound on or off",
       "jill" =>
         "stops at \"Detecting your hardware\" with every switch it offers (/SB, /NOSB, /NOSND); " <>
           "the only known fix is a third-party patch to the game, and its files stay as released",

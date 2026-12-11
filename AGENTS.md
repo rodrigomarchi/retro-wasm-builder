@@ -73,6 +73,11 @@ quoted and where it is written; `Dos.Licenses.extra_block/3` prints it into the 
   and EMS without a page frame. Titles needing more stay out (`Extras.excluded/0`).
 - A program whose quit is declared (`quit.manual`) is still photographed by `--shots`; the PC is
   switched on again after it.
+- Apogee's shareware installers (`INSTALL.EXE` + `.SHR`) are not run: `Dos.Shr` reads the `.SHR`
+  (PKWARE DCL implode, after zlib's `blast.c`) and lays the files the installer would write. The
+  newer installer (Monster Bash, Duke Nukem II, Hocus Pocus, Raptor, Alien Carnage) wraps its archive
+  differently and is not read yet. id's engine (Keen 4) needs `/NOEMS`: the PC's EMS has no page
+  frame. Many Apogee games read held keys: their proof sequences use `{HOLD300+KEY}`.
 
 ## Phone touch pad
 
