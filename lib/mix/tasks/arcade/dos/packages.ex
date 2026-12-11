@@ -1051,6 +1051,15 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       source: :own,
       sha256: "53a0be1c42ae9f2cb3e501d9cbf5e4b9d1d829b934966e2ca0d6ab0486dd7843"
     },
+    # The Z-machine interpreter the Zork trilogy (Dos.Extras) runs on.
+    %{
+      id: "frotz",
+      group: "emulator",
+      version: "2.43a",
+      layer: :games,
+      source: :own,
+      sha256: "cb5fd3a059f8a45a95afcee2588eb94e9adefb1e1ce7a672a9c7a01bc566ae27"
+    },
     %{
       id: "zmiy",
       group: "games",
@@ -1286,7 +1295,6 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
     "dosmid" => "a music player with no free music to play; AdLib FM is not emulated by v86",
     "drmind" => "CC BY-ND: no derivatives",
     "freedoom" => "Freedoom: the Arcade already runs it",
-    "frotz" => "an emulator with no free ROMs to run is an empty shell",
     "kiloblas" => "freeware (Kiloblaster and Xargon licence)",
     "lame" => "a music player with no free music to play; AdLib FM is not emulated by v86",
     "lha" => "not free: its licence forbids binary-only distribution and limits commercial use",

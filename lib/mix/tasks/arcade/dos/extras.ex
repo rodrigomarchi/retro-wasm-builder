@@ -1,0 +1,435 @@
+defmodule Mix.Tasks.Arcade.Dos.Extras do
+  @moduledoc """
+  The programs on the DOS PC's C: that are not FreeDOS packages: classic DOS
+  games and tools whose owners' own published terms already let anyone pass
+  them on at no charge — free software, freeware with a written grant, and
+  shareware episodes whose distribution terms allow it. Nobody was asked for a
+  permission the published terms do not already give.
+
+  Each title records where its terms are written and the sentence that grants
+  redistribution, quoted; the licence file of the PC prints both
+  (`Dos.Licenses.extra_block/2`). Every download is pinned by SHA-256.
+
+  - `kind`: `:free` (an open licence), `:freeware`, `:shareware`, or
+    `:no_charge` for Epic's own terms, which allow passing a program on at no
+    charge but forbid calling it "freeware" — what the catalogue shows.
+  - `texts`: full licence texts (`priv/licenses/texts`) the terms name.
+  - `downloads`: `file` (name in the cache), `url`, `sha256`, and how it lands:
+    `{:zip, layout}` unpacks it, `layout` mapping each path prefix inside the
+    archive to a folder on C: (`""` matches everything); `{:file, dest}`
+    copies it as one file. Inside a zip, a path no prefix maps fails the build,
+    except those `exclude` names (`Regex`), which stay off C: — never a file of
+    the program, only material the archive carries that is not ours to pass on.
+  - `licence_files`: paths on C: whose text the licence file quotes in full.
+  - `sources`: what is published beside the PC as the source (`{:download,
+    file}` for a downloaded archive, `{:zip_tree, download, prefix}` for the
+    tree under `prefix` of a downloaded zip, repacked without `exclude`).
+  - `commands`: the names typed at the prompt, each with its `title` (the
+    games are listed by `GAMES`): `dir` (entered before running, and left
+    after) and `run` (the program and its arguments).
+  """
+
+  @type layout :: [{String.t(), String.t()}]
+  @type download :: %{
+          file: String.t(),
+          url: String.t(),
+          sha256: String.t(),
+          unpack: {:zip, layout()} | {:file, String.t()} | :none
+        }
+  @type command :: %{name: String.t(), title: String.t(), dir: String.t() | nil, run: String.t()}
+  @type extra :: %{
+          id: String.t(),
+          title: String.t(),
+          kind: :free | :freeware | :shareware | :no_charge,
+          texts: [String.t()],
+          owner: String.t(),
+          licence: String.t(),
+          grant: String.t(),
+          terms: String.t(),
+          downloads: [download()],
+          exclude: [Regex.t()],
+          licence_files: [String.t()],
+          sources: [{:download, String.t()} | {:zip_tree, String.t(), String.t()}],
+          commands: [command()]
+        }
+
+  @apogee_2009 "https://legacy.3drealms.com/news/2009/03/several_old_games_released_as_freeware.html"
+  @apogee_gpl "the source for these other games, so it's all been GPL'ed, and you can check it all out for free!"
+  @borland ~r{(^|/)TURBO\.(COM|MSG)$}i
+
+  @extras [
+    %{
+      id: "zork",
+      title: "Zork I, II and III",
+      kind: :free,
+      owner: "Infocom; Microsoft (Activision) since 2025",
+      licence: "MIT",
+      texts: [],
+      grant:
+        "Permission is hereby granted, free of charge, to any person obtaining a copy of this software " <>
+          "and associated documentation files (the \"Software\"), to deal in the Software without restriction",
+      terms: "https://github.com/historicalsource/zork1/blob/master/LICENSE",
+      downloads: [
+        %{
+          file: "zork1.z3",
+          url:
+            "https://raw.githubusercontent.com/historicalsource/zork1/97b7b3d68c075dd9af7da499c3e9690ada3471fd/COMPILED/zork1.z3",
+          sha256: "37084966477dff679282de42974b2077156b1bd68fad92a65d4ea94d8eb64d79",
+          unpack: {:file, "GAMES/ZORK/ZORK1.Z3"}
+        },
+        %{
+          file: "zork2.z3",
+          url:
+            "https://raw.githubusercontent.com/historicalsource/zork2/3da9661098809788a99cef00f00c865c6c204f96/COMPILED/zork2.z3",
+          sha256: "3ae7d5558943e9721f3e4b273c8a7faec1a03a604e1ae4ee1cde472c21cb24ac",
+          unpack: {:file, "GAMES/ZORK/ZORK2.Z3"}
+        },
+        %{
+          file: "zork3.z3",
+          url:
+            "https://raw.githubusercontent.com/historicalsource/zork3/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/COMPILED/zork3.z3",
+          sha256: "b637a242865d059890184164ce8dec28554cc80901dcbf26c740b2d1ed0d4eb8",
+          unpack: {:file, "GAMES/ZORK/ZORK3.Z3"}
+        },
+        %{
+          file: "zork-LICENSE",
+          url:
+            "https://raw.githubusercontent.com/historicalsource/zork1/97b7b3d68c075dd9af7da499c3e9690ada3471fd/LICENSE",
+          sha256: "98a96c38494df4963951e32b81ec4effebe4c8a812ab8d9e7d185d59e86fe2fc",
+          unpack: {:file, "GAMES/ZORK/LICENSE.TXT"}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/ZORK/LICENSE.TXT"],
+      sources: [],
+      commands: [
+        %{
+          name: "ZORK1",
+          title: "Zork I: The Great Underground Empire",
+          dir: "GAMES/ZORK",
+          run: "C:\\GAMES\\FROTZ\\FROTZ.EXE ZORK1.Z3"
+        },
+        %{
+          name: "ZORK2",
+          title: "Zork II: The Wizard of Frobozz",
+          dir: "GAMES/ZORK",
+          run: "C:\\GAMES\\FROTZ\\FROTZ.EXE ZORK2.Z3"
+        },
+        %{
+          name: "ZORK3",
+          title: "Zork III: The Dungeon Master",
+          dir: "GAMES/ZORK",
+          run: "C:\\GAMES\\FROTZ\\FROTZ.EXE ZORK3.Z3"
+        }
+      ]
+    },
+    %{
+      id: "gwbasic",
+      title: "GW-BASIC",
+      kind: :free,
+      owner: "Microsoft; rebuilt from its released source by TK Chia",
+      licence: "MIT",
+      texts: [],
+      grant:
+        "Permission is hereby granted, free of charge, to any person obtaining a copy of this software " <>
+          "and associated documentation files (the \"Software\"), to deal in the Software without restriction",
+      terms: "https://codeberg.org/tkchia/GW-BASIC/src/tag/20261005/LICENSE",
+      downloads: [
+        %{
+          file: "GWB26A05.ZIP",
+          url: "https://codeberg.org/tkchia/GW-BASIC/releases/download/20261005/GWB26A05.ZIP",
+          sha256: "077e4b36c079fecbd127cc85a01ce6b4d6ad9e8546c7e6a6d43e5c3a37243d6b",
+          unpack: {:zip, [{"DEVEL/GWBASIC/", "DEVEL/GWBASIC/"}]}
+        },
+        %{
+          file: "gwbasic-LICENSE",
+          url: "https://codeberg.org/tkchia/GW-BASIC/raw/tag/20261005/LICENSE",
+          sha256: "9906940f61b1f0b533fa7d99baf55178b2808fbe113ea51dfbfad8572ccd5f2b",
+          unpack: {:file, "DEVEL/GWBASIC/LICENSE.TXT"}
+        },
+        %{
+          file: "gw-basic-20261005.tar.gz",
+          url: "https://codeberg.org/tkchia/GW-BASIC/archive/20261005.tar.gz",
+          sha256: "ef2d5be83ef079755d2faf2fa875b2b275e82bed4a61435d33ca09ad0e92bced",
+          unpack: :none
+        }
+      ],
+      exclude: [],
+      licence_files: ["DEVEL/GWBASIC/LICENSE.TXT"],
+      sources: [{:download, "gw-basic-20261005.tar.gz"}],
+      commands: [
+        %{name: "GWBASIC", title: "GW-BASIC", dir: nil, run: "C:\\DEVEL\\GWBASIC\\GWBASIC.EXE"}
+      ]
+    },
+    %{
+      id: "kroz",
+      title: "Kroz (the series)",
+      kind: :free,
+      owner: "Apogee Software (Scott Miller)",
+      licence: "GPL (source released 2009) and freeware",
+      texts: ["GPL-2.0.txt"],
+      grant: @apogee_gpl,
+      terms: @apogee_2009,
+      downloads: [
+        %{
+          file: "krozfree.zip",
+          url:
+            "http://web.archive.org/web/20201123055138id_/ftp://ftp.3drealms.com/freeware/krozfree.zip",
+          sha256: "478ae1a74a8e77420b9aae74581825f3784d9fc6f2fee6185567935fb537a245",
+          unpack:
+            {:zip,
+             [
+               {"readme.txt", "GAMES/KROZ/README.TXT"},
+               {"1987 - Kingdom Of Kroz/", "GAMES/KROZ/KINGDOM/"},
+               {"1988 - Caverns Of Kroz/", "GAMES/KROZ/CAVERNS/"},
+               {"1989 - Castle Of Kroz/", "GAMES/KROZ/CASTLE/"},
+               {"1989 - Dungeons Of Kroz/", "GAMES/KROZ/DUNGEONS/"},
+               {"1990 - Caverns Of Kroz 2/", "GAMES/KROZ/CAVERNS2/"},
+               {"1990 - Dungeons Of Kroz 2/", "GAMES/KROZ/DUNGEON2/"},
+               {"1990 - Hints For Kroz/", "GAMES/KROZ/HINTS/"},
+               {"1990 - Kingdom Of Kroz 2/", "GAMES/KROZ/KINGDOM2/"},
+               {"1990 - Shrine Of Kroz/", "GAMES/KROZ/SHRINE/"},
+               {"1990 - Super Kroz Trilogy/1990 - Return To Kroz/", "GAMES/KROZ/RETURN/"},
+               {"1990 - Super Kroz Trilogy/1990 - Temple Of Kroz/", "GAMES/KROZ/TEMPLE/"},
+               {"1990 - Super Kroz Trilogy/1990 - The Final Crusade Of Kroz/",
+                "GAMES/KROZ/CRUSADE/"},
+               {"1990 - The Lost Adventures Of Kroz/", "GAMES/KROZ/LOST/"},
+               {"source/", nil}
+             ]}
+        }
+      ],
+      exclude: [@borland],
+      licence_files: ["GAMES/KROZ/README.TXT"],
+      sources: [{:zip_tree, "krozfree.zip", "source/"}],
+      # Dungeons of Kroz and Dungeons of Kroz II stay on C: with the rest of the
+      # release, but get no command: on this PC their monsters reach the hero
+      # within a fraction of a second of level 1, faster than anyone can play.
+      commands: [
+        %{
+          name: "KINGDOM",
+          title: "Kingdom of Kroz",
+          dir: "GAMES/KROZ/KINGDOM",
+          run: "KINGDOM.COM"
+        },
+        %{
+          name: "CAVERNS",
+          title: "Caverns of Kroz",
+          dir: "GAMES/KROZ/CAVERNS",
+          run: "CAVERNS.COM"
+        },
+        %{name: "CASTLE", title: "Castle of Kroz", dir: "GAMES/KROZ/CASTLE", run: "CASTLE.EXE"},
+        %{
+          name: "KINGDOM2",
+          title: "Kingdom of Kroz II",
+          dir: "GAMES/KROZ/KINGDOM2",
+          run: "KINGDOM.EXE"
+        },
+        %{
+          name: "CAVERNS2",
+          title: "Caverns of Kroz II",
+          dir: "GAMES/KROZ/CAVERNS2",
+          run: "CAVERNS.EXE"
+        },
+        %{name: "SHRINE", title: "Shrine of Kroz", dir: "GAMES/KROZ/SHRINE", run: "SHRINE.EXE"},
+        %{name: "RETURN", title: "Return to Kroz", dir: "GAMES/KROZ/RETURN", run: "RETURN.EXE"},
+        %{name: "TEMPLE", title: "Temple of Kroz", dir: "GAMES/KROZ/TEMPLE", run: "TEMPLE.EXE"},
+        %{
+          name: "CRUSADE",
+          title: "The Final Crusade of Kroz",
+          dir: "GAMES/KROZ/CRUSADE",
+          run: "CRUSADE.EXE"
+        },
+        %{
+          name: "LOSTKROZ",
+          title: "The Lost Adventures of Kroz",
+          dir: "GAMES/KROZ/LOST",
+          run: "LOST.EXE"
+        },
+        %{name: "KROZHINT", title: "Hints for Kroz", dir: "GAMES/KROZ/HINTS", run: "KROZHINT.EXE"}
+      ]
+    },
+    %{
+      id: "titanic",
+      title: "Beyond the Titanic",
+      kind: :free,
+      owner: "Apogee Software (Scott Miller)",
+      licence: "GPL (source released 2009) and freeware",
+      texts: ["GPL-2.0.txt"],
+      grant: @apogee_gpl,
+      terms: @apogee_2009,
+      downloads: [
+        %{
+          file: "tit_free.zip",
+          url:
+            "http://web.archive.org/web/20201123055123id_/ftp://ftp.3drealms.com/freeware/tit_free.zip",
+          sha256: "1dc82be77b92cca1cff8f30fe54d639651cdf2b95e3e70f306c8f03e5e3dad66",
+          unpack: {:zip, [{"source/", nil}, {"", "GAMES/TITANIC/"}]}
+        }
+      ],
+      exclude: [@borland],
+      licence_files: ["GAMES/TITANIC/readme.txt"],
+      sources: [{:zip_tree, "tit_free.zip", "source/"}],
+      commands: [
+        %{name: "TITANIC", title: "Beyond the Titanic", dir: "GAMES/TITANIC", run: "BEYOND.COM"}
+      ]
+    },
+    %{
+      id: "supernova",
+      title: "Supernova",
+      kind: :free,
+      owner: "Apogee Software (Scott Miller)",
+      licence: "GPL (source released 2009) and freeware",
+      texts: ["GPL-2.0.txt"],
+      grant: @apogee_gpl,
+      terms: @apogee_2009,
+      downloads: [
+        %{
+          file: "snova_fw.zip",
+          url:
+            "http://web.archive.org/web/20201123055120id_/ftp://ftp.3drealms.com/freeware/snova_fw.zip",
+          sha256: "e6593841ade60e7b0f4d075be28db73b45e62a6600865a0a3ecad1038fe3a257",
+          unpack: {:zip, [{"source/", nil}, {"", "GAMES/SNOVA/"}]}
+        }
+      ],
+      exclude: [@borland],
+      licence_files: ["GAMES/SNOVA/readme.txt"],
+      sources: [{:zip_tree, "snova_fw.zip", "source/"}],
+      commands: [%{name: "NOVA", title: "Supernova", dir: "GAMES/SNOVA", run: "NOVA.COM"}]
+    },
+    %{
+      id: "zzt",
+      title: "ZZT",
+      kind: :no_charge,
+      owner: "Epic MegaGames (Tim Sweeney)",
+      licence: "Epic MegaGames Software License Agreement",
+      texts: [],
+      grant:
+        "You may copy and/or distribute the Program only in its original, unaltered form, " <>
+          "with all files included unmodified",
+      terms: "https://www.classicdosgames.com/files/licenses/ZZT_Freeware_License.txt",
+      downloads: [
+        %{
+          file: "zztfull.zip",
+          url: "https://www.classicdosgames.com/files/games/epic/zztfull.zip",
+          sha256: "fdf5a0f9f45c32447199aaad3d3caa5dbabcb6ec6a5f55cd954d060515488d5e",
+          unpack: {:zip, [{"", "GAMES/ZZT/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/ZZT/license.txt"],
+      sources: [],
+      commands: [%{name: "ZZT", title: "ZZT", dir: "GAMES/ZZT", run: "ZZT.EXE"}]
+    },
+    %{
+      id: "superzzt",
+      title: "Super ZZT",
+      kind: :no_charge,
+      owner: "Epic MegaGames (Tim Sweeney)",
+      licence: "Epic MegaGames Software License Agreement",
+      texts: [],
+      grant:
+        "You may copy and/or distribute the Program only in its original, unaltered form, " <>
+          "with all files included unmodified",
+      terms: "https://museumofzzt.com/zgames/s/szzt.zip",
+      downloads: [
+        %{
+          file: "szzt.zip",
+          url: "https://museumofzzt.com/zgames/s/szzt.zip",
+          sha256: "46a52bf88411ee39b441c6c125d8aac0f19ffbd7d650989b91c736498da99a68",
+          unpack: {:zip, [{"", "GAMES/SUPERZZT/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/SUPERZZT/license.txt"],
+      sources: [],
+      commands: [
+        %{name: "SUPERZZT", title: "Super ZZT", dir: "GAMES/SUPERZZT", run: "SUPERZ.EXE"}
+      ]
+    },
+    %{
+      id: "umoria",
+      title: "Umoria 5.5.2",
+      kind: :free,
+      owner: "Robert A. Koeneke, James E. Wilson, David Grabiner and contributors",
+      licence: "GPL-2.0 (5.5.2 relicensed by all its authors, free-moria 2008)",
+      texts: ["GPL-2.0.txt"],
+      grant:
+        "started the free-moria project to re-license UMoria 5.5.2 under GPL-2 by obtaining " <>
+          "permission from all the contributing authors. A year later they succeeded in their goal",
+      terms: "https://github.com/dungeons-of-moria/umoria#license-information",
+      downloads: [
+        %{
+          file: "m552-386.zip",
+          url: "https://www.beej.us/moria/files/pc/80386-5.5.2/m552-386.zip",
+          sha256: "c17e11311200eae60c45a9640e675d437bebde3c9d60fff8eeb9d68eb51eed3c",
+          unpack: {:zip, [{"", "GAMES/MORIA/"}]}
+        },
+        %{
+          file: "umoria-5.5.2.tar.gz",
+          url: "https://github.com/dungeons-of-moria/umoria/archive/refs/tags/v5.5.2.tar.gz",
+          sha256: "179f5e57d9538371ce40afa99e83a5b047ad3b644faf434f0a58065b847e01fe",
+          unpack: :none
+        }
+      ],
+      exclude: [],
+      licence_files: [],
+      sources: [{:download, "umoria-5.5.2.tar.gz"}],
+      commands: [%{name: "MORIA", title: "Umoria", dir: "GAMES/MORIA", run: "UMORIA.EXE"}]
+    }
+  ]
+
+  @spec all() :: [extra()]
+  def all, do: @extras
+
+  @spec get(String.t()) :: extra() | nil
+  def get(id), do: Enum.find(@extras, &(&1.id == id))
+
+  @doc """
+  The folder on C: for a path inside an archive, by the first `layout` prefix
+  it starts with: `{:copy, dest}`, `:skip` (a prefix mapped to `nil`, or a
+  path `exclude` names), or a raise when no prefix maps it.
+  """
+  @spec place(String.t(), layout(), [Regex.t()]) :: {:copy, String.t()} | :skip
+  def place(path, layout, exclude) do
+    cond do
+      Enum.any?(exclude, &Regex.match?(&1, path)) ->
+        :skip
+
+      true ->
+        case Enum.find(layout, fn {prefix, _} -> String.starts_with?(path, prefix) end) do
+          nil -> raise ArgumentError, "#{path}: no folder on C: is set for it"
+          {_prefix, nil} -> :skip
+          {prefix, dest} -> {:copy, dest_path(path, prefix, dest)}
+        end
+    end
+  end
+
+  # A prefix ending in "/" is a folder: the rest of the path goes under dest.
+  # Otherwise the prefix is one file and dest is its full name on C:.
+  defp dest_path(path, prefix, dest) do
+    if prefix == "" or String.ends_with?(prefix, "/"),
+      do: dest <> String.replace_prefix(path, prefix, ""),
+      else: dest
+  end
+
+  @doc "The batch file a command becomes in `C:\\FDOS\\LINKS`: `{path on C:, text}`."
+  @spec launcher(command()) :: {String.t(), String.t()}
+  def launcher(%{name: name, dir: dir, run: run} = _command) do
+    args = " %1 %2 %3 %4 %5 %6 %7 %8 %9"
+
+    body =
+      case dir do
+        nil -> "@ECHO OFF\n#{run}#{args}\n"
+        dir -> "@ECHO OFF\nC:\nCD \\#{String.replace(dir, "/", "\\")}\n#{run}#{args}\nCD \\\n"
+      end
+
+    {"FDOS/LINKS/#{name}.BAT", body}
+  end
+
+  @doc "The words the licence file uses for a title's terms."
+  @spec kind_label(extra()) :: String.t()
+  def kind_label(%{kind: :free}), do: "free software"
+  def kind_label(%{kind: :no_charge}), do: "distributed at no charge"
+  def kind_label(%{kind: :freeware}), do: "freeware"
+  def kind_label(%{kind: :shareware}), do: "shareware"
+end

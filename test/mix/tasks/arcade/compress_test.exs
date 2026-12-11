@@ -48,6 +48,16 @@ defmodule Mix.Tasks.Arcade.CompressTest do
     refute File.exists?(Path.join(dir, "old.wasm.gz"))
   end
 
+  test "a published .tar.gz is an archive, never a stale copy to drop", %{tmp_dir: dir} do
+    tarball = Path.join(dir, "seabios-rel-1.16.2.tar.gz")
+    File.write!(tarball, :zlib.gzip(String.duplicate("source ", 1000)))
+
+    Compress.compress_all(dir)
+
+    assert File.exists?(tarball)
+    refute File.exists?(tarball <> ".gz")
+  end
+
   test "a file changed after its copy is compressed again", %{tmp_dir: dir} do
     path = Path.join(dir, "index.js")
     File.write!(path, String.duplicate("a", 5_000))

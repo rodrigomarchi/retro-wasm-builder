@@ -1,6 +1,8 @@
 {
   "categories": [
-    "games",
+    "action",
+    "adventures",
+    "puzzles",
     "desktops",
     "editors",
     "tools",
@@ -9,7 +11,7 @@
   "programs": [
     {
       "id": "blkdrop",
-      "category": "games",
+      "category": "puzzles",
       "title": "BlockDrop",
       "folder": "",
       "command": "BLKDROP",
@@ -20,7 +22,7 @@
     },
     {
       "id": "eliza",
-      "category": "games",
+      "category": "adventures",
       "title": "Eliza",
       "folder": "",
       "command": "ELIZA",
@@ -31,7 +33,7 @@
     },
     {
       "id": "empong",
-      "category": "games",
+      "category": "action",
       "title": "Emeritus Pong",
       "folder": "",
       "command": "EMPONG",
@@ -42,7 +44,7 @@
     },
     {
       "id": "fmines",
-      "category": "games",
+      "category": "puzzles",
       "title": "FancyMines",
       "folder": "",
       "command": "FMINES",
@@ -53,7 +55,7 @@
     },
     {
       "id": "gnuchess",
-      "category": "games",
+      "category": "puzzles",
       "title": "GNU Chess",
       "folder": "",
       "command": "GNUCHESS",
@@ -64,7 +66,7 @@
     },
     {
       "id": "hangman",
-      "category": "games",
+      "category": "puzzles",
       "title": "Hangman",
       "folder": "",
       "command": "HANGMAN",
@@ -75,7 +77,7 @@
     },
     {
       "id": "ivan",
-      "category": "games",
+      "category": "adventures",
       "title": "IVAN",
       "folder": "",
       "command": "IVAN",
@@ -86,7 +88,7 @@
     },
     {
       "id": "lincrawl",
-      "category": "games",
+      "category": "adventures",
       "title": "Linley's Dungeon Crawl",
       "folder": "",
       "command": "LINCRAWL",
@@ -97,7 +99,7 @@
     },
     {
       "id": "liquiwar",
-      "category": "games",
+      "category": "action",
       "title": "Liquid War",
       "folder": "",
       "command": "LIQUIWAR",
@@ -108,7 +110,7 @@
     },
     {
       "id": "mistral",
-      "category": "games",
+      "category": "adventures",
       "title": "The Mistral Report",
       "folder": "",
       "command": "MISTRAL",
@@ -120,7 +122,7 @@
     },
     {
       "id": "nethack",
-      "category": "games",
+      "category": "adventures",
       "title": "NetHack",
       "folder": "",
       "command": "NETHACK",
@@ -131,7 +133,7 @@
     },
     {
       "id": "nge_nibb",
-      "category": "games",
+      "category": "action",
       "title": "NGE Nibbles",
       "folder": "",
       "command": "NGE_NIBB",
@@ -142,7 +144,7 @@
     },
     {
       "id": "noudar",
-      "category": "games",
+      "category": "adventures",
       "title": "Dungeons of Noudar 3D",
       "folder": "",
       "command": "NOUDAR",
@@ -154,7 +156,7 @@
     },
     {
       "id": "qtetris",
-      "category": "games",
+      "category": "puzzles",
       "title": "TETRIS Queen",
       "folder": "",
       "command": "QTETRIS",
@@ -165,7 +167,7 @@
     },
     {
       "id": "row4",
-      "category": "games",
+      "category": "puzzles",
       "title": "Four in a Row",
       "folder": "",
       "command": "ROW4",
@@ -176,7 +178,7 @@
     },
     {
       "id": "sayswho",
-      "category": "games",
+      "category": "puzzles",
       "title": "SaysWho",
       "folder": "",
       "command": "SAYSWHO",
@@ -187,7 +189,7 @@
     },
     {
       "id": "senet",
-      "category": "games",
+      "category": "puzzles",
       "title": "Senet",
       "folder": "",
       "command": "SENET",
@@ -198,7 +200,7 @@
     },
     {
       "id": "smiley",
-      "category": "games",
+      "category": "action",
       "title": "Smiley",
       "folder": "",
       "command": "SMILEY",
@@ -209,7 +211,7 @@
     },
     {
       "id": "sudoku86",
-      "category": "games",
+      "category": "puzzles",
       "title": "Sudoku86",
       "folder": "",
       "command": "SUDOKU86",
@@ -220,7 +222,7 @@
     },
     {
       "id": "vitetris",
-      "category": "games",
+      "category": "puzzles",
       "title": "Vitetris",
       "folder": "",
       "command": "VITETRIS",
@@ -231,7 +233,7 @@
     },
     {
       "id": "zmiy",
-      "category": "games",
+      "category": "action",
       "title": "Zmiy",
       "folder": "",
       "command": "ZMIY",
@@ -815,6 +817,169 @@
         "HELLO"
       ],
       "expect": "Hello from TinyASM"
+    },
+    {
+      "id": "zork",
+      "category": "adventures",
+      "title": "Zork I, II and III",
+      "folder": "",
+      "command": "ZORK1",
+      "wait": 8,
+      "quit": {
+        "sequence": "QUIT{ENTER}{WAIT1500}Y{ENTER}{WAIT1500}{SPACE}"
+      },
+      "expect": "ZORK I",
+      "variants": [
+        {
+          "command": "ZORK2",
+          "title": "Zork II",
+          "expect": "ZORK II"
+        },
+        {
+          "command": "ZORK3",
+          "title": "Zork III",
+          "expect": "ZORK III"
+        }
+      ]
+    },
+    {
+      "id": "titanic",
+      "category": "adventures",
+      "title": "Beyond the Titanic",
+      "folder": "",
+      "command": "TITANIC",
+      "wait": 6,
+      "quit": {
+        "sequence": "QUIT{ENTER}{WAIT1500}N{WAIT1500}Y"
+      },
+      "demo": "Y{WAIT1500}1{WAIT2500}{SPACE}{WAIT2000}{SPACE}{WAIT2500}"
+    },
+    {
+      "id": "supernova",
+      "category": "adventures",
+      "title": "Supernova",
+      "folder": "",
+      "command": "NOVA",
+      "wait": 6,
+      "quit": {
+        "sequence": "QUIT{ENTER}{WAIT1500}Y"
+      },
+      "demo": "C{WAIT2500}{SPACE}{WAIT2000}{SPACE}{WAIT2000}HERO{ENTER}{WAIT2500}"
+    },
+    {
+      "id": "zzt",
+      "category": "adventures",
+      "title": "ZZT",
+      "folder": "",
+      "command": "ZZT",
+      "wait": 6,
+      "quit": {
+        "sequence": "Q{WAIT1200}Y"
+      },
+      "demo": "K{WAIT1200}C{WAIT2500}{ESC}{WAIT1500}"
+    },
+    {
+      "id": "superzzt",
+      "category": "adventures",
+      "title": "Super ZZT",
+      "folder": "",
+      "command": "SUPERZZT",
+      "wait": 6,
+      "quit": {
+        "sequence": "Q{WAIT1200}Y"
+      },
+      "demo": "K{WAIT1200}C{WAIT2500}"
+    },
+    {
+      "id": "umoria",
+      "category": "adventures",
+      "title": "Umoria",
+      "folder": "",
+      "command": "MORIA",
+      "wait": 8,
+      "quit": {
+        "sequence": "{CTRL+X}{WAIT3000}{ENTER}{WAIT2000}{SPACE}"
+      },
+      "demo": "{ESC}{WAIT1200}a{WAIT1200}m{WAIT1500}{ESC}{WAIT1200}a{WAIT1500}HERO{ENTER}{WAIT1500}{SPACE}{WAIT2500}"
+    },
+    {
+      "id": "kroz",
+      "category": "action",
+      "title": "Kroz",
+      "folder": "",
+      "command": "KINGDOM",
+      "wait": 4,
+      "quit": {
+        "sequence": "Q{WAIT1200}Y"
+      },
+      "variants": [
+        {
+          "command": "CAVERNS",
+          "title": "Caverns of Kroz",
+          "demo": "C{WAIT1500}S{WAIT1500}{SPACE}{WAIT1500}N{WAIT1500}N{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "CASTLE",
+          "title": "Castle of Kroz",
+          "demo": "C{WAIT1500}S{WAIT1500}N{WAIT1500}{SPACE}{WAIT1500}B{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "KINGDOM2",
+          "title": "Kingdom of Kroz II",
+          "demo": "C{WAIT1500}S{WAIT1500}{SPACE}{WAIT1500}N{WAIT1500}{SPACE}{WAIT1500}{SPACE}{WAIT1500}B{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "CAVERNS2",
+          "title": "Caverns of Kroz II",
+          "demo": "C{WAIT1500}S{WAIT1500}{SPACE}{WAIT1500}N{WAIT1500}{SPACE}{WAIT1500}{SPACE}{WAIT1500}B{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "SHRINE",
+          "title": "Shrine of Kroz",
+          "demo": "C{WAIT1500}S{WAIT1500}N{WAIT1500}{SPACE}{WAIT1500}{SPACE}{WAIT1500}B{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "RETURN",
+          "title": "Return to Kroz",
+          "demo": "C{WAIT1500}S{WAIT1500}N{WAIT1500}{SPACE}{WAIT1500}{SPACE}{WAIT1500}B{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "TEMPLE",
+          "title": "Temple of Kroz",
+          "demo": "C{WAIT1500}S{WAIT1500}N{WAIT1500}{SPACE}{WAIT1500}{SPACE}{WAIT1500}B{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "CRUSADE",
+          "title": "The Final Crusade of Kroz",
+          "demo": "C{WAIT1500}S{WAIT1500}N{WAIT1500}{SPACE}{WAIT1500}{SPACE}{WAIT1500}B{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "LOSTKROZ",
+          "title": "The Lost Adventures of Kroz",
+          "demo": "C{WAIT1500}S{WAIT1500}{SPACE}{WAIT1500}N{WAIT1500}{SPACE}{WAIT1500}{SPACE}{WAIT1500}B{WAIT1500}{SPACE}{WAIT2500}"
+        },
+        {
+          "command": "KROZHINT",
+          "title": "Hints for Kroz",
+          "demo": "",
+          "quit": {
+            "sequence": "{ESC}{WAIT1000}Q{WAIT1000}Y"
+          }
+        }
+      ],
+      "demo": "C{WAIT1500}N{WAIT1500}N{WAIT1500}{SPACE}{WAIT2500}"
+    },
+    {
+      "id": "gwbasic",
+      "category": "programming",
+      "title": "GW-BASIC",
+      "folder": "",
+      "command": "GWBASIC",
+      "wait": 6,
+      "quit": {
+        "sequence": "SYSTEM{ENTER}"
+      },
+      "expect": "Ok"
     }
   ]
 }

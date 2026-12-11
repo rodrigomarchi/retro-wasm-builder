@@ -145,6 +145,68 @@ defmodule Mix.Tasks.Arcade.Dos.Licenses do
     end
   end
 
+  @doc """
+  The block for one classic program (`Dos.Extras`): what its terms are, who
+  owns it, the sentence of its terms that grants passing it on (quoted, with
+  where it is written), the full licence texts it names, its source, and the
+  text of each licence file it carries on C: (`drive` maps a path on C: to
+  its content).
+  """
+  @spec extra_block(map(), map(), [String.t()]) :: String.t()
+  def extra_block(extra, drive, sources) do
+    by_upper = Map.new(drive, fn {path, content} -> {String.upcase(path), content} end)
+
+    head = [
+      "#{extra.title} — #{Mix.Tasks.Arcade.Dos.Extras.kind_label(extra)}",
+      "Owner: #{extra.owner}",
+      "Licence: #{extra.licence}",
+      "Terms (quoted from #{extra.terms}):",
+      "  \"#{extra.grant}\"",
+      "Commands: " <> Enum.map_join(extra.commands, ", ", & &1.name)
+    ]
+
+    texts =
+      for text <- extra.texts, do: "Full text: #{text}, beside this file."
+
+    source =
+      case sources do
+        [] -> []
+        files -> ["Source: " <> Enum.join(files, ", ")]
+      end
+
+    files =
+      for path <- extra.licence_files do
+        content =
+          case Map.fetch(by_upper, String.upcase(path)) do
+            {:ok, content} -> read(content)
+            :error -> raise "#{extra.id}: licence file #{path} is not on C:"
+          end
+
+        "--- C:\\#{String.replace(path, "/", "\\")} ---\n" <> String.trim_trailing(content)
+      end
+
+    Enum.join(head ++ texts ++ source ++ files, "\n") <> "\n"
+  end
+
+  @doc "The part naming the classic programs, after the FreeDOS packages."
+  @spec extras_text([map()], map(), (map() -> [String.t()])) :: String.t()
+  def extras_text(extras, drive, sources) do
+    intro = """
+    THE CLASSIC PROGRAMS ON C:
+
+    These are not FreeDOS packages. Each is laid on C: in its own folder exactly
+    as its owner released it, and is here because its owner's own published terms
+    let anyone pass it on at no charge; the sentence of those terms that says so is
+    quoted under its name, with where it is written. Nothing on this PC is sold.
+
+    """
+
+    intro <> Enum.map_join(extras, "\n", &extra_block(&1, drive, sources.(&1)))
+  end
+
+  defp read({:file, path}), do: File.read!(path)
+  defp read(binary) when is_binary(binary), do: binary
+
   @doc "Parse an `APPINFO/*.LSM` into the fields the block uses."
   @spec parse_lsm(binary()) :: map()
   def parse_lsm(text) do

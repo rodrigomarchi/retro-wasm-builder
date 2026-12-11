@@ -3,10 +3,12 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   Builds the DOS PC — FreeDOS 1.4 on the v86 emulator — into
   `priv/static/arcade/freedos/`:
 
-  1. download the FreeDOS packages and the DJGPP source archives, each checked
-     by SHA-256 (`Dos.Packages`, `Dos.Sources`), into `tmp/dos/` as a cache;
-  2. lay every package on C: by the FreeDOS installer's rule (`Dos.Install`)
-     and add our own boot files, banner and README (`priv/dos/`);
+  1. download the FreeDOS packages, the DJGPP source archives and the classic
+     programs from outside FreeDOS, each checked by SHA-256 (`Dos.Packages`,
+     `Dos.Sources`, `Dos.Extras`), into `tmp/dos/` as a cache;
+  2. lay every package on C: by the FreeDOS installer's rule (`Dos.Install`),
+     each classic program in its own folder by its layout (`Dos.Extras`), and
+     add our own boot files, banner and README (`priv/dos/`);
   3. assemble FreeDOS's boot code from its sources and write the hard disk
      image (`Dos.Image`);
   4. split it into zstd parts in a folder named by its hash (`Dos.Chunks`);
@@ -19,6 +21,7 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   alias Mix.Tasks.Arcade.Dos.{
     Chunks,
     Engine,
+    Extras,
     Fetch,
     Image,
     Install,
@@ -75,7 +78,15 @@ defmodule Mix.Tasks.Arcade.BuildDos do
       Image.nasm!(File.read!(Path.join(@priv, "LAUNCH.ASM")), "launch", Path.join(@cache, "boot"))
 
     plan = packages |> Enum.map(&extract!/1) |> Install.plan(launch)
-    files = Map.new(plan, fn {dest, {_package, content}} -> {dest, content} end)
+    packaged = Map.new(plan, fn {dest, {_package, content}} -> {dest, content} end)
+
+    IO.puts("  Fetching and laying out #{length(Extras.all())} classic programs...")
+
+    files =
+      Enum.reduce(Extras.all(), packaged, fn extra, acc ->
+        {_id, laid} = lay_extra!(extra)
+        merge_disjoint!(acc, laid)
+      end)
 
     IO.puts("  Writing the disk image...")
     boot = Image.assemble_boot_code!(zip("kernel"), zip("fdisk"), Path.join(@cache, "boot"))
@@ -118,7 +129,8 @@ defmodule Mix.Tasks.Arcade.BuildDos do
         &source_files/1
       )
 
-    File.write!(Path.join(@cache, "freedos_packages.txt"), packages_text)
+    extras_text = Licenses.extras_text(Extras.all(), drive, &extra_source_files/1)
+    File.write!(Path.join(@cache, "freedos_packages.txt"), packages_text <> "\n" <> extras_text)
     publish_sources!(Path.join(game, "source"), seabios)
     :ok
   end
@@ -150,8 +162,11 @@ defmodule Mix.Tasks.Arcade.BuildDos do
       {Path.join(seabios, "seabios.config"), "v86's SeaBIOS configuration, as built"}
     ]
 
+    extras =
+      for extra <- Extras.all(), {path, what} <- extra_sources!(extra), do: {path, what}
+
     entries =
-      for {path, what} <- own ++ djgpp ++ bios do
+      for {path, what} <- own ++ djgpp ++ extras ++ bios do
         File.cp!(path, Path.join(dir, Path.basename(path)))
         %{file: Path.basename(path), what: what, sha256: Fetch.sha256_file(path)}
       end
@@ -242,8 +257,15 @@ defmodule Mix.Tasks.Arcade.BuildDos do
         {"FDOS/LINKS/#{String.upcase(id)}.BAT", Image.dos_lines(script)}
       end
 
+    extra_launchers =
+      for extra <- Extras.all(), command <- extra.commands, into: %{} do
+        {path, text} = Extras.launcher(command)
+        {path, Image.dos_lines(text)}
+      end
+
     launchers
     |> Map.merge(game_launchers)
+    |> merge_disjoint!(extra_launchers)
     |> Map.merge(ours)
     |> Map.put("RHC/GAMES.TXT", games_list())
     |> Map.merge(%{
@@ -281,9 +303,16 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   end
 
   defp games_list do
+    ours = for %{id: id, title: title} <- @games, do: {String.upcase(id), title}
+
+    classics =
+      for extra <- Extras.all(),
+          %{dir: "GAMES/" <> _} = command <- extra.commands,
+          do: {command.name, command.title}
+
     rows =
-      for %{id: id, title: title} <- @games,
-          do: "  " <> String.pad_trailing(String.upcase(id), 10) <> title
+      for {name, title} <- Enum.sort(ours ++ classics),
+          do: "  " <> String.pad_trailing(name, 10) <> title
 
     Image.dos_lines(
       Enum.join(
@@ -317,6 +346,79 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   end
 
   defp zip(id), do: Path.join([@cache, "packages", id <> ".zip"])
+
+  @doc "Merge two sets of files on C:; a path both write (FAT ignores case) fails the build."
+  @spec merge_disjoint!(map(), map()) :: map()
+  def merge_disjoint!(files, more) do
+    taken = MapSet.new(Map.keys(files), &String.upcase/1)
+
+    case Enum.filter(Map.keys(more), &MapSet.member?(taken, String.upcase(&1))) do
+      [] -> Map.merge(files, more)
+      clashes -> raise "written twice on C:: #{Enum.join(Enum.sort(clashes), ", ")}"
+    end
+  end
+
+  # One classic program: its downloads fetched and checked, then laid on C:.
+  defp lay_extra!(extra) do
+    dir = Path.join([@cache, "extras", extra.id])
+
+    files =
+      for download <- extra.downloads, reduce: %{} do
+        acc ->
+          path = Path.join(dir, download.file)
+          Fetch.fetch!(download.url, path, download.sha256)
+          merge_disjoint!(acc, unpack_extra!(extra, download, path))
+      end
+
+    if files == %{}, do: raise("#{extra.id}: nothing lands on C:")
+    {extra.id, files}
+  end
+
+  defp unpack_extra!(_extra, %{unpack: :none}, _path), do: %{}
+  defp unpack_extra!(_extra, %{unpack: {:file, dest}}, path), do: %{dest => {:file, path}}
+
+  defp unpack_extra!(extra, %{unpack: {:zip, layout}}, path) do
+    dest_dir = Path.join([@cache, "extract-extras", extra.id, Path.rootname(Path.basename(path))])
+    File.rm_rf!(dest_dir)
+    names = Fetch.extract_all!(path, dest_dir)
+
+    for name <- names,
+        {:copy, dest} <- [Extras.place(name, layout, extra.exclude)],
+        reduce: %{} do
+      acc -> merge_disjoint!(acc, %{dest => {:file, Path.join(dest_dir, name)}})
+    end
+  end
+
+  @doc "The file names published beside the PC as a classic program's source."
+  @spec extra_source_files(map()) :: [String.t()]
+  def extra_source_files(extra) do
+    for source <- extra.sources do
+      case source do
+        {:download, file} -> file
+        {:zip_tree, file, _prefix} -> "#{extra.id}-source-#{Path.rootname(file)}.zip"
+      end
+    end
+  end
+
+  # Each published source archive of a classic program, with what it is.
+  defp extra_sources!(extra) do
+    dir = Path.join([@cache, "extras", extra.id])
+
+    for {source, name} <- Enum.zip(extra.sources, extra_source_files(extra)) do
+      case source do
+        {:download, file} ->
+          {Path.join(dir, file), "#{extra.title}: the source, as published by its authors"}
+
+        {:zip_tree, file, prefix} ->
+          out = Path.join(dir, name)
+          Fetch.repack_tree!(Path.join(dir, file), prefix, extra.exclude, out)
+
+          {out,
+           "#{extra.title}: the source tree of its official archive (#{file}), " <>
+             "without files that are not the authors' to license"}
+      end
+    end
+  end
 
   defp check_prerequisites!(commands) do
     missing = Enum.reject(commands, &System.find_executable/1)

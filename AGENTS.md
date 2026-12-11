@@ -47,6 +47,26 @@ parts in Node and runs `test/dos/runtests/*.bat`). Rules specific to it:
   the app's `make dos.shots` turns into its catalogue's. A program that cannot be quit by keyboard
   declares how (`quit.manual`). Change a command or a quit here, prove it, then the app's sheet.
 
+### Classic programs from outside FreeDOS (`Dos.Extras`)
+
+Games and tools that are not FreeDOS packages (Zork, Kroz, ZZT, GW-BASIC…) come from
+`Dos.Extras`: each pinned by SHA-256, laid in its own folder by an explicit `layout` (a path no
+prefix maps fails the build), with the sentence of its owner's terms that grants redistribution
+quoted and where it is written; `Dos.Licenses.extra_block/3` prints it into the PC's licence file.
+- **Only what the owner's published terms already allow**: free licences, freeware with a written
+  grant, shareware whose distribution terms allow sharing at no charge. Never ask for a permission
+  the terms do not give; a title whose terms grant no redistribution stays out, with the reason.
+- **Every file of the package, unmodified.** Files the archive carries that are not the owner's
+  to license (Borland's `TURBO.COM` in Apogee's source trees) go to `exclude`; missing licence
+  texts are added beside the program, never into its files.
+- **Words matter**: Epic's terms forbid "freeware" (`kind: :no_charge`); Apogee's ask that
+  "Apogee" be named. `kind` drives what the catalogue and the licence file say.
+- **A series is one sheet**: `programs.json` `variants` list the other commands; each is proved.
+- A command's start and quit are found on the real PC first with
+  `node scripts/dos_programs_check.mjs --steps 'CMD{ENTER}' '{WAIT5000}' K C …` (one picture and
+  the screen's last lines per sequence, in `tmp/dos/steps/`), then written as `demo` and `quit`.
+- Compress keeps every `*.tar.gz`: a published source tarball is not a stale gzip copy.
+
 ## Phone touch pad
 
 `priv/touch_pad/touchpad.{js,css}` (ours, versioned) give every game an on-screen pad and a

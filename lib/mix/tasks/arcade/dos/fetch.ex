@@ -51,6 +51,40 @@ defmodule Mix.Tasks.Arcade.Dos.Fetch do
     files
   end
 
+  @doc """
+  Unpack every file of a zip into `dest_dir`, keeping its paths (for the
+  classic programs, whose archives are not FreeDOS packages). Returns the
+  paths written, relative to `dest_dir`.
+  """
+  @spec extract_all!(String.t(), String.t()) :: [String.t()]
+  def extract_all!(zip_path, dest_dir) do
+    files = file_names(zip_path)
+    File.mkdir_p!(dest_dir)
+    {:ok, _} = :zip.extract(String.to_charlist(zip_path), cwd: String.to_charlist(dest_dir))
+    files
+  end
+
+  @doc """
+  Write `out`, a zip of the files under `prefix` in `zip_path` (paths kept),
+  leaving out those `exclude` names. Raises when nothing is left.
+  """
+  @spec repack_tree!(String.t(), String.t(), [Regex.t()], String.t()) :: :ok
+  def repack_tree!(zip_path, prefix, exclude, out) do
+    {:ok, entries} = :zip.unzip(String.to_charlist(zip_path), [:memory])
+
+    kept =
+      for {name, bytes} <- entries,
+          name = List.to_string(name),
+          String.starts_with?(name, prefix),
+          not Enum.any?(exclude, &Regex.match?(&1, name)),
+          do: {String.to_charlist(name), bytes}
+
+    if kept == [], do: raise("#{zip_path}: nothing under #{prefix}")
+    File.rm(out)
+    {:ok, _} = :zip.create(String.to_charlist(out), Enum.sort(kept))
+    :ok
+  end
+
   @doc "Whether a package zip carries its own `SOURCE/` tree."
   @spec has_source?(String.t()) :: boolean()
   def has_source?(zip_path), do: Enum.any?(file_names(zip_path), &source?/1)

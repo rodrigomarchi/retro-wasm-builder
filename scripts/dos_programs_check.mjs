@@ -21,9 +21,14 @@
 // and a `demo` typed into it (an interpreter's first line), so the proof and
 // the picture show it doing its work.
 //
+// A program may list `variants`: more games behind one sheet (the Kroz
+// series, Zork I to III), each its own command and title, inheriting the rest
+// (wait, quit, expect) unless it overrides it. Each variant is proved like a
+// program; only the sheet's own command is photographed.
+//
 // A sequence is plain text plus tokens: {ESC} {ENTER} {TAB} {SPACE}
 // {F1}..{F12} {UP} {DOWN} {LEFT} {RIGHT} {ALT+<key>} {CTRL+<key>}
-// {WAIT<ms>}, and for a program left with the mouse (OpenGEM's File menu)
+// {CTRLSHIFT+<key>} (GW-BASIC's Break), {WAIT<ms>}, and for a program left with the mouse (OpenGEM's File menu)
 // {POINT x y}, {MOVE x y} and {CLICK}: the PC's pointer moves by how far the
 // mouse moves, so POINT sweeps it to the screen's corner first, then brings it
 // to x, y; MOVE goes straight on from where it is (down an open menu).
@@ -31,6 +36,11 @@
 // With --shots <dir> it also takes each program's picture while it runs
 // (<dir>/<id>.png, the PC's screen alone): the catalogue's pictures are the
 // programs as this proof saw them.
+//
+// To find a new program's start and quit keys first, --steps types each
+// sequence given after it and photographs the screen after each one
+// (tmp/dos/steps/NN.png), printing the screen's last lines:
+//   node scripts/dos_programs_check.mjs --steps 'ZZT{ENTER}' '{WAIT5000}' K C '{ESC}' Q Y
 //
 // Usage:
 //   node scripts/dos_programs_check.mjs [--base http://localhost:4001/freedos/] [--only id,id] [--shots dir]
@@ -98,6 +108,7 @@ function tokens(sequence) {
       if (!codes) throw new Error(`unknown key {${m[1]}}`);
       if (mod === "ALT") out.push({ codes: [0x38, ...press(codes), 0xb8] });
       else if (mod === "CTRL") out.push({ codes: [0x1d, ...press(codes), 0x9d] });
+      else if (mod === "CTRLSHIFT") out.push({ codes: [0x1d, 0x2a, ...press(codes), 0xaa, 0x9d] });
       else if (mod) throw new Error(`unknown modifier ${mod}`);
       else out.push({ codes: press(codes) });
     }
@@ -183,7 +194,7 @@ async function check(page, program) {
   const error = DOS_ERRORS.find((e) => shown.includes(e));
   if (error) return `DOS said "${error}"`;
   if (program.expect && !shown.includes(program.expect)) return `"${program.expect}" never showed`;
-  if (shots) await page.screenshot({ path: path.join(shots, `${program.id}.png`) });
+  if (shots && !program.variantOf) await page.screenshot({ path: path.join(shots, `${program.id}.png`) });
   await type(page, program.quit.sequence);
   // Leaving a graphics mode, fading out, freeing memory: some programs take
   // seconds to give the prompt back, and letters typed before are lost.
@@ -201,12 +212,41 @@ async function check(page, program) {
   }
 }
 
+if (process.argv.includes("--steps")) {
+  const dir = path.join(ROOT, "tmp", "dos", "steps");
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const browser = await chromium.launch();
+  const page = await (await browser.newContext({ viewport: { width: 800, height: 520 } })).newPage();
+  await boot(page);
+  const sequences = process.argv.slice(process.argv.indexOf("--steps") + 1);
+  for (const [i, sequence] of sequences.entries()) {
+    await type(page, sequence);
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: path.join(dir, `${String(i).padStart(2, "0")}.png`) });
+    const lines = (await screenText(page)).split("\n").filter((l) => l.trim());
+    console.log(`${i} ${sequence}: ${lines.slice(-3).map((l) => l.trim()).join(" | ")}`);
+  }
+  await browser.close();
+  process.exit(0);
+}
+
 const catalogue = JSON.parse(fs.readFileSync(path.join(ROOT, "priv/dos/programs.json"), "utf8"));
 // A program that returns by itself (a compiler) has an empty sequence: the
 // marker then proves it came back alone. One with no keyboard way out
 // declares how it is left instead (`quit.manual`, OpenGEM's mouse menu); its
 // sheet says so, and it is listed, not failed.
-const selected = catalogue.programs.filter((p) => !only || only.includes(p.id));
+const expand = (p) => [
+  p,
+  ...(p.variants || []).map((v) => ({
+    ...p,
+    variants: undefined,
+    ...v,
+    id: `${p.id}-${v.command.toLowerCase()}`,
+    variantOf: p.id,
+  })),
+];
+const selected = catalogue.programs.filter((p) => !only || only.includes(p.id)).flatMap(expand);
 const programs = selected.filter((p) => p.quit && !p.quit.manual);
 const declared = selected.filter((p) => p.quit && p.quit.manual);
 const skipped = selected.filter((p) => !p.quit);

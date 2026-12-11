@@ -23,8 +23,10 @@ defmodule Mix.Tasks.Arcade.Compress do
 
   @arcade_dir "priv/static/arcade"
   @min_size 1024
-  # Formats that are compressed already: gzip only makes them bigger.
-  @skip ~w(.gz .br .zst .zip .7z .png .jpg .jpeg .gif .webp .ogg .mp3 .flac .mp4 .webm .bik .smk .avi)
+  # Formats that are compressed already: gzip only makes them bigger. A tar
+  # is never copied either: `x.tar.gz` is a published source archive, not our
+  # copy of a `x.tar`, and must not be taken for a stale one.
+  @skip ~w(.gz .br .zst .zip .7z .tar .png .jpg .jpeg .gif .webp .ogg .mp3 .flac .mp4 .webm .bik .smk .avi)
 
   @impl true
   def run(_args) do
@@ -39,7 +41,11 @@ defmodule Mix.Tasks.Arcade.Compress do
       Path.wildcard(Path.join(dir, "**/*"), match_dot: false) |> Enum.filter(&File.regular?/1)
 
     removed =
-      for gz <- files, Path.extname(gz) == ".gz", not File.exists?(Path.rootname(gz)) do
+      for gz <- files,
+          Path.extname(gz) == ".gz",
+          root = Path.rootname(gz),
+          Path.extname(root) not in @skip,
+          not File.exists?(root) do
         File.rm!(gz)
       end
 
