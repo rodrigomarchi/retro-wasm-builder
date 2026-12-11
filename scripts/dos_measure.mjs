@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Measures the built DOS PC in Chromium, served by `make serve`, over a network
-// shaped like Moon seen from the Americas (CDP: 200 KB/s down, 250 ms RTT).
+// shaped like a slow, far host (CDP: 200 KB/s down, 250 ms RTT): the static host
+// in Helsinki seen from the Americas, before it moved to Sun; kept as the worst case.
 // The numbers decide the plan's checks; nothing here is a regression test.
 //
 //   session  time to C:\> and through a short session (DIR /S of the games,

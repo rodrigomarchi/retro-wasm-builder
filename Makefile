@@ -70,7 +70,7 @@ test.dos.boot: ## Boot the built DOS PC in Node: a clean boot, then every test/d
 	  tail -1 tmp/dos/check.log; \
 	done
 
-measure.dos: ## Time the DOS PC in Chromium over a Moon-like network (SCENARIO=session|idle|jank; needs make serve)
+measure.dos: ## Time the DOS PC in Chromium over a slow, far network (SCENARIO=session|idle|jank; needs make serve)
 	node scripts/dos_measure.mjs $(or $(SCENARIO),session)
 
 build.skip-engines: ## Re-package games reusing existing engine binaries

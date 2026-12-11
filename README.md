@@ -180,7 +180,7 @@ shipped parts in Node — a clean boot, then every `test/dos/runtests/*.bat`
 script from a test disk (D:), its results read on COM1 (14 languages compile a
 hello; tools and archivers give known results). `scripts/dos_shots.mjs`
 photographs every graphical program; `make measure.dos` times it over a
-Moon-like link.
+slow, far link (250 ms, 200 KB/s: the worst case seen from the Americas).
 
 ---
 
