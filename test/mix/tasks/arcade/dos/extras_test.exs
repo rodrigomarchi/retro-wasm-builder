@@ -87,6 +87,13 @@ defmodule Mix.Tasks.Arcade.Dos.ExtrasTest do
               "@ECHO OFF\nC:\\DEVEL\\GWBASIC\\GWBASIC.EXE %1 %2 %3 %4 %5 %6 %7 %8 %9\n"}
   end
 
+  test "a command can put the PC back after the program" do
+    {_, text} =
+      Extras.launcher(%{name: "RAPTOR", dir: "GAMES/RAPTOR", run: "RAP.EXE", after: "CWSDPMI -p"})
+
+    assert text =~ "RAP.EXE %1 %2 %3 %4 %5 %6 %7 %8 %9\nCWSDPMI -p\nCD \\\n"
+  end
+
   describe "the licence block" do
     @extra %{
       id: "demo",

@@ -75,9 +75,14 @@ quoted and where it is written; `Dos.Licenses.extra_block/3` prints it into the 
   switched on again after it.
 - Apogee's shareware installers (`INSTALL.EXE` + `.SHR`) are not run: `Dos.Shr` reads the `.SHR`
   (PKWARE DCL implode, after zlib's `blast.c`) and lays the files the installer would write. The
-  newer installer (Monster Bash, Duke Nukem II, Hocus Pocus, Raptor, Alien Carnage) wraps its archive
-  differently and is not read yet. id's engine (Keen 4) needs `/NOEMS`: the PC's EMS has no page
-  frame. Many Apogee games read held keys: their proof sequences use `{HOLD300+KEY}`.
+  newer installer's `.SHR` (Monster Bash, Duke Nukem II, Hocus Pocus, Raptor) is a PKLITE'd
+  self-extracting zip, laid with `{:nested_zip, ...}`. id's engine (Keen 4) needs `/NOEMS`: the PC's EMS has no page
+  frame. Many Apogee games read held keys: their proof sequences use `{HOLD300+KEY}` (some screens
+  of the same game read ordinary keys). Where the game's state at the proof's timing varies (Keen 4,
+  Monster Bash, Duke Nukem II, Hocus Pocus), the quit is declared from what the step runs showed.
+- A game needing its own SETUP first runs it from its command when the config is missing
+  (`IF NOT EXIST HOCUS.SAV SETUP.EXE`); a command may `after` restore the PC (Raptor's extender
+  page-faults on the resident CWSDPMI, unloaded for it and loaded after).
 
 ## Phone touch pad
 

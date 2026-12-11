@@ -28,7 +28,8 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
     tree under `prefix` of a downloaded zip, repacked without `exclude`).
   - `commands`: the names typed at the prompt, each with its `title` (the
     games are listed by `GAMES`): `dir` (entered before running, and left
-    after) and `run` (the program and its arguments).
+    after), `run` (the program and its arguments) and, when the PC has to be
+    put back as it was, `after`.
   """
 
   @type layout :: [{String.t(), String.t()}]
@@ -43,7 +44,13 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
             | {:file, String.t()}
             | :none
         }
-  @type command :: %{name: String.t(), title: String.t(), dir: String.t() | nil, run: String.t()}
+  @type command :: %{
+          optional(:after) => String.t(),
+          name: String.t(),
+          title: String.t(),
+          dir: String.t() | nil,
+          run: String.t()
+        }
   @type extra :: %{
           id: String.t(),
           title: String.t(),
@@ -840,6 +847,148 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
       commands: [
         %{name: "SECRETAG", title: "Secret Agent", dir: "GAMES/SECRETAG", run: "SAM1.EXE"}
       ]
+    },
+    %{
+      id: "mbash",
+      title: "Monster Bash (episode 1)",
+      kind: :shareware,
+      owner: "Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms: "https://www.classicdosgames.com/files/games/apogee/1bash21.zip",
+      downloads: [
+        %{
+          file: "1bash21.zip",
+          url: "https://www.classicdosgames.com/files/games/apogee/1bash21.zip",
+          sha256: "172126a2c8403636390550f98ed8bfe73ce614f66f86745a1eaab85a9bef439b",
+          # The newer installer's .SHR is a self-extracting zip.
+          unpack: {:nested_zip, "MBSW21.SHR", [{"", "GAMES/MBASH/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/MBASH/VENDOR.DOC"],
+      sources: [],
+      commands: [%{name: "MBASH", title: "Monster Bash", dir: "GAMES/MBASH", run: "BASH1.EXE"}]
+    },
+    %{
+      id: "duke2",
+      title: "Duke Nukem II (shareware)",
+      kind: :shareware,
+      owner: "Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms: "https://www.classicdosgames.com/files/games/apogee/4duke.zip",
+      downloads: [
+        %{
+          file: "4duke.zip",
+          url: "https://www.classicdosgames.com/files/games/apogee/4duke.zip",
+          sha256: "c94479ace93a8923615ddebea96bcd18242a3a31f54cdcbc84e02ca0ab685829",
+          # The newer installer's .SHR is a self-extracting zip.
+          unpack: {:nested_zip, "DN2SW10.SHR", [{"", "GAMES/DUKE2/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/DUKE2/VENDOR.DOC"],
+      sources: [],
+      commands: [%{name: "DUKE2", title: "Duke Nukem II", dir: "GAMES/DUKE2", run: "NUKEM2.EXE"}]
+    },
+    %{
+      id: "hocus",
+      title: "Hocus Pocus (shareware)",
+      kind: :shareware,
+      owner: "Moonlite Software, distributed by Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms: "https://www.classicdosgames.com/files/games/moonlite/1hp11.zip",
+      downloads: [
+        %{
+          file: "1hp11.zip",
+          url: "https://www.classicdosgames.com/files/games/moonlite/1hp11.zip",
+          sha256: "83352f33279c05f8e6137c285e2432d0500cb07623a9d3875a17829ec7a342a4",
+          # The newer installer's .SHR is a self-extracting zip.
+          unpack: {:nested_zip, "HPSW11.SHR", [{"", "GAMES/HOCUS/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/HOCUS/VENDOR.DOC"],
+      sources: [],
+      # Its SETUP writes HOCUS.SAV (sound and controls), which the game needs.
+      commands: [
+        %{
+          name: "HOCUS",
+          title: "Hocus Pocus",
+          dir: "GAMES/HOCUS",
+          run: "IF NOT EXIST HOCUS.SAV SETUP.EXE\nHOCUS.EXE"
+        }
+      ]
+    },
+    %{
+      id: "raptor",
+      title: "Raptor: Call of the Shadows (shareware)",
+      kind: :shareware,
+      owner: "Cygnus Studios, distributed by Apogee Software",
+      licence:
+        "Apogee shareware (VENDOR.DOC): episode 1 only, at no charge, every file unmodified",
+      texts: [],
+      grant: @apogee_vendor,
+      terms: "https://www.classicdosgames.com/files/games/mountainking/1rap12.zip",
+      downloads: [
+        %{
+          file: "1rap12.zip",
+          url: "https://www.classicdosgames.com/files/games/mountainking/1rap12.zip",
+          sha256: "7d6b062dcdc76d9ea02d8d71af14e5043223581d792f6ead4eb1316fd0351552",
+          # The newer installer's .SHR is a self-extracting zip.
+          unpack: {:nested_zip, "RAPSW12.SHR", [{"", "GAMES/RAPTOR/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/RAPTOR/VENDOR.DOC"],
+      sources: [],
+      # Its SETUP writes SETUP.INI, which the game needs; its own DOS extender
+      # page-faults on the resident CWSDPMI, unloaded for the game and loaded after.
+      commands: [
+        %{
+          name: "RAPTOR",
+          title: "Raptor",
+          dir: "GAMES/RAPTOR",
+          run: "IF NOT EXIST SETUP.INI SETUP.EXE\nCWSDPMI -u > NUL\nRAP.EXE",
+          after: "CWSDPMI -p > NUL"
+        }
+      ]
+    },
+    %{
+      id: "stryker",
+      title: "Major Stryker (episode 1)",
+      kind: :shareware,
+      owner: "Apogee Software",
+      licence: "Apogee shareware license (LICENSE.DOC): it rules only commercial distribution",
+      texts: [],
+      grant:
+        "\"Commercially distribute\" means to distribute for money or other consideration. [...] It " <>
+          "does *not* include distribution by any not-for-profit organization, by any hobby, user or " <>
+          "computer interest group to its members, or electronically by any BBS.",
+      terms: "https://www.classicdosgames.com/files/games/apogee/1majr14.zip",
+      downloads: [
+        %{
+          file: "1majr14.zip",
+          url: "https://www.classicdosgames.com/files/games/apogee/1majr14.zip",
+          sha256: "031785559c7950bf00f19bc3958617ccd969348a47045d649d13647403616c00",
+          # STRYKER.1 is the self-extracting zip its INSTALL.BAT unpacks with DEICE.
+          unpack: {:nested_zip, "STRYKER.1", [{"", "GAMES/STRYKER/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/STRYKER/LICENSE.DOC"],
+      sources: [],
+      commands: [
+        %{name: "STRYKER", title: "Major Stryker", dir: "GAMES/STRYKER", run: "MAJOR.EXE"}
+      ]
     }
   ]
 
@@ -865,12 +1014,14 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
       "paga" =>
         "stops while loading with \"Illegal function call in line 0 of module P1 TITB\", with the " <>
           "sound on or off",
+      "biomenace" =>
+        "stops at \"Initializing\" (the PC's EMS has no page frame) and, with /NOEMS, runs out of " <>
+          "conventional memory (\"MM_GetPtr: Out of memory!\"; 565 KB free)",
+      "carnage" =>
+        "on this PC its title and demo loop on, the keyboard ignored (Enter and Esc, also held)",
       "jill" =>
         "stops at \"Detecting your hardware\" with every switch it offers (/SB, /NOSB, /NOSND); " <>
-          "the only known fix is a third-party patch to the game, and its files stay as released",
-      "biomenace" =>
-        "stops at \"Initializing...Please Wait\" on this PC, also with BIOPATCH, the DOSBox team's " <>
-          "patch the release carries"
+          "the only known fix is a third-party patch to the game, and its files stay as released"
     }
   end
 
@@ -910,13 +1061,17 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
 
   @doc "The batch file a command becomes in `C:\\FDOS\\LINKS`: `{path on C:, text}`."
   @spec launcher(command()) :: {String.t(), String.t()}
-  def launcher(%{name: name, dir: dir, run: run}) do
+  def launcher(%{name: name, dir: dir, run: run} = command) do
     args = " %1 %2 %3 %4 %5 %6 %7 %8 %9"
+    after_run = if command[:after], do: command.after <> "\n", else: ""
 
     body =
       case dir do
-        nil -> "@ECHO OFF\n#{run}#{args}\n"
-        dir -> "@ECHO OFF\nC:\nCD \\#{String.replace(dir, "/", "\\")}\n#{run}#{args}\nCD \\\n"
+        nil ->
+          "@ECHO OFF\n#{run}#{args}\n#{after_run}"
+
+        dir ->
+          "@ECHO OFF\nC:\nCD \\#{String.replace(dir, "/", "\\")}\n#{run}#{args}\n#{after_run}CD \\\n"
       end
 
     {"FDOS/LINKS/#{name}.BAT", body}

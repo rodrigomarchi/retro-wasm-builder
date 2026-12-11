@@ -1180,6 +1180,66 @@
       "quit": {
         "sequence": "{HOLD300+Q}{WAIT1500}{HOLD300+Y}{WAIT2500}{HOLD300+Q}{WAIT1500}{HOLD300+Y}{WAIT3000}"
       }
+    },
+    {
+      "id": "mbash",
+      "category": "action",
+      "title": "Monster Bash",
+      "folder": "",
+      "command": "MBASH",
+      "wait": 10,
+      "demo": "{HOLD300+ENTER}{WAIT3000}",
+      "quit": {
+        "manual": "Press Esc, then Y; Esc closes each ordering screen after it"
+      }
+    },
+    {
+      "id": "duke2",
+      "category": "action",
+      "title": "Duke Nukem II",
+      "folder": "",
+      "command": "DUKE2",
+      "wait": 10,
+      "demo": "{HOLD300+ENTER}{WAIT3000}",
+      "quit": {
+        "manual": "In the main menu press Q for Quit Game, Enter, then Y; Esc closes the ordering screens"
+      }
+    },
+    {
+      "id": "hocus",
+      "category": "action",
+      "title": "Hocus Pocus",
+      "folder": "",
+      "command": "HOCUS",
+      "wait": 5,
+      "demo": "{DOWN}{WAIT400}{DOWN}{WAIT400}{DOWN}{WAIT400}{ENTER}{WAIT10000}{HOLD300+ENTER}{WAIT4000}",
+      "quit": {
+        "manual": "In the menu press Q for Quit, then Enter; Esc closes the ordering pages after it"
+      }
+    },
+    {
+      "id": "raptor",
+      "category": "action",
+      "title": "Raptor",
+      "folder": "",
+      "command": "RAPTOR",
+      "wait": 5,
+      "demo": "{ENTER}{WAIT1800}{ENTER}{WAIT1800}{ENTER}{WAIT1800}{ENTER}{WAIT1800}{ENTER}{WAIT1800}{ENTER}{WAIT1800}{ENTER}{WAIT1800}{ENTER}{WAIT1800}{ENTER}{WAIT1800}{ENTER}{WAIT1800}{WAIT12000}",
+      "quit": {
+        "sequence": "{WAIT3000}{HOLD300+UP}{WAIT2000}{HOLD300+ENTER}{WAIT3000}{HOLD300+ENTER}{WAIT3000}{ESC}{WAIT1500}{ESC}{WAIT1500}{ESC}{WAIT1500}{ESC}{WAIT1500}{ESC}{WAIT1500}"
+      }
+    },
+    {
+      "id": "stryker",
+      "category": "action",
+      "title": "Major Stryker",
+      "folder": "",
+      "command": "STRYKER",
+      "wait": 10,
+      "demo": "{HOLD300+ENTER}{WAIT3000}",
+      "quit": {
+        "sequence": "{HOLD300+ESC}{WAIT2500}{HOLD300+Y}{WAIT2500}{HOLD300+ESC}{WAIT2500}{HOLD300+Y}{WAIT2500}{WAIT1000}"
+      }
     }
   ]
 }
