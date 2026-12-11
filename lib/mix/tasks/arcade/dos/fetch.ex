@@ -64,7 +64,8 @@ defmodule Mix.Tasks.Arcade.Dos.Fetch do
     # Info-ZIP's unzip, not :zip: a DOS self-extractor (a program with the zip
     # appended) lists under :zip but fails to extract.
     case System.cmd("unzip", ["-qq", "-o", zip_path, "-d", dest_dir], stderr_to_stdout: true) do
-      {_out, 0} -> files
+      # Exit 1 is a warning (a self-extractor's leading program); the files are out.
+      {_out, code} when code in [0, 1] -> files
       {out, code} -> raise "unzip #{zip_path} failed (exit #{code}): #{out}"
     end
   end
@@ -103,7 +104,15 @@ defmodule Mix.Tasks.Arcade.Dos.Fetch do
             do: name
 
       {:error, reason} ->
-        raise "Cannot read #{zip_path}: #{inspect(reason)}"
+        # A self-extractor whose zip starts after a program (Jazz Jackrabbit's
+        # JAZZ1X.EXE) has no end record :zip can find; Info-ZIP reads it.
+        case System.cmd("zipinfo", ["-1", zip_path], stderr_to_stdout: false) do
+          {out, code} when code in [0, 1] ->
+            out |> String.split("\n", trim: true) |> Enum.reject(&String.ends_with?(&1, "/"))
+
+          _ ->
+            raise "Cannot read #{zip_path}: #{inspect(reason)}"
+        end
     end
   end
 

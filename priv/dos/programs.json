@@ -1072,6 +1072,54 @@
           "title": "Traffic Department 2192: Episode 3"
         }
       ]
+    },
+    {
+      "id": "pinball",
+      "category": "action",
+      "title": "Epic Pinball",
+      "folder": "",
+      "command": "PINBALL",
+      "wait": 8,
+      "demo": "{ENTER}{WAIT2000}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{ENTER}{WAIT2500}{ENTER}{WAIT2500}{ENTER}{WAIT2500}{DOWN}{WAIT300}{DOWN}{WAIT300}{ENTER}{WAIT9000}",
+      "quit": {
+        "sequence": "{ESC}{WAIT2500}Y{WAIT2000}"
+      }
+    },
+    {
+      "id": "catabyss",
+      "category": "action",
+      "title": "The Catacomb Abyss",
+      "folder": "",
+      "command": "CATABYSS",
+      "wait": 6,
+      "demo": "6{WAIT8000}",
+      "quit": {
+        "sequence": "{ESC}{WAIT3000}{SPACE}{WAIT3000}{SPACE}"
+      }
+    },
+    {
+      "id": "lure",
+      "category": "adventures",
+      "title": "Lure of the Temptress",
+      "folder": "",
+      "command": "LURE",
+      "wait": 10,
+      "demo": "{WAIT2500}{ESC}{WAIT1000}{ESC}{WAIT1000}{ESC}{WAIT10500}{ENTER}{WAIT8500}",
+      "quit": {
+        "manual": "It is played with the mouse and has no keyboard way out: use Restart in the PC's tab"
+      }
+    },
+    {
+      "id": "omf",
+      "category": "action",
+      "title": "One Must Fall 2097",
+      "folder": "",
+      "command": "OMF",
+      "wait": 10,
+      "demo": "{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{ENTER}{WAIT3000}{ENTER}{WAIT3000}{ENTER}{WAIT9000}",
+      "quit": {
+        "sequence": "{DOWN}{WAIT400}{DOWN}{WAIT400}{DOWN}{WAIT400}{DOWN}{WAIT400}{DOWN}{WAIT400}{ENTER}{WAIT6000}"
+      }
     }
   ]
 }

@@ -272,6 +272,22 @@ for (const program of programs) {
     await boot(page);
   }
 }
+// A declared program cannot be left by keyboard: with --shots it is started
+// and photographed all the same, then the PC is switched on again.
+if (shots) {
+  for (const program of declared.filter((p) => !p.variantOf)) {
+    const start = program.folder ? `CD ${program.folder}\n${program.command}\n` : `${program.command}\n`;
+    await type(page, start);
+    await page.waitForTimeout((program.wait || 6) * 1000);
+    if (program.demo) {
+      await type(page, program.demo);
+      await page.waitForTimeout(1500);
+    }
+    await page.screenshot({ path: path.join(shots, `${program.id}.png`) });
+    console.log(`shot ${program.id} (declared, the PC restarts after it)`);
+    await boot(page);
+  }
+}
 await browser.close();
 
 console.log(`\n${programs.length - failed.length}/${programs.length} came back to C:\\>`);

@@ -69,6 +69,10 @@ quoted and where it is written; `Dos.Licenses.extra_block/3` prints it into the 
 - The PC sets `BLASTER=A220 I5 D1 H5 T6` (v86's Sound Blaster 16) and loads `TP7P5FIX` once at
   boot (Turbo Pascal 7's "Runtime error 200"; a second run turns it off). Games that read held
   keys (Sopwith, Ken's Labyrinth) are driven with `{HOLD<ms>+KEY}` in the proof.
+- The PC has no upper memory (JEMM386 finds none; `I=TEST` did not help): 565 KB conventional free
+  and EMS without a page frame. Titles needing more stay out (`Extras.excluded/0`).
+- A program whose quit is declared (`quit.manual`) is still photographed by `--shots`; the PC is
+  switched on again after it.
 
 ## Phone touch pad
 

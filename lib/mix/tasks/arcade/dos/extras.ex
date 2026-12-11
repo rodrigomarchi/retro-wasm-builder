@@ -58,6 +58,13 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
           commands: [command()]
         }
 
+  # Tried with the resident CWSDPMI unloaded and JEMM386 at MAX=32M (which lets
+  # the host start): the program then stops on Borland Pascal's protected-mode
+  # "Runtime error 200", which TP7P5FIX (real mode only) does not reach.
+  @borland_pmode "a Borland Pascal protected-mode program (RTM, DPMI16BI.OVL): it refuses the " <>
+                   "resident CWSDPMI, and without it stops on \"Runtime error 200\"; the fix would " <>
+                   "patch the program, and its files stay as released"
+
   @apogee_2009 "https://legacy.3drealms.com/news/2009/03/several_old_games_released_as_freeware.html"
   @apogee_gpl "the source for these other games, so it's all been GPL'ed, and you can check it all out for free!"
   @borland ~r{(^|/)TURBO\.(COM|MSG)$}i
@@ -584,6 +591,119 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
           run: "TD3.EXE /sb"
         }
       ]
+    },
+    %{
+      id: "pinball",
+      title: "Epic Pinball (shareware)",
+      kind: :shareware,
+      owner: "Epic MegaGames",
+      licence: "Epic MegaGames Software License Agreement (shareware)",
+      texts: [],
+      grant:
+        "Epic allows and encourages bulletin board systems and online services to distribute the " <>
+          "Program by modem as long as the General Terms and Conditions set forth above are complied with.",
+      terms: "https://www.classicdosgames.com/files/games/epic/epicpn21.zip",
+      downloads: [
+        %{
+          file: "epicpn21.zip",
+          url: "https://www.classicdosgames.com/files/games/epic/epicpn21.zip",
+          sha256: "7339deef5599b882eb7c87d77499a36ab795e6d6589e90b4799f0c029a998335",
+          unpack: {:zip, [{"", "GAMES/PINBALL/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/PINBALL/LICENSE.DOC"],
+      sources: [],
+      commands: [
+        %{name: "PINBALL", title: "Epic Pinball", dir: "GAMES/PINBALL", run: "PINBALL.EXE"}
+      ]
+    },
+    %{
+      id: "catabyss",
+      title: "The Catacomb Abyss (shareware)",
+      kind: :shareware,
+      owner: "Softdisk Publishing (Gamer's Edge)",
+      licence: "Softdisk shareware license",
+      texts: [],
+      grant:
+        "This program may be freely distributed over BBS systems as long as there are no files " <>
+          "added to or removed from the original compressed file package.",
+      terms: "https://www.classicdosgames.com/files/games/softdisk/catabs13.zip",
+      downloads: [
+        %{
+          file: "catabs13.zip",
+          url: "https://www.classicdosgames.com/files/games/softdisk/catabs13.zip",
+          sha256: "c8232342d7d2f3a13ffa921198cc0723d11f80a7d5409aa29989a3ccb0182878",
+          unpack: {:zip, [{"", "GAMES/CATABYSS/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/CATABYSS/LICENSE.DOC"],
+      sources: [],
+      commands: [
+        %{name: "CATABYSS", title: "The Catacomb Abyss", dir: "GAMES/CATABYSS", run: "START.EXE"}
+      ]
+    },
+    %{
+      id: "lure",
+      title: "Lure of the Temptress",
+      kind: :freeware,
+      owner: "Revolution Software",
+      licence: "freeware (the ScummVM project's release, with the owner's license)",
+      texts: [],
+      grant:
+        "You may distribute this game for free on any medium, provided this license and all " <>
+          "associated copyright notices and disclaimers are left intact.",
+      terms: "https://downloads.scummvm.org/frs/extras/Lure%20of%20the%20Temptress/lure-1.1.zip",
+      downloads: [
+        %{
+          file: "lure-1.1.zip",
+          url:
+            "https://downloads.scummvm.org/frs/extras/Lure%20of%20the%20Temptress/lure-1.1.zip",
+          sha256: "f3178245a1483da1168c3a11e70b65d33c389f1f5df63d4f3a356886c1890108",
+          unpack: {:zip, [{"lure/", "GAMES/LURE/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/LURE/LICENSE.txt"],
+      sources: [],
+      commands: [
+        %{name: "LURE", title: "Lure of the Temptress", dir: "GAMES/LURE", run: "LURE.EXE"}
+      ]
+    },
+    %{
+      id: "omf",
+      title: "One Must Fall 2097",
+      kind: :freeware,
+      owner: "Diversions Entertainment",
+      licence: "freeware since February 1999",
+      texts: [],
+      grant:
+        "One Must Fall 2097 has been classified 'Freeware'. You can get it from some of the sites " <>
+          "listed in our cool links section.",
+      terms: "http://web.archive.org/web/20000226140651/http://www.omf.com:80/html/faq.html",
+      downloads: [
+        %{
+          file: "omf21cd.zip",
+          url: "https://www.classicdosgames.com/files/games/diversions/omf21cd.zip",
+          sha256: "567bee1b6a71477da6777a8dbdd32bd78833bcdd88242e3df0579c38db889dff",
+          unpack: {:zip, [{"", "GAMES/OMF/"}]}
+        },
+        # The game itself is a self-extracting archive inside the release; it
+        # stays as released, and its files are laid in GAME beside it.
+        %{
+          file: "omf21cd.zip",
+          url: "https://www.classicdosgames.com/files/games/diversions/omf21cd.zip",
+          sha256: "567bee1b6a71477da6777a8dbdd32bd78833bcdd88242e3df0579c38db889dff",
+          unpack: {:nested_zip, "OMF/OMF21.EXE", [{"", "GAMES/OMF/GAME/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: [],
+      sources: [],
+      commands: [
+        %{name: "OMF", title: "One Must Fall 2097", dir: "GAMES/OMF/GAME", run: "OMF.EXE"}
+      ]
     }
   ]
 
@@ -594,10 +714,17 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
   @spec excluded() :: %{String.t() => String.t()}
   def excluded do
     %{
-      "cyberdogs" =>
-        "Borland's 16-bit DPMI host (RTM, DPMI16BI.OVL) refuses the resident CWSDPMI and, without " <>
-          "it, page-faults under JEMM386 (Unhandled exception 000E); the known fix, JEMM's MAX=32M, " <>
-          "would starve DJGPP and Free Pascal",
+      "cyberdogs" => @borland_pmode,
+      "jazz" => @borland_pmode,
+      "nippon" =>
+        "needs 590 KB of free conventional memory; this PC leaves 565 KB (JEMM386 finds no upper " <>
+          "memory to load the residents into)",
+      "dreamweb" =>
+        "needs EMS with a page frame (\"Unable to allocate Expanded Memory\"), which this PC's JEMM386 " <>
+          "cannot set up without upper memory; the Arcade plays it through ScummVM",
+      "jill" =>
+        "stops at \"Detecting your hardware\" with every switch it offers (/SB, /NOSB, /NOSND); " <>
+          "the only known fix is a third-party patch to the game, and its files stay as released",
       "biomenace" =>
         "stops at \"Initializing...Please Wait\" on this PC, also with BIOPATCH, the DOSBox team's " <>
           "patch the release carries"
@@ -640,7 +767,7 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
 
   @doc "The batch file a command becomes in `C:\\FDOS\\LINKS`: `{path on C:, text}`."
   @spec launcher(command()) :: {String.t(), String.t()}
-  def launcher(%{name: name, dir: dir, run: run} = _command) do
+  def launcher(%{name: name, dir: dir, run: run}) do
     args = " %1 %2 %3 %4 %5 %6 %7 %8 %9"
 
     body =
