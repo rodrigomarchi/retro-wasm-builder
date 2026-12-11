@@ -15,6 +15,9 @@ PROMPT $P$G
 FDAPM APMDOS
 CTMOUSE > NUL
 CWSDPMI -p > NUL
+REM Turbo Pascal 7 programs stop with "Runtime error 200" on a fast CPU;
+REM this resident fix, loaded once (a second run turns it off), prevents it.
+TP7P5FIX > NUL
 CLS
 TYPE C:\RHC\BANNER.ANS
 ECHO RHC-READY > COM1

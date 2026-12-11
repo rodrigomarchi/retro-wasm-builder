@@ -28,7 +28,8 @@
 //
 // A sequence is plain text plus tokens: {ESC} {ENTER} {TAB} {SPACE}
 // {F1}..{F12} {UP} {DOWN} {LEFT} {RIGHT} {ALT+<key>} {CTRL+<key>}
-// {CTRLSHIFT+<key>} (GW-BASIC's Break), {WAIT<ms>}, and for a program left with the mouse (OpenGEM's File menu)
+// {CTRLSHIFT+<key>} (GW-BASIC's Break), {HOLD<ms>+<key>} (a key held down that
+// long), {SCROLLLOCK} (Sopwith's Break), {WAIT<ms>}, and for a program left with the mouse (OpenGEM's File menu)
 // {POINT x y}, {MOVE x y} and {CLICK}: the PC's pointer moves by how far the
 // mouse moves, so POINT sweeps it to the screen's corner first, then brings it
 // to x, y; MOVE goes straight on from where it is (down an open menu).
@@ -66,7 +67,7 @@ if (shots) fs.mkdirSync(shots, { recursive: true });
 
 // Set 1 make codes; a release is the code with the high bit set.
 const CODES = {
-  ALT: [0x38], ESC: [0x01], ENTER: [0x1c], TAB: [0x0f], SPACE: [0x39], BACKSPACE: [0x0e],
+  ALT: [0x38], SCROLLLOCK: [0x46], BREAK: [0xe0, 0x46], ESC: [0x01], ENTER: [0x1c], TAB: [0x0f], SPACE: [0x39], BACKSPACE: [0x0e],
   F1: [0x3b], F2: [0x3c], F3: [0x3d], F4: [0x3e], F5: [0x3f], F6: [0x40],
   F7: [0x41], F8: [0x42], F9: [0x43], F10: [0x44], F11: [0x57], F12: [0x58],
   UP: [0xe0, 0x48], DOWN: [0xe0, 0x50], LEFT: [0xe0, 0x4b], RIGHT: [0xe0, 0x4d],
@@ -109,7 +110,12 @@ function tokens(sequence) {
       if (mod === "ALT") out.push({ codes: [0x38, ...press(codes), 0xb8] });
       else if (mod === "CTRL") out.push({ codes: [0x1d, ...press(codes), 0x9d] });
       else if (mod === "CTRLSHIFT") out.push({ codes: [0x1d, 0x2a, ...press(codes), 0xaa, 0x9d] });
-      else if (mod) throw new Error(`unknown modifier ${mod}`);
+      else if (mod && mod.startsWith("HOLD")) {
+        // Held down, then let go: a game that reads which keys are down
+        // (Sopwith) misses a press and release that land between two looks.
+        const up = codes.length === 2 ? [codes[0], codes[1] | 0x80] : [codes[0] | 0x80];
+        out.push({ codes }, { wait: Number(mod.slice(4)) }, { codes: up });
+      } else if (mod) throw new Error(`unknown modifier ${mod}`);
       else out.push({ codes: press(codes) });
     }
   }

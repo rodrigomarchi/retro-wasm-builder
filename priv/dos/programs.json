@@ -980,6 +980,98 @@
         "sequence": "SYSTEM{ENTER}"
       },
       "expect": "Ok"
+    },
+    {
+      "id": "logo",
+      "category": "programming",
+      "title": "Berkeley Logo",
+      "folder": "",
+      "command": "LOGO",
+      "wait": 6,
+      "demo": "REPEAT 36 [RT 10 REPEAT 4 [FD 90 RT 90]]{ENTER}{WAIT4000}",
+      "quit": {
+        "sequence": "BYE{ENTER}"
+      }
+    },
+    {
+      "id": "sopwith",
+      "category": "action",
+      "title": "Sopwith",
+      "folder": "",
+      "command": "SOPWITH",
+      "wait": 6,
+      "demo": "S{WAIT3000}N{WAIT5000}",
+      "quit": {
+        "sequence": "{CTRL+BREAK}{WAIT3000}N"
+      }
+    },
+    {
+      "id": "liero",
+      "category": "action",
+      "title": "Liero",
+      "folder": "",
+      "command": "LIERO",
+      "wait": 6,
+      "demo": "{ENTER}{WAIT3000}",
+      "quit": {
+        "sequence": "{ESC}{WAIT1500}{ENTER}"
+      }
+    },
+    {
+      "id": "kenslab",
+      "category": "action",
+      "title": "Ken's Labyrinth",
+      "folder": "",
+      "command": "KENLAB",
+      "wait": 8,
+      "demo": "{ENTER}{WAIT2500}",
+      "quit": {
+        "sequence": "{ESC}{WAIT1000}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{DOWN}{WAIT300}{ENTER}{WAIT2000}{ENTER}"
+      }
+    },
+    {
+      "id": "jumpbump",
+      "category": "action",
+      "title": "Jump 'n Bump",
+      "folder": "",
+      "command": "JUMPBUMP",
+      "wait": 8,
+      "quit": {
+        "sequence": "{ESC}"
+      }
+    },
+    {
+      "id": "scorch",
+      "category": "action",
+      "title": "Scorched Earth",
+      "folder": "",
+      "command": "SCORCH",
+      "wait": 8,
+      "quit": {
+        "sequence": "{F1}{WAIT1500}Q{WAIT2000}Y{WAIT2500}{SPACE}"
+      }
+    },
+    {
+      "id": "td2192",
+      "category": "action",
+      "title": "Traffic Department 2192",
+      "folder": "",
+      "command": "TD1",
+      "wait": 8,
+      "demo": "{ESC}{WAIT4000}2{WAIT9000}",
+      "quit": {
+        "sequence": "{WAIT1500}{HOLD200+UP}{WAIT1500}{HOLD200+ENTER}{WAIT2500}{HOLD200+Y}"
+      },
+      "variants": [
+        {
+          "command": "TD2",
+          "title": "Traffic Department 2192: Episode 2"
+        },
+        {
+          "command": "TD3",
+          "title": "Traffic Department 2192: Episode 3"
+        }
+      ]
     }
   ]
 }

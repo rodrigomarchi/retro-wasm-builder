@@ -1051,6 +1051,16 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       source: :own,
       sha256: "53a0be1c42ae9f2cb3e501d9cbf5e4b9d1d829b934966e2ca0d6ab0486dd7843"
     },
+    # Fixes Turbo Pascal 7's "Runtime error 200" on fast machines without touching
+    # the program (Traffic Department 2192, Dos.Extras); FDAUTO.BAT loads it once.
+    %{
+      id: "tp7p5fix",
+      group: "util",
+      version: "1.04",
+      layer: :games,
+      source: :own,
+      sha256: "648488c03f9fa24272c7ade13e24d1ae6b2cac018b900981945025519d3ffc1e"
+    },
     # The Z-machine interpreter the Zork trilogy (Dos.Extras) runs on.
     %{
       id: "frotz",

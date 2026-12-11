@@ -37,7 +37,13 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   @chunk_size 262_144
   # DJGPP and Free Pascal run their own tools (cc1, as, ld) from their folders.
   @paths ~w(C:\\FDOS\\BIN C:\\FDOS\\LINKS C:\\DEVEL\\DJGPP\\BIN C:\\DEVEL\\FPC\\BIN\\GO32V2)
-  @env %{"DJGPP" => "C:\\DEVEL\\DJGPP\\DJGPP.ENV", "EUDIR" => "C:\\DEVEL\\EUPHORIA"}
+  # BLASTER names v86's Sound Blaster 16 (port 220h, IRQ 5, DMA 1 and 5): games
+  # that find no BLASTER variable stay silent.
+  @env %{
+    "DJGPP" => "C:\\DEVEL\\DJGPP\\DJGPP.ENV",
+    "EUDIR" => "C:\\DEVEL\\EUPHORIA",
+    "BLASTER" => "A220 I5 D1 H5 T6"
+  }
 
   # The languages whose packages bring no launcher: name typed at the prompt → program.
   @launchers [
@@ -63,7 +69,7 @@ defmodule Mix.Tasks.Arcade.BuildDos do
 
   @spec build(String.t()) :: :ok
   def build(arcade_dir) do
-    check_prerequisites!(~w(curl nasm mformat mcopy docker))
+    check_prerequisites!(~w(curl unzip nasm mformat mcopy docker))
     game = Path.join(arcade_dir, "freedos")
 
     IO.puts("  Fetching #{length(Packages.all())} FreeDOS packages...")
@@ -376,6 +382,16 @@ defmodule Mix.Tasks.Arcade.BuildDos do
 
   defp unpack_extra!(_extra, %{unpack: :none}, _path), do: %{}
   defp unpack_extra!(_extra, %{unpack: {:file, dest}}, path), do: %{dest => {:file, path}}
+
+  # An installer that is itself an archive holding the real one (UCBLogo's
+  # self-extractor carries INSTALLU.EXE): the inner archive is laid out.
+  defp unpack_extra!(extra, %{unpack: {:nested_zip, member, layout}} = download, path) do
+    outer = Path.join([@cache, "extract-extras", extra.id, "outer"])
+    File.rm_rf!(outer)
+    names = Fetch.extract_all!(path, outer)
+    unless member in names, do: raise("#{extra.id}: #{member} is not in #{download.file}")
+    unpack_extra!(extra, %{download | unpack: {:zip, layout}}, Path.join(outer, member))
+  end
 
   defp unpack_extra!(extra, %{unpack: {:zip, layout}}, path) do
     dest_dir = Path.join([@cache, "extract-extras", extra.id, Path.rootname(Path.basename(path))])

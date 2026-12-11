@@ -60,8 +60,13 @@ defmodule Mix.Tasks.Arcade.Dos.Fetch do
   def extract_all!(zip_path, dest_dir) do
     files = file_names(zip_path)
     File.mkdir_p!(dest_dir)
-    {:ok, _} = :zip.extract(String.to_charlist(zip_path), cwd: String.to_charlist(dest_dir))
-    files
+
+    # Info-ZIP's unzip, not :zip: a DOS self-extractor (a program with the zip
+    # appended) lists under :zip but fails to extract.
+    case System.cmd("unzip", ["-qq", "-o", zip_path, "-d", dest_dir], stderr_to_stdout: true) do
+      {_out, 0} -> files
+      {out, code} -> raise "unzip #{zip_path} failed (exit #{code}): #{out}"
+    end
   end
 
   @doc """

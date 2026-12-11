@@ -16,7 +16,8 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
   - `texts`: full licence texts (`priv/licenses/texts`) the terms name.
   - `downloads`: `file` (name in the cache), `url`, `sha256`, and how it lands:
     `{:zip, layout}` unpacks it, `layout` mapping each path prefix inside the
-    archive to a folder on C: (`""` matches everything); `{:file, dest}`
+    archive to a folder on C: (`""` matches everything); `{:nested_zip,
+    member, layout}` does the same for an archive inside it; `{:file, dest}`
     copies it as one file. Inside a zip, a path no prefix maps fails the build,
     except those `exclude` names (`Regex`), which stay off C: — never a file of
     the program, only material the archive carries that is not ours to pass on.
@@ -34,7 +35,11 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
           file: String.t(),
           url: String.t(),
           sha256: String.t(),
-          unpack: {:zip, layout()} | {:file, String.t()} | :none
+          unpack:
+            {:zip, layout()}
+            | {:nested_zip, String.t(), layout()}
+            | {:file, String.t()}
+            | :none
         }
   @type command :: %{name: String.t(), title: String.t(), dir: String.t() | nil, run: String.t()}
   @type extra :: %{
@@ -375,8 +380,229 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
       licence_files: [],
       sources: [{:download, "umoria-5.5.2.tar.gz"}],
       commands: [%{name: "MORIA", title: "Umoria", dir: "GAMES/MORIA", run: "UMORIA.EXE"}]
+    },
+    %{
+      id: "logo",
+      title: "Berkeley Logo (UCBLogo) 5.3",
+      kind: :free,
+      owner: "Brian Harvey and the University of California, Berkeley",
+      licence:
+        "GPL-2.0; the executables carry Zortech C++ library code, distributed with Zortech's permission",
+      texts: ["GPL-2.0.txt"],
+      grant:
+        "This program is free software; you can redistribute it and/or modify it under the terms of " <>
+          "the GNU General Public License as published by the Free Software Foundation",
+      terms: "https://people.eecs.berkeley.edu/~bh/logo.html",
+      downloads: [
+        %{
+          file: "blogo.exe",
+          url: "https://people.eecs.berkeley.edu/~bh/downloads/blogo.exe",
+          sha256: "5016ea9530e9645a67360945c3408083c01970a55ea83f5ee3c4691af70e426d",
+          unpack: {:nested_zip, "INSTALLU.EXE", [{"UCBLOGO/", "DEVEL/UCBLOGO/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: [],
+      sources: [{:download, "blogo.exe"}],
+      commands: [
+        %{
+          name: "LOGO",
+          title: "Berkeley Logo",
+          dir: "DEVEL/UCBLOGO",
+          run:
+            "SET LOGOLIB=C:\\DEVEL\\UCBLOGO\\LOGOLIB\nSET LOGOHELP=C:\\DEVEL\\UCBLOGO\\HELPFILES\n" <>
+              "SET JOVERC=C:\\DEVEL\\UCBLOGO\\JOVE\\JOVE.RC\nSET DESCRIBE=C:\\DEVEL\\UCBLOGO\\JOVE\\CMDS.DOC\n" <>
+              "SET FG_DISPLAY=VGA12\nBL.EXE"
+        }
+      ]
+    },
+    %{
+      id: "sopwith",
+      title: "Sopwith: The Author's Edition",
+      kind: :free,
+      owner: "David L. Clark",
+      licence: "GPL-2.0 or later (the 2003 release)",
+      texts: ["GPL-2.0.txt"],
+      grant:
+        "This program is free software; you can redistribute it and/or modify it under the terms of " <>
+          "the GNU General Public License as published by the Free Software Foundation",
+      terms: "https://fragglet.github.io/sdl-sopwith/history4.html",
+      downloads: [
+        %{
+          file: "swauth.zip",
+          url: "https://fragglet.github.io/sdl-sopwith/original-files/swauth.zip",
+          sha256: "e8a147911e3f0a1ed70e7914a4a48837a4f42ac3ae99d3c0c5d3a49eafcf6035",
+          unpack: {:zip, [{"swauth/", "GAMES/SOPWITH/"}]}
+        },
+        %{
+          file: "gplsrc.zip",
+          url: "https://fragglet.github.io/sdl-sopwith/original-files/gplsrc.zip",
+          sha256: "8d007dc92073a60db6242c92736637dc8ae3111c4646f5f1083f42b2d96b1678",
+          unpack: :none
+        }
+      ],
+      exclude: [],
+      licence_files: [],
+      sources: [{:download, "gplsrc.zip"}],
+      commands: [%{name: "SOPWITH", title: "Sopwith", dir: "GAMES/SOPWITH", run: "SWAUTH.EXE -k"}]
+    },
+    %{
+      id: "liero",
+      title: "Liero 1.33",
+      kind: :freeware,
+      owner: "Joosa Riekkinen",
+      licence: "WTFPL (data and binary); SMIX sound library BSD-3-Clause",
+      texts: [],
+      grant:
+        "The original Liero data and binary files are copyright 1998 Joosa Riekkinen. " <>
+          "They are, unless otherwise stated, available under the WTFPL license",
+      terms: "https://www.liero.be/download/lierov133winxp.zip",
+      downloads: [
+        %{
+          file: "lierov133winxp.zip",
+          url: "https://www.liero.be/download/lierov133winxp.zip",
+          sha256: "c1f0331d00ec983263a2d8c395947306eb590843883d2b81272201b6e3859112",
+          unpack: {:zip, [{"", "GAMES/LIERO/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/LIERO/LICENSE.TXT"],
+      sources: [],
+      commands: [%{name: "LIERO", title: "Liero", dir: "GAMES/LIERO", run: "LIERO.EXE"}]
+    },
+    %{
+      id: "kenslab",
+      title: "Ken's Labyrinth",
+      kind: :freeware,
+      owner: "Ken Silverman",
+      licence: "freeware (1999 release)",
+      texts: [],
+      grant: "You may copy this software freely.",
+      terms: "https://www.classicdosgames.com/files/games/kensilverman/labfull.zip",
+      downloads: [
+        %{
+          file: "labfull.zip",
+          url: "https://www.classicdosgames.com/files/games/kensilverman/labfull.zip",
+          sha256: "ec61402282596c6aeef52a711306b83d0c9cbf57d1e02d0d721f1b2a739cf6f2",
+          unpack: {:zip, [{"", "GAMES/KENLAB/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/KENLAB/README.TXT"],
+      sources: [],
+      commands: [%{name: "KENLAB", title: "Ken's Labyrinth", dir: "GAMES/KENLAB", run: "KEN.EXE"}]
+    },
+    %{
+      id: "jumpbump",
+      title: "Jump 'n Bump",
+      kind: :freeware,
+      owner: "Brainchild Design",
+      licence: "freeware",
+      texts: [],
+      grant:
+        "We encourage you to spread this game to all your friends! You are also allowed to put this " <>
+          "game on your homepage, on CD:s and magazines.",
+      terms: "https://www.classicdosgames.com/files/games/brainchild/jumpbump.zip",
+      downloads: [
+        %{
+          file: "jumpbump.zip",
+          url: "https://www.classicdosgames.com/files/games/brainchild/jumpbump.zip",
+          sha256: "0b8bc9ae25b19a8e5bf99376cf3fdb38a970dfde0ce842ede1c6220027c11238",
+          unpack: {:zip, [{"", "GAMES/JUMPBUMP/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/JUMPBUMP/readme.txt"],
+      sources: [],
+      commands: [
+        %{name: "JUMPBUMP", title: "Jump 'n Bump", dir: "GAMES/JUMPBUMP", run: "JUMPBUMP.EXE"}
+      ]
+    },
+    %{
+      id: "scorch",
+      title: "Scorched Earth 1.5",
+      kind: :shareware,
+      owner: "Wendell Hicken",
+      licence: "shareware",
+      texts: [],
+      grant:
+        "Feel free to upload the shareware version of Scorch to your favorite local BBS, and share it " <>
+          "with your friends.",
+      terms: "https://www.whicken.com/scorch/",
+      downloads: [
+        %{
+          file: "scorch15.zip",
+          url: "https://www.whicken.com/scorch/scorch15.zip",
+          sha256: "74cd3c4374fe9092484e8e5f9a55ecb863bae769c4f7a8714f4aa23239820969",
+          unpack: {:zip, [{"", "GAMES/SCORCH/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: [],
+      sources: [],
+      commands: [
+        %{name: "SCORCH", title: "Scorched Earth", dir: "GAMES/SCORCH", run: "SCORCH.EXE"}
+      ]
+    },
+    %{
+      id: "td2192",
+      title: "Traffic Department 2192",
+      kind: :freeware,
+      owner: "John Pallett-Plowright (P2 Games)",
+      licence: "Creative Commons Attribution-NoDerivs 3.0",
+      texts: [],
+      grant: "This work is licensed under the Creative Commons Attribution-NoDerivs 3.0 License.",
+      terms: "http://creativecommons.org/licenses/by-nd/3.0/",
+      downloads: [
+        %{
+          file: "td2192f.zip",
+          url: "https://www.classicdosgames.com/files/games/p2/td2192f.zip",
+          sha256: "d8a83b0c86823896b287a4828330930f83bd267d1d239f1657a20d011e92dc0f",
+          unpack: {:zip, [{"", "GAMES/TD2192/"}]}
+        }
+      ],
+      exclude: [],
+      licence_files: ["GAMES/TD2192/LICENSE.TXT"],
+      sources: [],
+      commands: [
+        %{
+          name: "TD1",
+          title: "Traffic Department 2192: Episode 1",
+          dir: "GAMES/TD2192",
+          run: "TD1.EXE /sb"
+        },
+        %{
+          name: "TD2",
+          title: "Traffic Department 2192: Episode 2",
+          dir: "GAMES/TD2192",
+          run: "TD2.EXE /sb"
+        },
+        %{
+          name: "TD3",
+          title: "Traffic Department 2192: Episode 3",
+          dir: "GAMES/TD2192",
+          run: "TD3.EXE /sb"
+        }
+      ]
     }
   ]
+
+  @doc """
+  Titles that were checked and left off, with the reason — the record that
+  keeps them from being tried again blind.
+  """
+  @spec excluded() :: %{String.t() => String.t()}
+  def excluded do
+    %{
+      "cyberdogs" =>
+        "Borland's 16-bit DPMI host (RTM, DPMI16BI.OVL) refuses the resident CWSDPMI and, without " <>
+          "it, page-faults under JEMM386 (Unhandled exception 000E); the known fix, JEMM's MAX=32M, " <>
+          "would starve DJGPP and Free Pascal",
+      "biomenace" =>
+        "stops at \"Initializing...Please Wait\" on this PC, also with BIOPATCH, the DOSBox team's " <>
+          "patch the release carries"
+    }
+  end
 
   @spec all() :: [extra()]
   def all, do: @extras

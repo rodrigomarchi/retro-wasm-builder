@@ -66,6 +66,9 @@ quoted and where it is written; `Dos.Licenses.extra_block/3` prints it into the 
   `node scripts/dos_programs_check.mjs --steps 'CMD{ENTER}' '{WAIT5000}' K C …` (one picture and
   the screen's last lines per sequence, in `tmp/dos/steps/`), then written as `demo` and `quit`.
 - Compress keeps every `*.tar.gz`: a published source tarball is not a stale gzip copy.
+- The PC sets `BLASTER=A220 I5 D1 H5 T6` (v86's Sound Blaster 16) and loads `TP7P5FIX` once at
+  boot (Turbo Pascal 7's "Runtime error 200"; a second run turns it off). Games that read held
+  keys (Sopwith, Ken's Labyrinth) are driven with `{HOLD<ms>+KEY}` in the proof.
 
 ## Phone touch pad
 
