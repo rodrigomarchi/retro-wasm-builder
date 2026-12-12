@@ -173,8 +173,10 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         }) };
       """,
       restart_js: "emulator.restart();",
-      extra_buttons: ctrl_alt_del_button(),
-      extra_js: mouse_and_ctrl_alt_del_js()
+      # No Ctrl+Alt+Del button: DSL's inittab gives those keys to
+      # "/etc/init 0", which switches the machine off.
+      extra_buttons: "",
+      extra_js: mouse_lock_js()
     ]
   end
 
@@ -386,14 +388,20 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
   end
 
   defp mouse_and_ctrl_alt_del_js do
+    mouse_lock_js() <>
+      """
+        document.getElementById("ctrl-alt-del").addEventListener("click", () => {
+          emulator.keyboard_send_scancodes([0x1d, 0x38, 0xe0, 0x53, 0xe0, 0xd3, 0xb8, 0x9d]);
+        });
+      """
+  end
+
+  defp mouse_lock_js do
     """
       // v86 reads the mouse relative: a click on the screen locks the
       // pointer to it, as v86's own page does; Esc gives it back.
       container.addEventListener("click", () => {
         if (!matchMedia("(hover: none)").matches) emulator.lock_mouse();
-      });
-      document.getElementById("ctrl-alt-del").addEventListener("click", () => {
-        emulator.keyboard_send_scancodes([0x1d, 0x38, 0xe0, 0x53, 0xe0, 0xd3, 0xb8, 0x9d]);
       });
     """
   end

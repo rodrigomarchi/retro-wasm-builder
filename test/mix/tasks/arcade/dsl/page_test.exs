@@ -40,9 +40,12 @@ defmodule Mix.Tasks.Arcade.Dsl.PageTest do
     assert page =~ "<kbd>Enter</kbd> skips the boot prompt"
   end
 
-  test "locks the mouse on a click and sends Ctrl+Alt+Del from a button", %{page: page} do
+  # DSL's inittab gives Ctrl+Alt+Del to "/etc/init 0": a button sending it
+  # would switch the PC off.
+  test "locks the mouse on a click, and has no Ctrl+Alt+Del button", %{page: page} do
     assert page =~ "emulator.lock_mouse()"
-    assert page =~ ~s(id="ctrl-alt-del")
+    refute page =~ ~s(id="ctrl-alt-del")
+    refute page =~ "0xe0, 0x53"
   end
 
   test "Restart reboots; tests wait for the graphical desktop", %{page: page} do
