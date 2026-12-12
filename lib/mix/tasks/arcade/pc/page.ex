@@ -45,7 +45,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
   its disk (`url`, `size` and, for a hard disk in parts, `chunk_size`) and,
   for ReactOS, the saved state's file.
   """
-  @spec render(:dos | :reactos | :kolibrios | :riscos | :atarist, map()) :: String.t()
+  @spec render(:dos | :reactos | :kolibrios | :riscos | :atarist | :dsl, map()) :: String.t()
   def render(system, machine) do
     assigns =
       for {key, value} <- assigns(system, machine),
@@ -140,6 +140,35 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         // Tests and captures wait on this instead of on the clock: the PC
         // is ready once its screen turns graphical (the desktop's mode).
         window.rhcKolibrios = { emulator, ready: new Promise((resolve) => {
+          emulator.add_listener("screen-set-size", ([, , bpp]) => { if (bpp > 0) resolve(); });
+        }) };
+      """,
+      restart_js: "emulator.restart();",
+      extra_buttons: ctrl_alt_del_button(),
+      extra_js: mouse_and_ctrl_alt_del_js()
+    ]
+  end
+
+  defp assigns(:dsl, %{disk: disk} = machine) do
+    [
+      title: "Damn Small Linux — a whole Linux desktop in 50 MB, in your browser",
+      name: "Damn Small Linux",
+      badge: "DSL #{machine.version}",
+      licence: "dsl",
+      powered_by: "Damn Small Linux",
+      hint:
+        "Click the screen to use the mouse; <kbd>Esc</kbd> gives it back. <kbd>Enter</kbd> skips the boot prompt",
+      disk_json: JSON.encode!(disk),
+      drive_js: "    cdrom: { url: disk.url, size: disk.size, async: true },",
+      machine_js: """
+          memory_size: #{machine.memory_mb} * 1024 * 1024,
+          vga_memory_size: #{machine.vga_memory_mb} * 1024 * 1024,
+          acpi: #{machine.acpi},
+      """,
+      ready_js: """
+        // Tests and captures wait on this instead of on the clock: the PC
+        // is ready once its screen turns graphical (X starts).
+        window.rhcDsl = { emulator, ready: new Promise((resolve) => {
           emulator.add_listener("screen-set-size", ([, , bpp]) => { if (bpp > 0) resolve(); });
         }) };
       """,

@@ -1,0 +1,56 @@
+defmodule Mix.Tasks.Arcade.Dsl.PageTest do
+  use ExUnit.Case, async: true
+
+  alias Mix.Tasks.Arcade.BuildDsl
+
+  @machine %{
+    disk: %{url: "dsl-e60d8205.iso", size: 52_824_064},
+    version: "4.11 RC2",
+    memory_mb: 256,
+    vga_memory_mb: 8,
+    acpi: false
+  }
+
+  setup do
+    %{page: BuildDsl.page(@machine)}
+  end
+
+  # The static host answers byte ranges; v86 reads the CD as it needs it
+  # instead of downloading all 50 MB before the boot.
+  test "boots the versioned CD, read by range, with no hard disk and no saved state", %{
+    page: page
+  } do
+    assert page =~ ~s("url":"dsl-e60d8205.iso")
+    assert page =~ "cdrom: { url: disk.url, size: disk.size, async: true },"
+    refute page =~ "hda:"
+    refute page =~ "fda:"
+    refute page =~ "initial_state"
+  end
+
+  test "starts a 256 MiB machine", %{page: page} do
+    assert page =~ "memory_size: 256 * 1024 * 1024"
+    assert page =~ "vga_memory_size: 8 * 1024 * 1024"
+  end
+
+  test "is the platform's window, named for DSL and its version", %{page: page} do
+    assert page =~ "RetroHexChat — Damn Small Linux"
+    assert page =~ "DSL 4.11 RC2"
+    assert page =~ ~s(href="../licenses/dsl.txt")
+    assert page =~ "powered by Damn Small Linux"
+    assert page =~ "<kbd>Enter</kbd> skips the boot prompt"
+  end
+
+  test "locks the mouse on a click and sends Ctrl+Alt+Del from a button", %{page: page} do
+    assert page =~ "emulator.lock_mouse()"
+    assert page =~ ~s(id="ctrl-alt-del")
+  end
+
+  test "Restart reboots; tests wait for the graphical desktop", %{page: page} do
+    assert page =~ "emulator.restart();"
+    assert page =~ "window.rhcDsl"
+  end
+
+  test "a tap on the screen does not open the phone's keyboard", %{page: page} do
+    refute page =~ ~s[stage.addEventListener("click"]
+  end
+end

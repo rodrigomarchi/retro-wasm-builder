@@ -1,0 +1,243 @@
+{
+  "programs": [
+    {
+      "id": "canfield",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Canfield"
+      ],
+      "command": "ace_canfield",
+      "wait": 4
+    },
+    {
+      "id": "freecell",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Freecell"
+      ],
+      "command": "ace_freecell",
+      "wait": 4
+    },
+    {
+      "id": "golf",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Golf"
+      ],
+      "command": "ace_golf",
+      "wait": 4
+    },
+    {
+      "id": "mastermind",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Mastermind"
+      ],
+      "command": "ace_mastermind",
+      "wait": 4
+    },
+    {
+      "id": "minesweeper",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Minesweeper"
+      ],
+      "command": "ace_minesweeper",
+      "wait": 4
+    },
+    {
+      "id": "pegged",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Pegged"
+      ],
+      "command": "ace_pegged",
+      "wait": 4
+    },
+    {
+      "id": "solitaire",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Solitaire"
+      ],
+      "command": "ace_solitaire",
+      "wait": 4
+    },
+    {
+      "id": "taipei",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Taipei"
+      ],
+      "command": "ace_taipei",
+      "wait": 4
+    },
+    {
+      "id": "thornq",
+      "category": "games",
+      "menu": [
+        "Games",
+        "Thornq"
+      ],
+      "command": "ace_thornq",
+      "wait": 4
+    },
+    {
+      "id": "beaver",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Editors",
+        "Beaver"
+      ],
+      "command": "beaver",
+      "wait": 5
+    },
+    {
+      "id": "notepad",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Editors",
+        "Notepad"
+      ],
+      "command": "editor",
+      "wait": 5
+    },
+    {
+      "id": "vim",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Editors",
+        "Vim"
+      ],
+      "command": "aterm +tr -T \"Vim\" -e vi",
+      "wait": 5
+    },
+    {
+      "id": "mtpaint",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Graphics",
+        "mtPaint"
+      ],
+      "command": "/usr/bin/X11/mtpaint",
+      "wait": 5
+    },
+    {
+      "id": "ted",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Office",
+        "Ted Word Processing"
+      ],
+      "command": "ted",
+      "wait": 5
+    },
+    {
+      "id": "siag",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Office",
+        "Siag Spreadsheet"
+      ],
+      "command": "/usr/local/bin/siag",
+      "wait": 5
+    },
+    {
+      "id": "xcalc",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Office",
+        "Calculator"
+      ],
+      "command": "xcalc",
+      "wait": 5
+    },
+    {
+      "id": "calendar",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Office",
+        "Calendar"
+      ],
+      "command": "/usr/local/bin/calendar.lua",
+      "wait": 5
+    },
+    {
+      "id": "xmms",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Sound",
+        "Xmms Audio/MPEG"
+      ],
+      "command": "xmms",
+      "wait": 5
+    },
+    {
+      "id": "dillo",
+      "category": "apps",
+      "menu": [
+        "Apps",
+        "Net",
+        "Browsers",
+        "Dillo"
+      ],
+      "command": "dillo file:/usr/share/doc/dsl/getting_started.html",
+      "wait": 5
+    },
+    {
+      "id": "aterm",
+      "category": "system",
+      "menu": [
+        "aTerm (taskbar)"
+      ],
+      "command": "aterm",
+      "wait": 4
+    },
+    {
+      "id": "emelfm",
+      "category": "system",
+      "menu": [
+        "Apps",
+        "Tools",
+        "Emelfm File Manager",
+        "Emelfm"
+      ],
+      "command": "/usr/X11R6/bin/emelfm",
+      "wait": 4
+    },
+    {
+      "id": "cpanel",
+      "category": "system",
+      "menu": [
+        "System",
+        "Control Panel"
+      ],
+      "command": "cpanel.lua",
+      "wait": 4
+    },
+    {
+      "id": "desktop",
+      "category": "system",
+      "menu": [],
+      "command": "",
+      "wait": 4
+    }
+  ]
+}

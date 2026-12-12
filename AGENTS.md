@@ -3,8 +3,9 @@
 Compiles classic game engines to WebAssembly and packages each game with its legally
 distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines,
 plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86), the ReactOS PC (`reactos`: ReactOS 0.4.16
-on v86), the KolibriOS PC (`kolibrios`: KolibriOS's floppy on v86) and the RISC OS PC (`riscos`:
-RISC OS 5 on RPCEmu-WASM) and the Atari ST PC (`atarist`: EmuTOS on EstyJS), see README.
+on v86), the KolibriOS PC (`kolibrios`: KolibriOS's floppy on v86), the RISC OS PC (`riscos`:
+RISC OS 5 on RPCEmu-WASM), the Atari ST PC (`atarist`: EmuTOS on EstyJS) and the DSL PC
+(`dsl`: Damn Small Linux 4.11 RC2's CD on v86), see README.
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
 
@@ -140,6 +141,15 @@ program built with mtools. Only programs whose author's own published terms let 
 (quoted in `Atarist.Release.programs/0` and the licence file); MIT notices and AGPL sources ship.
 A program goes in its disk's AUTO folder so it starts at boot; one that does not start under EmuTOS
 in EstyJS (Megastar's MSA) or needs the monochrome monitor (Ballerburg) stays out.
+
+## The DSL family
+
+`make build.dsl` writes `dsl/`: the project's CD, unmodified (the owner chose to keep its closed
+Atheros module and its 30 s boot prompt), read by v86 in byte ranges.
+- `.iso` is never gzipped (`arcade.compress`): ranges of a gzip copy are the wrong bytes.
+- Programs open from JWM's menu; `scripts/dsl_shots.mjs` types the menu's command in an aterm
+  (Ctrl+Alt+Enter) and waits for the desktop's icons, not the clock. A program that needs the
+  network or a file first (xTris, Slide Puzzle, xzgv) leaves the catalogue.
 
 ## Phone touch pad
 

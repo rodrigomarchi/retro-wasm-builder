@@ -1,6 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
-        build.dos build.reactos build.kolibrios build.riscos build.atarist test.dos.boot test.dos.programs measure.dos \
+        build.dos build.reactos build.kolibrios build.riscos build.atarist build.dsl test.dos.boot test.dos.programs measure.dos \
         build.skip-engines touchpad licenses compress \
         serve \
         format format.check test lint
@@ -64,6 +64,9 @@ build.riscos: ## Build only the RISC OS PC: RISC OS 5 on RPCEmu-WASM (installs e
 
 build.atarist: ## Build only the Atari ST PC: EmuTOS on EstyJS, a floppy per program (needs mtools)
 	mix arcade.build --only atarist
+
+build.dsl: ## Build only the DSL PC: Damn Small Linux 4.11 RC2's CD, as published, on v86
+	mix arcade.build --only dsl
 
 DOS_GAME := priv/static/arcade/freedos
 DOS_CHECK := node scripts/dos_boot_check.mjs --game $(DOS_GAME)

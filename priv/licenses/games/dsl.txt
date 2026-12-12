@@ -1,0 +1,91 @@
+DSL PC — DAMN SMALL LINUX 4.11 RC2 IN YOUR BROWSER — LICENSES AND CREDITS
+
+A PC that boots Damn Small Linux from its CD, inside the browser. Damn Small
+Linux is a whole Linux desktop in about 50 MB, built on Knoppix and Debian
+by John Andrews and the DSL community: http://www.damnsmalllinux.org/
+
+The CD is the project's own dsl-4.11.rc2.iso, shipped exactly as published,
+byte for byte, with nothing added and nothing taken off:
+https://distro.ibiblio.org/damnsmall/release_candidate/dsl-4.11.rc2.iso
+(MD5 4b61c7892eefc23b71d4931bdcc3f1f1, as the project's
+dsl-4.11.rc2.iso.md5.txt lists it; SHA-256
+e60d8205c2af82987eea1032dfbf36e511239c28a53278d83459146fae947306).
+
+Its licence, from the CD's own Getting Started page
+(/usr/share/doc/dsl/getting_started.html):
+
+  "Damn Small Linux being derived from GNU/Linux, Debian, & Knoppix is also
+  covered by the GPL v2 License. All custom code developed for DSL are
+  therfore also covered by the same GPL v2 License. Any other software
+  contained within, if not specifically stated would also fall under the
+  same such license."
+
+The full text of the GNU General Public License, version 2, is GPL-2.0.txt
+beside this file. The programs on the CD carry their own authors' notices
+in their documentation, on the CD.
+
+SOURCES
+
+The PC's source/ folder holds the kernel source the project publishes for
+this release (https://distro.ibiblio.org/damnsmall/current/kernel/):
+Linux 2.4.31 as released, Knoppix's kernel patch and DSL's kernel
+configuration. For the CD's other GPL programs the project makes this
+written offer, which is passed along unchanged in source/GPL_Sources.txt
+(the GPL v2's section 3c, for non-commercial redistribution):
+
+  "We honnor the GPL and will send anybody the sources to the GPL software
+  in Damn Small. If you want to recive copies of the software please send
+  us $7 (cost of media and shipping) and we will gladly mail you the
+  sources."
+
+ATHEROS WIRELESS HAL (ath_hal.o)
+
+The CD carries one module that is not free software:
+/lib/modules/2.4.31/net/ath_hal.o, the Atheros Hardware Access Layer used by
+the MadWifi wireless driver, HAL version 0.9.17.2, by Errno Consulting and
+Sam Leffler; the module itself declares license=Proprietary. It is shipped
+unmodified, as its terms ask. Its terms, from the HAL distribution's
+COPYRIGHT file:
+
+  Copyright (c) 2002-2006 Sam Leffler, Errno Consulting, Atheros
+  Communications, Inc.  All rights reserved.
+
+  Redistribution and use in source and binary forms are permitted
+  provided that the following conditions are met:
+  1. The materials contained herein are unmodified and are used
+     unmodified.
+  2. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following NO
+     ''WARRANTY'' disclaimer below (''Disclaimer''), without
+     modification.
+  3. Redistributions in binary form must reproduce at minimum a
+     disclaimer similar to the Disclaimer below and any redistribution
+     must be conditioned upon including a substantially similar
+     Disclaimer requirement for further binary redistribution.
+  4. Neither the names of the above-listed copyright holders nor the
+     names of any contributors may be used to endorse or promote
+     product derived from this software without specific prior written
+     permission.
+
+  NO WARRANTY
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  ''AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF NONINFRINGEMENT,
+  MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+  IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE
+  FOR SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+  USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+  OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+  SUCH DAMAGES.
+
+Any further redistribution of the CD must carry this disclaimer with it.
+The browser's PC has no wireless card, so the module is never loaded here.
+In 2008 the HAL's source was published under the ISC licence.
+
+THE BOOT PROMPT
+
+The CD waits at its boot: prompt for its own half minute, as published;
+Enter starts it at once.

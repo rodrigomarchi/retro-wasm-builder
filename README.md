@@ -69,6 +69,7 @@ make build.reactos     # the ReactOS PC: ReactOS 0.4.16 on v86 (needs xorriso, m
 make build.kolibrios   # the KolibriOS PC: KolibriOS's floppy on v86 (needs p7zip, mtools, docker)
 make build.riscos      # the RISC OS PC: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 + Qt 6.5.3 wasm in tmp/riscos)
 make build.atarist     # the Atari ST PC: EmuTOS on EstyJS, a floppy per program (needs mtools)
+make build.dsl         # the DSL PC: Damn Small Linux 4.11 RC2's CD, as published, on v86
 ```
 
 `make help` lists every target.
@@ -308,6 +309,24 @@ page is ours. EstyJS has floppies only and 1 MB of memory.
 `scripts/atarist_shots.mjs` (with `make serve`) photographs each program as
 its disk boots; the app's catalogue (`priv/atarist/programs.json`) is the
 same list.
+
+### DSL PC — Damn Small Linux 4.11 RC2 on v86
+
+| ID    | What                                                              |
+|-------|-------------------------------------------------------------------|
+| `dsl` | Damn Small Linux 4.11 RC2 (GPL-2), its CD booted as published on v86, as v86's own `dsl` profile does |
+
+- The CD ships byte for byte, closed Atheros module (`ath_hal.o`, terms
+  quoted in the licence file) and half-minute boot prompt included.
+- v86 reads the CD by byte range (`async: true`): the static host's nginx
+  answers ranges, `make serve` does too, and `mix arcade.compress` skips
+  `.iso` (a range of a gzip copy would be the wrong bytes).
+- `dsl/source/` holds the kernel source the
+  project publishes and its written offer for the other GPL sources.
+
+`scripts/dsl_shots.mjs` (with `make serve`) opens each program of
+`priv/dsl/programs.json` from an aterm (the menu's own command) and
+photographs it; the app's catalogue is the same list.
 
 ---
 
