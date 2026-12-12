@@ -20,6 +20,11 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
     (the page reloads itself once, the first time). The folders RPCEmu's
     data packer drops are made again before the program starts; the PC is
     ready once RPCEmu's HostFS registers. Restart loads the page again.
+  - **The Atari ST** is EstyJS, an emulator in plain JavaScript booting
+    EmuTOS. Each program is a floppy of its own, chosen from a list in the
+    toolbar: choosing one loads the page again with it in drive A (`?disk=`),
+    a fresh ST that starts it. Sound is off until its button is pressed, as
+    EstyJS starts.
   - **KolibriOS** boots its official 1.44 MB floppy every time, as v86's own
     demo profile does (the boot screen waits five seconds, then the desktop
     comes up); it is ready once the screen turns graphical. Restart reboots
@@ -40,7 +45,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
   its disk (`url`, `size` and, for a hard disk in parts, `chunk_size`) and,
   for ReactOS, the saved state's file.
   """
-  @spec render(:dos | :reactos | :kolibrios | :riscos, map()) :: String.t()
+  @spec render(:dos | :reactos | :kolibrios | :riscos | :atarist, map()) :: String.t()
   def render(system, machine) do
     assigns =
       for {key, value} <- assigns(system, machine),
@@ -227,6 +232,118 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       </script>
       """,
       extra_buttons: ""
+    ]
+  end
+
+  defp assigns(:atarist, %{disks: disks} = machine) do
+    options =
+      Enum.map_join(disks, "\n", fn disk ->
+        ~s(        <option value="#{disk.id}">#{disk.name}</option>)
+      end)
+
+    [
+      engine: :estyjs,
+      title: "Atari ST — EmuTOS in your browser",
+      name: "Atari ST",
+      badge: "EmuTOS #{machine.emutos}",
+      licence: "atarist",
+      powered_by: "EmuTOS",
+      hint: "Pick a program in the Disk list: the ST starts it",
+      engine_head:
+        Enum.map_join(
+          ~w(estyjs processor keyboard mfp fdc io bug display memory snapshot sound files js-unzip rawinflate),
+          "\n",
+          &~s(<script src="estyjs/#{&1}.js"></script>)
+        ) <>
+          """
+
+          <style>
+            #EstyJsOutput { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+            #keyboard { display: none !important; }
+            #disk { font: inherit; min-height: 26px; }
+          </style>
+          """,
+      stage: ~s(  <canvas id="EstyJsOutput" width="640" height="400"></canvas>),
+      engine_script: """
+      <script>
+        const params = new URLSearchParams(location.search);
+        if (params.get("embed") === "1") document.body.classList.add("embed");
+        const disks = #{JSON.encode!(Map.new(disks, &{&1.id, &1.url}))};
+        const stage = document.getElementById("stage");
+        const status = document.getElementById("status");
+        const canvas = document.getElementById("EstyJsOutput");
+
+        // The screen, whatever the window, fitted inside the stage and centred.
+        function fit() {
+          const scale = Math.max(0.1, Math.min(stage.clientWidth / 640, stage.clientHeight / 400));
+          canvas.style.width = 640 * scale + "px";
+          canvas.style.height = 400 * scale + "px";
+          canvas.style.left = (stage.clientWidth - 640 * scale) / 2 + "px";
+          canvas.style.top = (stage.clientHeight - 400 * scale) / 2 + "px";
+        }
+        new ResizeObserver(fit).observe(stage);
+
+        const estyjs = EstyJs("EstyJsOutput");
+        estyjs.setRowSkip(false);
+        estyjs.setMonoMonitor(false);
+        status.hidden = true;
+
+        // The program's floppy goes into drive A before TOS looks for it, so
+        // its AUTO folder runs as the ST boots.
+        const chosen = disks[params.get("disk")];
+        if (chosen) setTimeout(() => estyjs.openFloppyFile("A", chosen), 300);
+        const picker = document.getElementById("disk");
+        picker.value = chosen ? params.get("disk") : "";
+        picker.addEventListener("change", () => {
+          const next = new URLSearchParams(location.search);
+          if (picker.value) next.set("disk", picker.value); else next.delete("disk");
+          location.search = next.toString();
+        });
+
+        // Tests and captures wait on this: EstyJS says nothing when it is up,
+        // so the PC counts as ready once the floppy has had time to load.
+        window.rhcAtarist = { estyjs, ready: new Promise((resolve) => setTimeout(resolve, 1500)) };
+
+        const sound = document.getElementById("sound");
+        sound.addEventListener("click", () => {
+          const on = estyjs.soundToggle();
+          sound.setAttribute("aria-pressed", String(on));
+          sound.querySelector(".label").textContent = on ? "Sound on" : "Sound off";
+        });
+
+        const restart = document.getElementById("restart");
+        const restartLabel = restart.querySelector(".label");
+        let armed = null;
+        const disarm = () => { armed = null; restartLabel.textContent = "Restart"; restart.classList.remove("btn--armed"); };
+        restart.addEventListener("click", () => {
+          if (armed) { clearTimeout(armed); disarm(); location.reload(); }
+          else {
+            restartLabel.textContent = "Click again to restart";
+            restart.classList.add("btn--armed");
+            armed = setTimeout(disarm, 4000);
+          }
+        });
+        const fullscreen = document.getElementById("fullscreen");
+        fullscreen.addEventListener("click", () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else document.documentElement.requestFullscreen();
+        });
+        document.addEventListener("fullscreenchange", () =>
+          fullscreen.setAttribute("aria-pressed", String(!!document.fullscreenElement)));
+      </script>
+      """,
+      extra_buttons: """
+        <label class="btn" for="disk" title="The floppy in drive A">
+          <span class="label">Disk</span>
+          <select id="disk">
+            <option value="">No disk: the desktop</option>
+      #{options}
+          </select>
+        </label>
+        <button type="button" class="btn" id="sound" aria-pressed="false" title="Sound">
+          <span class="label">Sound off</span>
+        </button>
+      """
     ]
   end
 

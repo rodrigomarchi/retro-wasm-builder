@@ -68,6 +68,7 @@ make build.dos         # the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools,
 make build.reactos     # the ReactOS PC: ReactOS 0.4.16 on v86 (needs xorriso, mtools, node, docker)
 make build.kolibrios   # the KolibriOS PC: KolibriOS's floppy on v86 (needs p7zip, mtools, docker)
 make build.riscos      # the RISC OS PC: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 + Qt 6.5.3 wasm in tmp/riscos)
+make build.atarist     # the Atari ST PC: EmuTOS on EstyJS, a floppy per program (needs mtools)
 ```
 
 `make help` lists every target.
@@ -283,6 +284,30 @@ multi-threaded (aqtinstall), both cached in `tmp/riscos/toolchain`:
 `priv/riscos/programs.json` from the command line (F12, `Filer_Run …`) and
 clicks the icon it adds to the icon bar. RPCEmu polls its keyboard and mouse:
 every key and click is held a moment.
+
+### Atari ST PC — EmuTOS 1.4 on EstyJS
+
+| ID        | What                                                              |
+|-----------|-------------------------------------------------------------------|
+| `atarist` | An Atari ST running EmuTOS 1.4 (GPL-2) on EstyJS (GPL-2+), with free games and demos, each on a floppy of its own |
+
+EstyJS is plain JavaScript: its emulator scripts and the EmuTOS ROM it ships
+(checked to be EmuTOS 1.4's own 256k US image) are copied unmodified; the
+page is ours. EstyJS has floppies only and 1 MB of memory.
+
+- Each program (`Atarist.Release.programs/0`) comes from its author's own
+  download, pinned by SHA-256, with the sentence of the author's terms that
+  lets anyone share it; it goes on a 720 KB floppy of its own, in the AUTO
+  folder TOS runs at boot (mtools, with a fixed serial and clock, so the same
+  disks come out every build). An author's whole disk is copied as it is.
+- The page lists the disks in its toolbar; choosing one reloads it with
+  `?disk=`, so a fresh ST boots the program. Sound is off until its button.
+- EmuTOS's source, EstyJS's, and the AGPL demos' own sources go to
+  `atarist/source/`.
+
+`scripts/atarist_shots.mjs` (with `make serve`) photographs each program as
+its disk boots; the app's catalogue (`priv/atarist/programs.json`) is the
+same list.
 
 ---
 

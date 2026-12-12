@@ -1,0 +1,64 @@
+{
+ "programs": [
+  {
+   "id": "uranus",
+   "category": "games",
+   "disk": "uranus",
+   "wait": 30
+  },
+  {
+   "id": "nova",
+   "category": "games",
+   "disk": "nova",
+   "wait": 30
+  },
+  {
+   "id": "frog",
+   "category": "games",
+   "disk": "frog",
+   "wait": 30
+  },
+  {
+   "id": "core",
+   "category": "games",
+   "disk": "core",
+   "wait": 30
+  },
+  {
+   "id": "rayoid",
+   "category": "games",
+   "disk": "rayoid",
+   "wait": 30
+  },
+  {
+   "id": "ballpark",
+   "category": "games",
+   "disk": "ballpark",
+   "wait": 30
+  },
+  {
+   "id": "squareoff",
+   "category": "games",
+   "disk": "squareoff",
+   "wait": 30
+  },
+  {
+   "id": "stepback",
+   "category": "demos",
+   "disk": "stepback",
+   "wait": 30
+  },
+  {
+   "id": "tstd0hmg",
+   "category": "demos",
+   "disk": "tstd0hmg",
+   "wait": 30
+  },
+  {
+   "id": "desktop",
+   "category": "system",
+   "disk": "",
+   "wait": 15
+  }
+ ]
+}

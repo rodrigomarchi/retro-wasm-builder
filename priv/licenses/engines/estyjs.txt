@@ -1,0 +1,16 @@
+ENGINE: EstyJS 2.0 (an Atari ST emulator in JavaScript)
+
+EstyJS, by Darren Coles and Kai Eckert, maintained by Kai Eckert since 2024
+(https://github.com/kaiec/EstyJS): the Atari ST this EmuTOS runs on, in the
+browser. Licence: the GNU General Public License, version 2 or (at your
+option) any later version (its README: "EstyJS (i.e., the JavaScript files) is
+licensed under the GPL v2 (or later) license"); the full text is GPL-2.0.txt
+beside this file. Its processor.js is based on the Scripted Amiga Emulator,
+WinUAE and UAE (GPL-2); estyjs/aym-js/aym-emulator.js is Olivier Poncet's
+AYM-JS YM2149 emulation (GPL-2 or later), unmodified.
+
+Taken from commit a4c46095cf99603d9a2ee29ec1185fac1a5379ed (source archive
+SHA-256 1316095029fb7392aee25875de58128fed058f9925c70360901e841bbcaee1ef):
+its emulator scripts (estyjs/) and EmuTOS ROM, unmodified; the page around
+them is ours. Its source, as taken, is published beside the PC:
+https://static.retrohexchat.app/arcade/atarist/source/

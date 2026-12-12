@@ -4,7 +4,7 @@ Compiles classic game engines to WebAssembly and packages each game with its leg
 distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines,
 plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86), the ReactOS PC (`reactos`: ReactOS 0.4.16
 on v86), the KolibriOS PC (`kolibrios`: KolibriOS's floppy on v86) and the RISC OS PC (`riscos`:
-RISC OS 5 on RPCEmu-WASM), see README.
+RISC OS 5 on RPCEmu-WASM) and the Atari ST PC (`atarist`: EmuTOS on EstyJS), see README.
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
 
@@ -132,6 +132,14 @@ built from source with the toolchain its README names (emsdk 3.1.25, Qt 6.5.3 wa
   keys and clicks are held (RPCEmu polls). A program with no window of its own leaves the
   catalogue.
 - RPCEmu's sources and Qt's module sources ship in `riscos/source/` (GPL).
+
+## The Atari ST family
+
+`make build.atarist` writes `atarist/`: EstyJS's scripts and EmuTOS ROM, unmodified, and a floppy per
+program built with mtools. Only programs whose author's own published terms let anyone share them
+(quoted in `Atarist.Release.programs/0` and the licence file); MIT notices and AGPL sources ship.
+A program goes in its disk's AUTO folder so it starts at boot; one that does not start under EmuTOS
+in EstyJS (Megastar's MSA) or needs the monochrome monitor (Ballerburg) stays out.
 
 ## Phone touch pad
 

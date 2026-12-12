@@ -238,7 +238,7 @@
 <div id="stage">
   <div id="status">Starting the PC…</div>
 <%= if @engine == :v86 do %>  <div id="screen_container"><div></div><canvas style="display: none"></canvas></div>
-<% else %>  <div id="screen"></div>
+<% else %><%= assigns[:stage] || ~s(  <div id="screen"></div>) %>
 <% end %></div>
 <footer class="statusbar">
   <span class="field field--grow"><svg data-icon="nothing-saved" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="13" height="13" fill="#000"/><rect x="2" y="2" width="11" height="11" fill="#1c1c94"/><rect x="4" y="2" width="6" height="4" fill="#c0c0c0"/><rect x="8" y="3" width="1" height="2" fill="#1c1c94"/><rect x="4" y="8" width="7" height="5" fill="#fff"/><rect x="8" y="8" width="8" height="8" fill="#000"/><rect x="9" y="9" width="6" height="6" fill="#fff"/><rect x="9" y="9" width="6" height="6" fill="none" stroke="#e00000" stroke-width="1"/><path d="M10 14 L14 10" stroke="#e00000" stroke-width="1.5"/></svg> Nothing is saved: closing this tab switches the PC off.</span>

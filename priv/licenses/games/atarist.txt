@@ -1,0 +1,132 @@
+ATARI ST PC — EMUTOS 1.4 IN YOUR BROWSER — LICENSES AND CREDITS
+
+An Atari ST running EmuTOS, inside the browser. EmuTOS is a free operating
+system for the Atari ST and its successors, written by the EmuTOS team to
+replace Atari's TOS (https://emutos.sourceforge.io/). From its site: "It is
+distributed under the GNU General Public License, version 2 (GPLv2)"; the
+full text is GPL-2.0.txt beside this file. The ROM is EmuTOS 1.4's own
+etos256us.img (SHA-256
+f1fe68360db345551231791edc6a7769e825edadf3632f59b10f3b2100ed75b3), as EstyJS
+ships it; the source of EmuTOS 1.4 (emutos-src-1.4.tar.gz, SHA-256
+98977ab2593d9ab81d6fcf9629f6781369912e3fe05c224a35147d5665749702) is published
+beside this PC: https://static.retrohexchat.app/arcade/atarist/source/
+
+"Atari" and "Atari ST" are trademarks of their owner. This page is not made
+by, nor endorsed by, Atari or the EmuTOS team.
+
+THE PROGRAMS
+
+Each program comes from its author's own download, unchanged, and is shared
+under the author's own terms, quoted below with where they are written. Each
+is put on a floppy of its own, in the AUTO folder TOS runs at boot; an
+author's whole disk is copied as it is (Square Off's files are copied to a
+new disk with its program also in AUTO).
+
+Uranus Lander, by Chris Collins
+  https://github.com/geekychris/atari_st_games/releases/download/games-2026-10-30/uranus_lander-atari.zip
+  SHA-256 2ec557a6298329f62af780d4bd05322abd02d0039d59fb0d842ea405654d3f1c
+  "MIT licensed, same as the originals (see LICENSE)"
+  (https://github.com/geekychris/atari_st_games)
+
+Nova Defense, by Chris Collins
+  https://github.com/geekychris/atari_st_games/releases/download/games-2026-10-30/nova_defense-atari.zip
+  SHA-256 e7bce16099f3ae508deb35b386bf9cba4c73f96379f2a14f8eb0b2366cb80c4b
+  "MIT licensed, same as the originals (see LICENSE)"
+  (https://github.com/geekychris/atari_st_games)
+
+Frank the Frog, by Chris Collins
+  https://github.com/geekychris/atari_st_games/releases/download/games-2026-10-30/frank_the_frog-atari.zip
+  SHA-256 d3ab9243c29f43f88fbfe249a3ebe73722e5d913a4eb8ebb8ee8808262f3b616
+  "MIT licensed, same as the originals (see LICENSE)"
+  (https://github.com/geekychris/atari_st_games)
+
+CORE, by flindholm-lab
+  https://github.com/flindholm-lab/CORE/releases/download/v1.0.0/core.prg
+  SHA-256 dd49be239f08e621aeea8e65ca8ce5dcf49bf3413cf716d4541145fb51d906de
+  "MIT License Copyright (c) 2026 flindholm-lab"
+  (https://github.com/flindholm-lab/CORE)
+
+Rayoïd, by Raymond Hill
+  https://raw.githubusercontent.com/gorhill/rayoid/master/dist/RAYOID.PRG
+  SHA-256 b44403c3fea6b75808799976cbc5598d8e6036476b00ef14a1cf45d7193ffc1f
+  "This is free and unencumbered software released into the public domain."
+  (https://github.com/gorhill/rayoid/blob/master/LICENSE.md)
+
+Ballpark, by Andrew Oakley
+  https://aoakley.com/atarist/ballpark.zip
+  SHA-256 7292b89cd4c617117ac0bec7825902fc570aa3d786e0a18a460a7164606623ab
+  "I have now granted all my Atari ST software into the public domain. There is no need to contact me, you may use them in any way you see fit without any further permission"
+  (https://aoakley.com/atarist)
+
+Square Off, by Andrew Oakley
+  https://aoakley.com/atarist/squareoff-budgie.zip
+  SHA-256 4f0abb5c286aca73b16f9060550165c27c5a3cc37f387f846cfd108474aa2a9c
+  "I have now granted all my Atari ST software into the public domain. There is no need to contact me, you may use them in any way you see fit without any further permission"
+  (https://aoakley.com/atarist)
+
+Stepping Back, by Jean-Baptiste Queru (Djaybee) and the MegaBuSTers
+  https://github.com/jbqueru/stepback/releases/download/20241209a/stepback.zip
+  SHA-256 25d4326efb41ad048a62aba7c4fb339c7d620ff2c38d4ac7db2322f081b16d04
+  "licensed under the terms of the AGPL, version 3 or later"
+  (https://github.com/jbqueru/stepback)
+
+TSTD0HMG, by Jean-Baptiste Queru (Djaybee) and the MegaBuSTers
+  https://codeberg.org/jbqueru/tstd0hmg/releases/download/v1.1/tstd0hmg.zip
+  SHA-256 9e8a3aab8aade49056cdb53cdecec4e8acf8b008c6239b63a9e608df38e6f3ce
+  "licensed under the terms of the AGPL, version 3 or later"
+  (https://codeberg.org/jbqueru/tstd0hmg)
+
+Stepping Back and TSTD0HMG are licensed under the GNU Affero General Public
+License, version 3 or later, with their authors' additional terms in their
+AGPL_DETAILS.md; their sources, as their authors publish them, are beside this
+PC: https://static.retrohexchat.app/arcade/atarist/source/
+
+The MIT licences, as their authors publish them:
+
+Uranus Lander, Nova Defense, Frank the Frog (https://github.com/geekychris/atari_st_games/blob/main/LICENSE):
+
+  MIT License
+  
+  Copyright (c) 2026 Chris Collins <chris@hitorro.com>
+  
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+  
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+  THE SOFTWARE.
+
+CORE (https://github.com/flindholm-lab/CORE/blob/main/LICENSE):
+
+  MIT License
+  
+  Copyright (c) 2026 flindholm-lab
+  
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+  
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.

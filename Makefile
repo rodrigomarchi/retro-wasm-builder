@@ -1,6 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
-        build.dos build.reactos build.kolibrios build.riscos test.dos.boot test.dos.programs measure.dos \
+        build.dos build.reactos build.kolibrios build.riscos build.atarist test.dos.boot test.dos.programs measure.dos \
         build.skip-engines touchpad licenses compress \
         serve \
         format format.check test lint
@@ -61,6 +61,9 @@ build.kolibrios: ## Build only the KolibriOS PC: KolibriOS on v86, booting its o
 
 build.riscos: ## Build only the RISC OS PC: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 and Qt 6.5.3 for WebAssembly in tmp/riscos)
 	mix arcade.build --only riscos
+
+build.atarist: ## Build only the Atari ST PC: EmuTOS on EstyJS, a floppy per program (needs mtools)
+	mix arcade.build --only atarist
 
 DOS_GAME := priv/static/arcade/freedos
 DOS_CHECK := node scripts/dos_boot_check.mjs --game $(DOS_GAME)
