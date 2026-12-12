@@ -10,13 +10,15 @@ defmodule Mix.Tasks.Arcade.BuildPdp11 do
   2. copy the scripts unmodified beside the page and the disks into
      `media/`, where the emulator's loader reads them by byte range (its own
      `media/<unit>.dsk` names, which is why they are not renamed by hash);
-  3. write the page (`Pc.Page`) and the machine's settings.
+  3. write the page (`Pc.Page`), the machine's settings and `source/`: the
+     emulator's scripts, which are its source (the systems' sources are on
+     their disks).
 
   The licence file is `mix arcade.licenses pdp11`
   (`priv/licenses/games/pdp11.txt` + the emulator's and fzstd's texts).
   """
 
-  alias Mix.Tasks.Arcade.Dos.Fetch
+  alias Mix.Tasks.Arcade.Dos.{Fetch, SourceIndex}
   alias Mix.Tasks.Arcade.Pc.Page
   alias Mix.Tasks.Arcade.Pdp11.Release
 
@@ -61,6 +63,7 @@ defmodule Mix.Tasks.Arcade.BuildPdp11 do
     machine = %{disks: disks, scripts: Enum.map(Release.scripts(), & &1.name) |> load_order()}
     File.write!(Path.join(game, "machine.json"), JSON.encode!(machine))
     File.write!(Path.join(game, "index.html"), page(machine))
+    publish_sources!(Path.join(game, "source"))
     :ok
   end
 
@@ -72,6 +75,26 @@ defmodule Mix.Tasks.Arcade.BuildPdp11 do
   @spec load_order([String.t()]) :: [String.t()]
   def load_order(names),
     do: Enum.filter(~w(bootcode.js vt52.js pdp11.js fpp.js iopage.js vt11.js), &(&1 in names))
+
+  # The emulator is plain JavaScript: its scripts are its source, published
+  # here with their hashes. The systems' sources are on their own disks.
+  defp publish_sources!(dir) do
+    File.mkdir_p!(dir)
+
+    entries =
+      for script <- Release.scripts() do
+        File.cp!(Path.join(@cache, script.name), Path.join(dir, script.name))
+
+        %{
+          file: script.name,
+          what:
+            "Paul Nankervis's emulator, commit #{String.slice(Release.commit(), 0, 7)} of github.com/paulnank/pdp11-js",
+          sha256: script.sha256
+        }
+      end
+
+    File.write!(Path.join(dir, "index.html"), SourceIndex.html(entries))
+  end
 
   defp unpack!(disk) do
     zst = Path.join(@cache, disk.file <> ".zst")
