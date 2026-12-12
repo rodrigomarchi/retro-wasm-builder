@@ -1,0 +1,186 @@
+{
+  "programs": [
+    {
+      "id": "solitaire",
+      "category": "games",
+      "run": "sol",
+      "menu": "Start > Programs > Games > Solitaire",
+      "wait": 6
+    },
+    {
+      "id": "spider",
+      "category": "games",
+      "run": "spider",
+      "menu": "Start > Programs > Games > Spider Solitaire",
+      "wait": 6
+    },
+    {
+      "id": "winmine",
+      "category": "games",
+      "run": "winmine",
+      "menu": "Start > Programs > Games > WineMine",
+      "wait": 5
+    },
+    {
+      "id": "paint",
+      "category": "accessories",
+      "run": "mspaint",
+      "menu": "Start > Programs > Accessories > Paint",
+      "wait": 6
+    },
+    {
+      "id": "wordpad",
+      "category": "accessories",
+      "run": "wordpad",
+      "menu": "Start > Programs > Accessories > WordPad",
+      "wait": 6
+    },
+    {
+      "id": "notepad",
+      "category": "accessories",
+      "run": "notepad",
+      "menu": "Start > Programs > Accessories > Notepad",
+      "wait": 5
+    },
+    {
+      "id": "calculator",
+      "category": "accessories",
+      "run": "calc",
+      "menu": "Start > Programs > Accessories > Calculator",
+      "wait": 5
+    },
+    {
+      "id": "charmap",
+      "category": "accessories",
+      "run": "charmap",
+      "menu": "Start > Programs > Accessories > System Tools > Character Map",
+      "wait": 6
+    },
+    {
+      "id": "osk",
+      "category": "accessories",
+      "run": "osk",
+      "menu": "Start > Programs > Accessories > Accessibility > On-Screen Keyboard",
+      "wait": 6
+    },
+    {
+      "id": "magnify",
+      "category": "accessories",
+      "run": "magnify",
+      "menu": "Start > Programs > Accessories > Accessibility > Magnify",
+      "wait": 6
+    },
+    {
+      "id": "command-prompt",
+      "category": "system",
+      "run": "cmd",
+      "menu": "Start > Programs > Accessories > Command Prompt",
+      "wait": 4
+    },
+    {
+      "id": "explorer",
+      "category": "system",
+      "run": "explorer",
+      "menu": "Start > Programs > ReactOS Explorer",
+      "wait": 6
+    },
+    {
+      "id": "taskmgr",
+      "category": "system",
+      "run": "taskmgr",
+      "menu": "Start > Programs > Accessories > System Tools > Task Manager",
+      "wait": 5
+    },
+    {
+      "id": "control",
+      "category": "system",
+      "run": "control",
+      "menu": "Start > Settings > Control Panel",
+      "wait": 8
+    },
+    {
+      "id": "regedit",
+      "category": "system",
+      "run": "regedit",
+      "menu": "Start > Programs > Accessories > System Tools > Registry Editor",
+      "wait": 6
+    },
+    {
+      "id": "devmgmt",
+      "category": "system",
+      "run": "devmgmt",
+      "menu": "Start > Programs > Administrative Tools > Device Manager",
+      "wait": 8
+    },
+    {
+      "id": "msconfig",
+      "category": "system",
+      "run": "msconfig",
+      "menu": "Start > Programs > Administrative Tools > System Configuration",
+      "wait": 6
+    },
+    {
+      "id": "dxdiag",
+      "category": "system",
+      "run": "dxdiag",
+      "menu": "Start > Programs > Accessories > System Tools > ReactX Diagnostic",
+      "wait": 10
+    },
+    {
+      "id": "matrix",
+      "category": "screensavers",
+      "run": "matrix.scr /s",
+      "menu": "Start > Settings > Control Panel > Display > Screen Saver",
+      "wait": 6
+    },
+    {
+      "id": "starfield",
+      "category": "screensavers",
+      "run": "starfield.scr /s",
+      "menu": "Start > Settings > Control Panel > Display > Screen Saver",
+      "wait": 6
+    },
+    {
+      "id": "mazescr",
+      "category": "screensavers",
+      "run": "mazescr.scr /s",
+      "menu": "Start > Settings > Control Panel > Display > Screen Saver",
+      "wait": 8
+    },
+    {
+      "id": "butterflies",
+      "category": "screensavers",
+      "run": "butterflies.scr /s",
+      "menu": "Start > Settings > Control Panel > Display > Screen Saver",
+      "wait": 8
+    },
+    {
+      "id": "3dtext",
+      "category": "screensavers",
+      "run": "3dtext.scr /s",
+      "menu": "Start > Settings > Control Panel > Display > Screen Saver",
+      "wait": 8
+    },
+    {
+      "id": "cylfrac",
+      "category": "screensavers",
+      "run": "cylfrac.scr /s",
+      "menu": "Start > Settings > Control Panel > Display > Screen Saver",
+      "wait": 8
+    },
+    {
+      "id": "circles",
+      "category": "screensavers",
+      "run": "circles.scr /s",
+      "menu": "Start > Settings > Control Panel > Display > Screen Saver",
+      "wait": 6
+    },
+    {
+      "id": "ssstars",
+      "category": "screensavers",
+      "run": "ssstars.scr /s",
+      "menu": "Start > Settings > Control Panel > Display > Screen Saver",
+      "wait": 8
+    }
+  ]
+}

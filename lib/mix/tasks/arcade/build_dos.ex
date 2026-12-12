@@ -18,7 +18,7 @@ defmodule Mix.Tasks.Arcade.BuildDos do
   `scripts/dos_boot_check.mjs` (`make test.dos.boot`) then boots the result.
   """
 
-  alias Mix.Tasks.Arcade.Pc.{Chunks, Engine, Seabios}
+  alias Mix.Tasks.Arcade.Pc.{Chunks, Engine, Page, Seabios}
 
   alias Mix.Tasks.Arcade.Dos.{
     Extras,
@@ -182,11 +182,7 @@ defmodule Mix.Tasks.Arcade.BuildDos do
 
   @doc "The page, with the disk's address, size and part size baked in."
   @spec page(map()) :: String.t()
-  def page(disk) do
-    @priv
-    |> Path.join("index.html.eex")
-    |> EEx.eval_file(assigns: [disk_json: JSON.encode!(disk)])
-  end
+  def page(disk), do: Page.render(:dos, %{disk: disk})
 
   # The games: each gets a command with its name (C:\\FDOS\\LINKS\\<ID>.BAT) that
   # enters its folder, runs it and comes back, and a line in GAMES. Where the

@@ -37,6 +37,7 @@ defmodule Mix.Tasks.Arcade.Build do
       mix arcade.build --only halflife    # Only Half-Life engine games
       mix arcade.build --only scummvm     # Only ScummVM engine games
       mix arcade.build --only dos         # Only the DOS Prompt (FreeDOS on v86)
+      mix arcade.build --only reactos     # Only the ReactOS PC (ReactOS on v86)
   """
 
   use Mix.Task
@@ -44,6 +45,7 @@ defmodule Mix.Tasks.Arcade.Build do
   alias Mix.Tasks.Arcade.{
     BuildDoomEngine,
     BuildDos,
+    BuildReactos,
     BuildFteEngine,
     BuildGame,
     BuildQuake2Engine,
@@ -260,6 +262,11 @@ defmodule Mix.Tasks.Arcade.Build do
     if only in [nil, :dos] do
       IO.puts("\n── DOS Prompt (FreeDOS on v86) ──")
       BuildDos.build(arcade_dir)
+    end
+
+    if only in [nil, :reactos] do
+      IO.puts("\n── ReactOS PC (ReactOS on v86) ──")
+      BuildReactos.build(arcade_dir)
     end
   end
 
@@ -545,8 +552,17 @@ defmodule Mix.Tasks.Arcade.Build do
         &File.exists?(Path.join([arcade_dir, entry, &1]))
       )
 
-    # The DOS PC's data is its hard disk, split into parts beside disk.json.
-    disk = Path.join([arcade_dir, entry, "disk.json"])
+    # A PC's data is its hard disk, split into parts beside disk.json (DOS)
+    # or machine.json (ReactOS).
+    disk =
+      Enum.find(
+        [
+          Path.join([arcade_dir, entry, "disk.json"]),
+          Path.join([arcade_dir, entry, "machine.json"])
+        ],
+        Path.join([arcade_dir, entry, "disk.json"]),
+        &File.exists?/1
+      )
 
     {label, size} =
       cond do

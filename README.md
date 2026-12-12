@@ -65,6 +65,7 @@ make build.quake2
 make build.wolf3d
 make build.scummvm     # 6 adventures, slowest build (compiles ScummVM from source)
 make build.dos         # the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools, docker)
+make build.reactos     # the ReactOS PC: ReactOS 0.4.16 on v86 (needs xorriso, mtools, node, docker)
 ```
 
 `make help` lists every target.
@@ -181,6 +182,44 @@ script from a test disk (D:), its results read on COM1 (14 languages compile a
 hello; tools and archivers give known results). `scripts/dos_shots.mjs`
 photographs every graphical program; `make measure.dos` times it over a
 slow, far link (250 ms, 200 KB/s: the worst case seen from the Americas).
+
+### ReactOS PC — ReactOS 0.4.16 on v86
+
+| ID        | What                                                              |
+|-----------|-------------------------------------------------------------------|
+| `reactos` | A PC running ReactOS 0.4.16 (GPL-2), a free system for Windows programs, opening at its desktop: its games, accessories, system tools and screen savers, nothing added |
+
+The same engine, SeaBIOS and disk parts as the DOS Prompt (`Pc.Engine`,
+`Pc.Seabios`, `Pc.Chunks`, `Pc.Page`), with a disk that ReactOS's own Setup
+writes, unattended, in v86 — the path the v86 maintainers use for their demo
+(an installed disk plus a saved state; booting the CD each visit would take
+minutes):
+
+- the official boot CD (pinned by SHA-256, `Reactos.Release`) is remastered
+  with `xorriso`, replaying its El Torito record: ReactOS's unattended setup
+  file (`priv/reactos/unattend.inf`, as ReactOS's own test CD uses), its boot
+  menu starting Setup, and a one-time script (`RHCSTATE.CMD`);
+- `scripts/reactos_install.mjs` runs Setup in Node on an empty 1 GiB disk
+  (about two and a half minutes): text mode, the graphical stage, the first
+  logon, whose command signals on COM2; the installed boot menu is set to
+  ReactOS without its kernel debugger (`Reactos.Setup`); a run that hangs at
+  the loader is tried again;
+- `scripts/reactos_state.mjs` boots it once and saves the emulator's state at
+  the desktop, after v86's own state builder
+  (`tools/docker/debian/build-state-raw-disk.js`): the disk is async, so the
+  state holds only the blocks written since boot and the parts the page
+  serves stay the installed image; the state is named by the disk and the
+  engine version, so it never meets another disk or engine;
+- the page restores it (`initial_state`), locks the mouse to the screen on a
+  click (v86 reads it relative; ReactOS has no free absolute driver), and has
+  a Ctrl+Alt+Del button; ReactOS's source zip and SeaBIOS's go to
+  `reactos/source/`; `licenses/reactos.txt` is `games/reactos.txt` + v86 +
+  SeaBIOS.
+
+`scripts/reactos_shots.mjs` (with `make serve`) opens every program of
+`priv/reactos/programs.json` from the Run box and photographs it — the app's
+catalogue and `make reactos.shots` there read the same list. ReactOS has no
+sound in v86 (copy/v86#1007: no driver for its ISA Sound Blaster).
 
 ---
 

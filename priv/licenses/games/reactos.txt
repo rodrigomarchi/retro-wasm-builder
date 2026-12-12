@@ -1,0 +1,36 @@
+REACTOS PC — REACTOS 0.4.16 IN YOUR BROWSER — LICENSES AND CREDITS
+
+A PC that runs ReactOS 0.4.16 from its own hard disk, inside the browser.
+ReactOS is a free operating system that aims to run programs and drivers
+made for Windows. It is made by the ReactOS Project and its contributors:
+https://reactos.org/
+
+ReactOS is free software. From the project's README: "The code of ReactOS is
+licensed under GNU GPL 2.0" (https://github.com/reactos/reactos/blob/master/COPYING;
+the full text is GPL-2.0.txt beside this file). Parts of it come from other
+free projects under their own licences (Wine under the LGPL, and others under
+the MIT, MS-PL, BSD, Apache, zlib and other free licences); the source
+archive lists each one in "media/doc/3rd Party Files.txt" and
+"media/doc/WINESYNC.txt", with COPYING, COPYING.LIB, COPYING3 and
+COPYING3.LIB at its root.
+
+The disk was installed from the official boot CD of ReactOS 0.4.16
+(https://github.com/reactos/reactos/releases/tag/0.4.16-release,
+ReactOS-0.4.16-i386.zip, SHA-256
+e5851510cf5b79ef51a76b8155dd5ef7faca1155f44d0a1d41c35b77ece4ce2a), by
+ReactOS's own Setup, unattended, in the emulator. Nothing of ReactOS was
+changed; no program was added. Its settings, chosen through Setup's
+unattended file: computer name RETROHEXCHAT, user RetroHexChat, English,
+GMT, 800x600, and a boot menu that starts ReactOS without its kernel
+debugger. A one-time script (RHCSTATE.CMD) ran at the first desktop to tell
+the build when to save the PC's state, then deleted itself. Those files are
+in the build linked at the end of this file (MIT License).
+
+The source of ReactOS 0.4.16 (ReactOS-0.4.16-src.zip, SHA-256
+86567149606bf0c2f9acd4d53234170f8ee3da9cd22a7d276202cfa74657e8c3, commit
+822e8647792a2c43f033e3e00ed273d59f163c7b) is published beside this PC:
+https://static.retrohexchat.app/arcade/reactos/source/
+
+"ReactOS" is the name of the ReactOS Project. This page is not made by, nor
+endorsed by, the ReactOS Project. Windows is a trademark of Microsoft; ReactOS
+contains no Microsoft software.

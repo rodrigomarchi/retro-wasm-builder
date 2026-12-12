@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DOS Prompt — FreeDOS in your browser</title>
+<title><%= @title %></title>
 <link rel="preload" href="libv86.js" as="script">
 <link rel="preload" href="v86.wasm" as="fetch" crossorigin>
 <link rel="preload" href="seabios.bin" as="fetch" crossorigin>
@@ -100,7 +100,7 @@
       <rect x="96" y="88" width="16" height="8" fill="#fff" opacity="0.4" />
       <rect x="88" y="96" width="8" height="12" fill="#fff" opacity="0.3" />
     </svg>
-  <span>RetroHexChat — DOS Prompt</span>
+  <span>RetroHexChat — <%= @name %></span>
   <span class="grow"></span>
   <span class="badge"><svg data-icon="dos" class="icon" width="14" height="14" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
       <rect x="3" y="1" width="26" height="20" fill="#000" transform="translate(1,1)" />
@@ -140,7 +140,7 @@
       <rect x="20" y="26" width="1" height="3" fill="#a8a088" />
       <rect x="24" y="26" width="2" height="1" fill="#00fc00" />
       <rect x="27" y="26" width="2" height="1" fill="#fcfc00" />
-    </svg> FreeDOS 1.4</span>
+    </svg> <%= @badge %></span>
 </header>
 <nav class="toolbar" aria-label="PC">
   <button type="button" class="btn" id="restart" title="Restart the PC">
@@ -165,8 +165,8 @@
     </svg>
     <span class="label">Keyboard</span>
   </button>
-  <span class="sep"></span>
-  <a class="btn" id="licences" href="../licenses/freedos.txt" target="_blank" rel="noopener" title="Licences">
+<%= @extra_buttons %>  <span class="sep"></span>
+  <a class="btn" id="licences" href="../licenses/<%= @licence %>.txt" target="_blank" rel="noopener" title="Licences">
     <svg data-icon="licences" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="11" height="14" fill="#000"/><rect x="3" y="2" width="9" height="12" fill="#fffbe8"/><rect x="4" y="4" width="7" height="1" fill="#000080"/><rect x="4" y="6" width="7" height="1" fill="#808080"/><rect x="4" y="8" width="5" height="1" fill="#808080"/><rect x="9" y="10" width="5" height="5" fill="#000"/><rect x="10" y="11" width="3" height="3" fill="#e00000"/><rect x="10" y="11" width="1" height="1" fill="#ff9c9c"/><rect x="10" y="15" width="1" height="1" fill="#e00000"/><rect x="12" y="15" width="1" height="1" fill="#e00000"/></svg>
     <span class="label">Licences</span>
   </a>
@@ -232,7 +232,7 @@
       <rect x="20" y="26" width="1" height="3" fill="#a8a088" />
       <rect x="24" y="26" width="2" height="1" fill="#00fc00" />
       <rect x="27" y="26" width="2" height="1" fill="#fcfc00" />
-    </svg> <span class="label">powered by FreeDOS</span></span>
+    </svg> <span class="label">powered by <%= @powered_by %></span></span>
 </nav>
 <div id="stage">
   <div id="status">Starting the PC…</div>
@@ -251,7 +251,7 @@
       <rect x="6" y="8" width="6" height="2" fill="#000080" />
       <rect x="13" y="8" width="1" height="2" fill="#000080" />
     </svg> US keyboard</span>
-  <span class="field"><svg data-icon="prompt" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#000"/><rect x="2" y="3" width="12" height="10" fill="#000"/><rect x="1" y="2" width="14" height="12" fill="none" stroke="#808080"/><rect x="3" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="3" y="6" width="1" height="2" fill="#c0c0c0"/><rect x="3" y="8" width="2" height="1" fill="#c0c0c0"/><rect x="6" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="6" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="10" y="7" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="9" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="11" width="3" height="1" fill="#54fc54"/></svg> <span>Type <kbd>HELP</kbd>, <kbd>MENU</kbd>, <kbd>GAMES</kbd> or <kbd>GEM</kbd></span></span>
+  <span class="field"><svg data-icon="prompt" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#000"/><rect x="2" y="3" width="12" height="10" fill="#000"/><rect x="1" y="2" width="14" height="12" fill="none" stroke="#808080"/><rect x="3" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="3" y="6" width="1" height="2" fill="#c0c0c0"/><rect x="3" y="8" width="2" height="1" fill="#c0c0c0"/><rect x="6" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="6" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="10" y="7" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="9" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="11" width="3" height="1" fill="#54fc54"/></svg> <span><%= @hint %></span></span>
 </footer>
 <textarea class="phone_keyboard" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="0" aria-label="Keyboard"></textarea>
 <script src="libv86.js"></script>
@@ -271,26 +271,16 @@
     bios: { url: "seabios.bin" },
     vga_bios: { url: "vgabios.bin" },
     hda: { url: disk.url, size: disk.size, async: true, use_parts: true, fixed_chunk_size: disk.chunk_size },
-    memory_size: 64 * 1024 * 1024,
-    vga_memory_size: 8 * 1024 * 1024,
+<%= @machine_js %>
     screen_container: container,
-    acpi: false,
-    fastboot: true,
     autostart: true,
   });
 
-  // Tests and captures wait on this instead of on the clock.
-  window.rhcDos = { emulator, ready: new Promise((resolve) => {
-    let serial = "";
-    emulator.add_listener("serial0-output-byte", (byte) => {
-      serial += String.fromCharCode(byte);
-      if (serial.includes("RHC-READY")) resolve();
-    });
-  }) };
+<%= @ready_js %>
 
   emulator.add_listener("emulator-started", () => { status.hidden = true; });
 
-  // Fit the DOS screen, whatever its mode, inside the page, centred — at the
+  // Fit the screen, whatever its mode, inside the page, centred — at the
   // top on a phone held upright, where the keyboard rises from below. It is
   // measured at its own width (max-content), never squeezed by the page.
   function fit() {
@@ -335,7 +325,7 @@
     if (armed) {
       clearTimeout(armed);
       disarm();
-      emulator.restart();
+      <%= @restart_js %>
     } else {
       restartLabel.textContent = "Click again to restart";
       restart.classList.add("btn--armed");
@@ -358,6 +348,6 @@
     phoneKeyboard.value = "";
     phoneKeyboard.focus();
   });
-</script>
+<%= @extra_js %></script>
 </body>
 </html>

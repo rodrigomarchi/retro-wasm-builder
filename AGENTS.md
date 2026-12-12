@@ -2,7 +2,8 @@
 
 Compiles classic game engines to WebAssembly and packages each game with its legally
 distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines,
-plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86, see README).
+plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86) and the ReactOS PC (`reactos`: ReactOS 0.4.16
+on v86), see README.
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
 
@@ -83,6 +84,25 @@ quoted and where it is written; `Dos.Licenses.extra_block/3` prints it into the 
 - A game needing its own SETUP first runs it from its command when the config is missing
   (`IF NOT EXIST HOCUS.SAV SETUP.EXE`); a command may `after` restore the PC (Raptor's extender
   page-faults on the resident CWSDPMI, unloaded for it and loaded after).
+
+## The ReactOS family
+
+`make build.reactos` writes `reactos/`. What the PCs share is `Arcade.Pc.*` (engine, SeaBIOS,
+disk parts, the page template `priv/pc/index.html.eex`); a change there is proved on both PCs.
+- **Follow v86's and ReactOS's own ways, not experiments.** The install is ReactOS's unattended
+  setup (its test CD's `unattend.inf`); the state is v86's own state builder's method; the page's
+  mouse is v86's demo's (`lock_mouse` on a click). Search the v86 issues before trying anything.
+- `[GuiRunOnce]` lines go through the INF parser, which reads `%...%` as string keys: no batch
+  variables (`for %d`) there. The CD is D:. Signals go to COM2 (`uart1`); COM1 is the kernel
+  debugger's during Setup.
+- In Node, v86's part-file disk needs a Web Worker (zstd) that Node lacks: the state script uses
+  the raw image as an async disk, whose state format is the same (`src/buffer.js`).
+- The page's machine (memory, VGA, ACPI, COM2) is `machine.json`, which the state script reads:
+  a state only restores into the machine it was saved from.
+- `priv/reactos/programs.json` is what the app's catalogue promises (`RetroHexChat.Reactos.Catalog`,
+  whose test compares the two); `scripts/reactos_shots.mjs` opens each with Win+R through v86's
+  keyboard API (`keyboard_send_scancodes`/`keyboard_send_text`; Playwright's keys do not reach
+  ReactOS's Start menu). A program that does not open there leaves the catalogue.
 
 ## Phone touch pad
 

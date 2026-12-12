@@ -1,0 +1,40 @@
+; ReactOS's unattended setup for the ReactOS PC: the template the ReactOS
+; CD carries (/i386/unattend.inf), switched on, with the platform's names and
+; one command after the first logon. Written to the CD by `mix
+; arcade.build_reactos`; ReactOS's own test CD (boot/bootdata/bootcdregtest)
+; uses the same file. Lines of [GuiRunOnce] go through the INF parser, which
+; reads %...% as string keys: no batch variables there.
+
+[Unattend]
+Signature = "$ReactOS$"
+UnattendSetupEnabled = yes
+DestinationDiskNumber = 0
+DestinationPartitionNumber = 1
+InstallationDirectory=ReactOS
+BootLoaderLocation=2
+FullName="RetroHexChat"
+ComputerName="RETROHEXCHAT"
+TimeZoneIndex=85
+FormatPartition=1
+AutoPartition = 1
+FsType = 0
+RappsDownload = no
+LocaleID = 409
+InstallationType = 0
+
+; After the first logon: put the script that signals the desktop once (for
+; the saved state) in the Startup folder, say RHC-READY on COM2, wait for
+; the disk to settle, say RHC-FLUSHED (the install script then writes the
+; disk). The CD is D:, the only drive after the hard disk.
+[GuiRunOnce]
+%SystemRoot%\system32\cmd.exe /c "copy /y D:\rhc\RHCSTATE.CMD C:\DOCUME~1\ALLUSE~1\STARTM~1\PROGRAMS\STARTUP\ > COM2 & echo RHC-READY > COM2 & ping -n 31 127.0.0.1 > NUL & echo RHC-FLUSHED > COM2"
+
+[Display]
+BitsPerPel = 16
+XResolution = 800
+YResolution = 600
+VRefresh = 0
+
+[Shell]
+DefaultThemesOff = no
+CustomDefaultThemeFile = "%WINDIR%\Resources\Themes\Lautus\lautus.msstyles"

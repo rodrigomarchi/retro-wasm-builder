@@ -1,6 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
-        build.dos test.dos.boot test.dos.programs measure.dos \
+        build.dos build.reactos test.dos.boot test.dos.programs measure.dos \
         build.skip-engines touchpad licenses compress \
         serve \
         format format.check test lint
@@ -52,6 +52,9 @@ build.scummvm: ## Build only ScummVM adventures (6 titles)
 
 build.dos: ## Build only the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools, docker)
 	mix arcade.build --only dos
+
+build.reactos: ## Build only the ReactOS PC: ReactOS 0.4.16 on v86, opening at its desktop (needs xorriso, mtools, node, docker)
+	mix arcade.build --only reactos
 
 DOS_GAME := priv/static/arcade/freedos
 DOS_CHECK := node scripts/dos_boot_check.mjs --game $(DOS_GAME)
