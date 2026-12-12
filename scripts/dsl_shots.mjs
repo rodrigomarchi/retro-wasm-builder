@@ -3,8 +3,8 @@
 // photographs it, for the pass only eyes can do (does it open? does it draw?)
 // and for the pictures the app's catalogue shows. Each program gets a fresh
 // page, which boots the CD (Enter skips the boot prompt); Dillo's welcome
-// page is closed (Alt+F4) and, once the desktop has drawn its icons and
-// settled a few seconds, an aterm is opened
+// page is taken off from a terminal and, once the desktop's icons show and
+// have settled a few seconds, an aterm is opened
 // (Ctrl+Alt+Enter, JWM's own key, .jwmrc-keys), the program's menu command is
 // typed into it under nohup and the aterm closed, then the picture, after
 // its wait. Keys go through v86's own keyboard API.
@@ -46,7 +46,6 @@ async function keys(page, codes) {
 }
 
 const ENTER = [0x1c, 0x9c];
-const ALT_F4 = [0x38, 0x3e, 0xbe, 0xb8];
 const CTRL_ALT_ENTER = [0x1d, 0x38, 0x1c, 0x9c, 0xb8, 0x9d];
 
 async function shoot(browser, base, program, out, settle) {
@@ -56,21 +55,36 @@ async function shoot(browser, base, program, out, settle) {
   await page.goto(`${base}index.html?embed=1`);
   await page.waitForFunction(() => window.rhcDsl, null, { timeout: 60_000 });
   await keys(page, ENTER);
-  // Dillo's welcome page comes up first and covers the desktop's icons,
-  // which come last: while its grey is in the corner it is closed
-  // (Alt+F4); the PC is ready once the ATerm icon is drawn there.
+  // Dillo's welcome page comes up last, over the desktop's icons. Once it is
+  // up the session has started: a terminal (Ctrl+Alt+Enter, JWM's own key,
+  // which needs no focus) takes it off, and the PC is ready once the ATerm
+  // icon shows in the corner. Alt+F4 is not used: on a busy machine it does
+  // not always reach Dillo.
   const corner = () => page.evaluate(() => {
     const canvas = document.querySelector("#screen_container canvas");
     if (!canvas || canvas.width < 1024) return "booting";
-    const [r, g, b] = canvas.getContext("2d").getImageData(20, 20, 1, 1).data;
+    const context = canvas.getContext("2d");
+    // Dillo's toolbar grey, then (once it is closed) the ATerm icon's.
+    const [r, g, b] = context.getImageData(20, 20, 1, 1).data;
     if (r === 192 && g === 192 && b === 192) return "dillo";
-    if (r + g + b < 30 || (r > 100 && r < 160 && g > 55 && g < 95 && b > 30 && b < 65)) return "empty";
-    return "icon";
+    return Math.abs(r - 138) + Math.abs(g - 141) + Math.abs(b - 138) < 12 ? "icon" : "empty";
   });
-  for (let state = await corner(), waited = 0; state !== "icon"; state = await corner(), waited++) {
-    if (waited > 300) throw new Error(`${program.id}: the desktop never drew its icons`);
-    if (state === "dillo") await keys(page, ALT_F4);
-    await page.waitForTimeout(state === "dillo" ? 3000 : 1000);
+  const waitFor = async (wanted, seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      if ((await corner()) === wanted) return true;
+      await page.waitForTimeout(1000);
+    }
+    return false;
+  };
+  if (!(await waitFor("dillo", 300))) throw new Error(`${program.id}: Dillo's welcome page never opened`);
+  for (let tries = 0; ; tries++) {
+    await keys(page, CTRL_ALT_ENTER);
+    await page.waitForTimeout(3000);
+    await page.evaluate(() => window.rhcDsl.emulator.keyboard_send_text("killall dillo; exit"));
+    await page.waitForTimeout(300);
+    await keys(page, ENTER);
+    if (await waitFor("icon", 20)) break;
+    if (tries === 2) throw new Error(`${program.id}: the desktop never drew its icons`);
   }
   await page.waitForTimeout(settle * 1000);
   await page.evaluate(() => {
