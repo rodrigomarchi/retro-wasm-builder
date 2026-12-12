@@ -26,6 +26,7 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     Image,
     Install,
     Licenses,
+    Menus,
     Packages,
     Shr,
     SourceIndex,
@@ -98,7 +99,12 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     boot = Image.assemble_boot_code!(zip("kernel"), zip("fdisk"), Path.join(@cache, "boot"))
     image = Path.join(@cache, "hda.img")
 
-    drive = Map.merge(files, our_files(files, launch))
+    drive =
+      files
+      |> Menus.drop_defaults()
+      |> Map.merge(our_files(files, launch))
+      |> Map.merge(Menus.files(programs()))
+
     check_launchers!(drive, launch)
 
     Image.build!(drive, boot, image,
@@ -281,6 +287,21 @@ defmodule Mix.Tasks.Arcade.BuildDos do
       "TEMP/README.TXT" => Image.dos_lines("Temporary files.\n")
     })
   end
+
+  @doc "The catalogue's programs (`priv/dos/programs.json`), as the menus read them."
+  @spec programs() :: [map()]
+  def programs do
+    @priv
+    |> Path.join("programs.json")
+    |> File.read!()
+    |> JSON.decode!()
+    |> Map.fetch!("programs")
+    |> Enum.map(&atomize/1)
+  end
+
+  defp atomize(%{} = map), do: Map.new(map, fn {k, v} -> {String.to_atom(k), atomize(v)} end)
+  defp atomize(list) when is_list(list), do: Enum.map(list, &atomize/1)
+  defp atomize(value), do: value
 
   @doc "Raise unless every `.COM` launcher on the drive points at a file that is on it."
   @spec check_launchers!(map(), binary()) :: :ok

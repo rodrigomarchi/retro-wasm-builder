@@ -44,6 +44,10 @@ parts in Node and runs `test/dos/runtests/*.bat`). Rules specific to it:
   with the reason. Search the v86 issues before experimenting with a failure.
 - **C: follows FreeDOS's own `fdnpkg.cfg`**; launchers must point at files on the drive (the
   build checks).
+- **MENU is PGME with our menus** (`Dos.Menus`): one `.MNU` per catalogue category, built from
+  `programs.json`, each item a `C:\RHC\MENU\<ID>.BAT` with the proven steps; FreeDOS's own
+  `FD-*.MNU` (paths of a full install) are dropped. A click switches menus (PGME's default theme
+  has no key for it). `PGM` is a batch: `MENU.BAT` must `CALL` it to run anything after.
 - **`priv/dos/programs.json` is what the app's catalogue promises** (`RetroHexChat.Dos.Catalog`,
   in `../retro_hex_chat`, whose test compares the two): each program's category, folder, command
   and the keys that quit it. `make test.dos.programs` (with `make serve` running) starts every one
