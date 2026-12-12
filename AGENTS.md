@@ -77,6 +77,9 @@ quoted and where it is written; `Dos.Licenses.extra_block/3` prints it into the 
 - The PC sets `BLASTER=A220 I5 D1 H5 T6` (v86's Sound Blaster 16) and loads `TP7P5FIX` once at
   boot (Turbo Pascal 7's "Runtime error 200"; a second run turns it off). Games that read held
   keys (Sopwith, Ken's Labyrinth) are driven with `{HOLD<ms>+KEY}` in the proof.
+- v86 does not implement the 16-bit FSAVE (`fpu_fsave16` is unimplemented: invalid opcode, which
+  JEMM386 reports as exception 06). Open Watcom's `system()` runs it first, so a Watcom program that
+  starts another (FDTUI's Run and its File Manager's Open) stops the PC; its sheet says so.
 - The PC has no upper memory (JEMM386 finds none; `I=TEST` did not help): 565 KB conventional free
   and EMS without a page frame. Titles needing more stay out (`Extras.excluded/0`).
 - A program whose quit is declared (`quit.manual`) is still photographed by `--shots`; the PC is
