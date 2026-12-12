@@ -46,4 +46,11 @@ defmodule Mix.Tasks.Arcade.Kolibrios.PageTest do
     assert page =~ "window.rhcKolibrios"
     assert page =~ ~S'add_listener("screen-set-size", ([, , bpp]) => { if (bpp > 0) resolve(); })'
   end
+
+  # A PC driven by the mouse leaves a tap to the pointer; only its Keyboard
+  # button opens the phone's keyboard.
+  test "a tap on the screen does not open the phone's keyboard", %{page: page} do
+    refute page =~ ~s[stage.addEventListener("click"]
+    assert page =~ ~s[document.getElementById("keyboard").addEventListener("click"]
+  end
 end

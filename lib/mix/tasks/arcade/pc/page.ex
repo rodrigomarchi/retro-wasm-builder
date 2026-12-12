@@ -46,11 +46,16 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       for {key, value} <- assigns(system, machine),
           do: {key, if(is_binary(value), do: String.trim_trailing(value), else: value)}
 
-    EEx.eval_file(@template, assigns: Keyword.put_new(assigns, :engine, :v86))
+    assigns = assigns |> Keyword.put_new(:engine, :v86) |> Keyword.put_new(:tap_keyboard, false)
+    EEx.eval_file(@template, assigns: assigns)
   end
 
   defp assigns(:dos, %{disk: disk}) do
     [
+      # A typed PC: a tap on the screen opens the phone's keyboard. The PCs
+      # driven by the mouse leave the tap to the pointer (v86 moves it as a
+      # touchpad does and clicks on a tap); their Keyboard button opens it.
+      tap_keyboard: true,
       title: "DOS Prompt — FreeDOS in your browser",
       name: "DOS Prompt",
       badge: "FreeDOS 1.4",

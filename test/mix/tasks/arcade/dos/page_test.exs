@@ -134,4 +134,9 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
     assert page =~ ~s(href="source/")
     assert page =~ "powered by FreeDOS"
   end
+
+  # A typed PC: a tap on the screen opens the phone's keyboard.
+  test "a tap on the screen opens the phone's keyboard", %{page: page} do
+    assert page =~ ~s[stage.addEventListener("click"]
+  end
 end

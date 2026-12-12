@@ -308,14 +308,14 @@
   // A phone opens its keyboard only for a text field: a tap on the screen
   // focuses the hidden one v86 reads keys from, as v86's own page does.
   const phoneKeyboard = document.querySelector(".phone_keyboard");
-  stage.addEventListener("click", (event) => {
+<%= if @tap_keyboard do %>  stage.addEventListener("click", (event) => {
     if (!window.getSelection().isCollapsed) return;
     phoneKeyboard.style.top = window.scrollY + event.clientY + 20 + "px";
     phoneKeyboard.style.left = window.scrollX + event.clientX + "px";
     phoneKeyboard.value = "";
     phoneKeyboard.focus();
   });
-  addEventListener("pointerdown", unlock, { once: true });
+<% end %>  addEventListener("pointerdown", unlock, { once: true });
 
   // Restart throws away everything done since boot: the first click asks, a
   // second within a few seconds restarts.
