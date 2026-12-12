@@ -16,15 +16,18 @@ defmodule Mix.Tasks.Arcade.Pdp11.PageTest do
   end
 
   # The emulator's own page sets CPU_TYPE before its scripts and loads them
-  # in this order; ours does the same, the scripts unmodified.
-  test "loads the emulator's scripts as its own page does, after CPU_TYPE", %{page: page} do
-    order =
-      ~w(fzstd.js bootcode.js vt52.js pdp11.js fpp.js iopage.js vt11.js)
-      |> Enum.map(fn name -> :binary.match(page, ~s(<script src="#{name}">)) |> elem(0) end)
+  # in this order. Ours fetches them all first and runs them together:
+  # pdp11.js starts its processor on an 80 ms timer, which over the network
+  # can fire before iopage.js has arrived.
+  test "fetches the emulator's scripts first, then runs them in its own order", %{page: page} do
+    assert page =~
+             ~s(["fzstd.js","bootcode.js","vt52.js","pdp11.js","fpp.js","iopage.js","vt11.js"])
 
-    assert order == Enum.sort(order)
     {cpu, _} = :binary.match(page, "const CPU_TYPE = 70;")
-    assert cpu < hd(order)
+    {loader, _} = :binary.match(page, "window.rhcScripts = Promise.all(")
+    assert cpu < loader
+    assert page =~ "window.rhcScripts.then(() => {"
+    refute page =~ ~s(<script src="pdp11.js">)
     refute page =~ "libv86.js"
   end
 

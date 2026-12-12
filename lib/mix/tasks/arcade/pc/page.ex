@@ -283,8 +283,29 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       hint: "Pick Unix V5 or 2.11BSD in the System list; you are logged in as root",
       engine_head:
         ~s(<script>const CPU_TYPE = 70; // a PDP-11/70, as the emulator's own page sets</script>\n) <>
-          Enum.map_join(["fzstd.js" | scripts], "\n", &~s(<script src="#{&1}"></script>)) <>
+          Enum.map_join(
+            ["fzstd.js" | scripts],
+            "\n",
+            &~s(<link rel="preload" href="#{&1}" as="fetch" crossorigin>)
+          ) <>
           """
+
+          <script>
+            // pdp11.js starts its processor on an 80 ms timer as soon as it
+            // runs; over the network iopage.js may not have arrived by then.
+            // So the scripts are all fetched first, then run one after the
+            // other in the same moment, in the emulator's own order.
+            window.rhcScripts = Promise.all(
+              #{JSON.encode!(["fzstd.js" | scripts])}.map((name) =>
+                fetch(name).then((response) => response.text()).then((text) => [name, text]))
+            ).then((loaded) => {
+              for (const [name, text] of loaded) {
+                const script = document.createElement("script");
+                script.text = text + "\\n//# sourceURL=" + new URL(name, location.href);
+                document.head.appendChild(script);
+              }
+            });
+          </script>
 
           <style>
             #tty0_div { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -300,6 +321,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       stage: ~s(  <div id="tty0_div"></div>),
       engine_script: """
       <script>
+      window.rhcScripts.then(() => {
         const params = new URLSearchParams(location.search);
         if (params.get("embed") === "1") document.body.classList.add("embed");
         const stage = document.getElementById("stage");
@@ -371,6 +393,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         });
         document.addEventListener("fullscreenchange", () =>
           fullscreen.setAttribute("aria-pressed", String(!!document.fullscreenElement)));
+      });
       </script>
       """,
       extra_buttons: """
