@@ -1,0 +1,461 @@
+{
+ "programs": [
+  {
+   "id": "flpybird",
+   "category": "games",
+   "run": "/sys/games/flpybird",
+   "wait": 3,
+   "keys": [
+    "1"
+   ]
+  },
+  {
+   "id": "tetris",
+   "category": "games",
+   "run": "/sys/games/tetris",
+   "wait": 3
+  },
+  {
+   "id": "snake",
+   "category": "games",
+   "run": "/sys/games/snake",
+   "wait": 3,
+   "keys": [
+    "\n"
+   ]
+  },
+  {
+   "id": "dino",
+   "category": "games",
+   "run": "/sys/games/dino",
+   "wait": 3,
+   "keys": [
+    " "
+   ]
+  },
+  {
+   "id": "tanks",
+   "category": "games",
+   "run": "/sys/games/tanks",
+   "wait": 3,
+   "keys": [
+    " "
+   ]
+  },
+  {
+   "id": "xonix",
+   "category": "games",
+   "run": "/sys/games/xonix",
+   "wait": 3,
+   "keys": [
+    "1"
+   ]
+  },
+  {
+   "id": "pong3",
+   "category": "games",
+   "run": "/sys/games/pong3",
+   "wait": 3
+  },
+  {
+   "id": "pong",
+   "category": "games",
+   "run": "/sys/games/pong",
+   "wait": 3
+  },
+  {
+   "id": "rforces",
+   "category": "games",
+   "run": "/sys/games/rforces",
+   "wait": 3
+  },
+  {
+   "id": "mine",
+   "category": "games",
+   "run": "/sys/games/mine",
+   "wait": 3
+  },
+  {
+   "id": "freecell",
+   "category": "games",
+   "run": "/sys/games/freecell",
+   "wait": 3
+  },
+  {
+   "id": "lines",
+   "category": "games",
+   "run": "/sys/games/lines",
+   "wait": 3
+  },
+  {
+   "id": "clicks",
+   "category": "games",
+   "run": "/sys/games/clicks",
+   "wait": 3
+  },
+  {
+   "id": "floodit",
+   "category": "games",
+   "run": "/sys/games/flood-it",
+   "wait": 3
+  },
+  {
+   "id": "mblocks",
+   "category": "games",
+   "run": "/sys/games/mblocks",
+   "wait": 3
+  },
+  {
+   "id": "15",
+   "category": "games",
+   "run": "/sys/games/15",
+   "wait": 3,
+   "keys": [
+    " "
+   ]
+  },
+  {
+   "id": "lights",
+   "category": "games",
+   "run": "/sys/games/lights",
+   "wait": 3
+  },
+  {
+   "id": "pipes",
+   "category": "games",
+   "run": "/sys/games/pipes",
+   "wait": 3
+  },
+  {
+   "id": "c4",
+   "category": "games",
+   "run": "/sys/games/c4",
+   "wait": 3
+  },
+  {
+   "id": "sw",
+   "category": "games",
+   "run": "/sys/games/sw",
+   "wait": 3
+  },
+  {
+   "id": "kosilka",
+   "category": "games",
+   "run": "/sys/games/kosilka",
+   "wait": 3,
+   "keys": [
+    "\n"
+   ]
+  },
+  {
+   "id": "rsquare",
+   "category": "games",
+   "run": "/sys/games/rsquare",
+   "wait": 4,
+   "keys": [
+    "\n"
+   ],
+   "delay": 4000
+  },
+  {
+   "id": "msquare",
+   "category": "games",
+   "run": "/sys/games/msquare",
+   "wait": 3
+  },
+  {
+   "id": "plasma",
+   "category": "demos",
+   "run": "/sys/demos/plasma",
+   "wait": 5
+  },
+  {
+   "id": "firework",
+   "category": "demos",
+   "run": "/sys/demos/firework",
+   "wait": 5
+  },
+  {
+   "id": "tube",
+   "category": "demos",
+   "run": "/sys/demos/tube",
+   "wait": 5
+  },
+  {
+   "id": "unvwater",
+   "category": "demos",
+   "run": "/sys/demos/unvwater",
+   "wait": 5
+  },
+  {
+   "id": "spiral",
+   "category": "demos",
+   "run": "/sys/demos/spiral",
+   "wait": 5
+  },
+  {
+   "id": "web",
+   "category": "demos",
+   "run": "/sys/demos/web",
+   "wait": 5
+  },
+  {
+   "id": "movback",
+   "category": "demos",
+   "run": "/sys/demos/movback",
+   "wait": 5
+  },
+  {
+   "id": "eyes",
+   "category": "demos",
+   "run": "/sys/demos/eyes",
+   "wait": 5
+  },
+  {
+   "id": "trantest",
+   "category": "demos",
+   "run": "/sys/demos/trantest",
+   "wait": 5
+  },
+  {
+   "id": "bcdclk",
+   "category": "demos",
+   "run": "/sys/demos/bcdclk",
+   "wait": 5
+  },
+  {
+   "id": "gears",
+   "category": "demos",
+   "run": "/sys/3d/gears",
+   "wait": 5
+  },
+  {
+   "id": "ray",
+   "category": "demos",
+   "run": "/sys/3d/ray",
+   "wait": 5
+  },
+  {
+   "id": "free3d04",
+   "category": "demos",
+   "run": "/sys/3d/free3d04",
+   "wait": 5
+  },
+  {
+   "id": "3dcube2",
+   "category": "demos",
+   "run": "/sys/3d/3dcube2",
+   "wait": 5
+  },
+  {
+   "id": "3dwav",
+   "category": "demos",
+   "run": "/sys/3d/3dwav",
+   "wait": 5
+  },
+  {
+   "id": "view3ds",
+   "category": "demos",
+   "run": "/sys/3d/view3ds",
+   "wait": 5
+  },
+  {
+   "id": "animage",
+   "category": "accessories",
+   "run": "/sys/media/animage",
+   "wait": 3
+  },
+  {
+   "id": "iconedit",
+   "category": "accessories",
+   "run": "/sys/media/iconedit",
+   "wait": 3
+  },
+  {
+   "id": "kiv",
+   "category": "accessories",
+   "run": "/sys/media/kiv /sys/home.png",
+   "wait": 3
+  },
+  {
+   "id": "palitra",
+   "category": "accessories",
+   "run": "/sys/media/palitra",
+   "wait": 3
+  },
+  {
+   "id": "tinypad",
+   "category": "accessories",
+   "run": "/sys/tinypad",
+   "wait": 3
+  },
+  {
+   "id": "cedit",
+   "category": "accessories",
+   "run": "/sys/develop/cedit",
+   "wait": 3
+  },
+  {
+   "id": "table",
+   "category": "accessories",
+   "run": "/sys/table",
+   "wait": 3
+  },
+  {
+   "id": "calc",
+   "category": "accessories",
+   "run": "/sys/calc",
+   "wait": 3
+  },
+  {
+   "id": "calcplus",
+   "category": "accessories",
+   "run": "/sys/calcplus",
+   "wait": 3
+  },
+  {
+   "id": "heed",
+   "category": "accessories",
+   "run": "/sys/develop/heed",
+   "wait": 3
+  },
+  {
+   "id": "pixie",
+   "category": "accessories",
+   "run": "/sys/media/pixie /sys/sine.mp3",
+   "wait": 3
+  },
+  {
+   "id": "midamp",
+   "category": "accessories",
+   "run": "/sys/media/midamp /sys/kuzkina.mid",
+   "wait": 3
+  },
+  {
+   "id": "piano",
+   "category": "accessories",
+   "run": "/sys/media/piano",
+   "wait": 3
+  },
+  {
+   "id": "aclock",
+   "category": "accessories",
+   "run": "/sys/aclock",
+   "wait": 3
+  },
+  {
+   "id": "calendar",
+   "category": "accessories",
+   "run": "/sys/calendar",
+   "wait": 3
+  },
+  {
+   "id": "timer",
+   "category": "accessories",
+   "run": "/sys/timer",
+   "wait": 3
+  },
+  {
+   "id": "easyshot",
+   "category": "accessories",
+   "run": "/sys/easyshot",
+   "wait": 3
+  },
+  {
+   "id": "magnify",
+   "category": "accessories",
+   "run": "/sys/magnify",
+   "wait": 3
+  },
+  {
+   "id": "zkey",
+   "category": "accessories",
+   "run": "/sys/zkey",
+   "wait": 3
+  },
+  {
+   "id": "syspanel",
+   "category": "system",
+   "run": "/sys/syspanel",
+   "wait": 3
+  },
+  {
+   "id": "cpu",
+   "category": "system",
+   "run": "/sys/cpu",
+   "wait": 3
+  },
+  {
+   "id": "sysmon",
+   "category": "system",
+   "run": "/sys/sysmon",
+   "wait": 3
+  },
+  {
+   "id": "eolite",
+   "category": "system",
+   "run": "\"/sys/File Managers/eolite\"",
+   "wait": 3
+  },
+  {
+   "id": "kfar",
+   "category": "system",
+   "run": "\"/sys/File Managers/kfar\"",
+   "wait": 3
+  },
+  {
+   "id": "kfm2",
+   "category": "system",
+   "run": "\"/sys/File Managers/kfm2\"",
+   "wait": 3
+  },
+  {
+   "id": "shell",
+   "category": "system",
+   "run": "/sys/shell",
+   "wait": 3
+  },
+  {
+   "id": "docpack",
+   "category": "system",
+   "run": "/sys/docpack",
+   "wait": 3
+  },
+  {
+   "id": "cpuid",
+   "category": "system",
+   "run": "/sys/cpuid",
+   "wait": 3
+  },
+  {
+   "id": "pcidev",
+   "category": "system",
+   "run": "/sys/pcidev",
+   "wait": 3
+  },
+  {
+   "id": "skincfg",
+   "category": "system",
+   "run": "/sys/skincfg",
+   "wait": 3
+  },
+  {
+   "id": "mousecfg",
+   "category": "system",
+   "run": "/sys/mousecfg",
+   "wait": 3
+  },
+  {
+   "id": "fasm",
+   "category": "system",
+   "run": "/sys/develop/fasm",
+   "wait": 3
+  },
+  {
+   "id": "h2d2b",
+   "category": "system",
+   "run": "/sys/develop/h2d2b",
+   "wait": 3
+  }
+ ]
+}

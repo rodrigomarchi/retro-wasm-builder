@@ -66,6 +66,7 @@ make build.wolf3d
 make build.scummvm     # 6 adventures, slowest build (compiles ScummVM from source)
 make build.dos         # the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools, docker)
 make build.reactos     # the ReactOS PC: ReactOS 0.4.16 on v86 (needs xorriso, mtools, node, docker)
+make build.kolibrios   # the KolibriOS PC: KolibriOS's floppy on v86 (needs p7zip, mtools, docker)
 ```
 
 `make help` lists every target.
@@ -220,6 +221,35 @@ minutes):
 `priv/reactos/programs.json` from the Run box and photographs it — the app's
 catalogue and `make reactos.shots` there read the same list. ReactOS has no
 sound in v86 (copy/v86#1007: no driver for its ISA Sound Blaster).
+
+### KolibriOS PC — KolibriOS on v86
+
+| ID          | What                                                              |
+|-------------|-------------------------------------------------------------------|
+| `kolibrios` | A PC booting KolibriOS (GPL-2) from its official 1.44 MB floppy: a desktop, games, demos, accessories and system tools, nothing added |
+
+The same engine and SeaBIOS as the other PCs, and the path v86's own
+`kolibrios` profile takes: the floppy, booted every time (its settings screen
+waits five seconds; the desktop is up in about fifteen), no install and no
+saved state.
+
+- the project's English build (pinned by SHA-256, `Kolibrios.Release`) is
+  unpacked and checked; `Kolibrios.Floppy` takes off it the few files whose
+  redistribution no licence in the source shows (each named, with its reason,
+  in `licenses/kolibrios.txt`) and the settings lines pointing at them —
+  with mtools, keeping every date, so the same floppy comes out every build;
+- the floppy is served as `kolibri-<sha8>.img`; the source of the same commit
+  (from the project's official GitHub mirror: its Gitea refuses scripted
+  downloads) and SeaBIOS's go to `kolibrios/source/`;
+- the page boots it (`fda`), locks the mouse on a click and sends
+  Ctrl+Alt+Del (KolibriOS's process list); it is ready once the screen turns
+  graphical.
+
+`scripts/kolibrios_shots.mjs` (with `make serve`) opens every program of
+`priv/kolibrios/programs.json` from RUN (Win+R, docs/Hot_Keys.txt), closes
+RUN (Alt+Tab, Alt+F4, each key held: @TASKBAR polls them) and photographs it;
+`--jobs` boots several PCs side by side. KolibriOS has sound in v86: its
+SOUND.SYS finds the Sound Blaster 16 (the report notes which programs played).
 
 ---
 

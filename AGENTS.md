@@ -2,8 +2,8 @@
 
 Compiles classic game engines to WebAssembly and packages each game with its legally
 distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines,
-plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86) and the ReactOS PC (`reactos`: ReactOS 0.4.16
-on v86), see README.
+plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86), the ReactOS PC (`reactos`: ReactOS 0.4.16
+on v86) and the KolibriOS PC (`kolibrios`: KolibriOS's floppy on v86), see README.
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
 
@@ -103,6 +103,21 @@ disk parts, the page template `priv/pc/index.html.eex`); a change there is prove
   whose test compares the two); `scripts/reactos_shots.mjs` opens each with Win+R through v86's
   keyboard API (`keyboard_send_scancodes`/`keyboard_send_text`; Playwright's keys do not reach
   ReactOS's Start menu). A program that does not open there leaves the catalogue.
+
+## The KolibriOS family
+
+`make build.kolibrios` writes `kolibrios/`: the project's floppy, booted every time, as v86's own
+`kolibrios` profile does.
+- **Licences per program, from the source.** The floppy is GPL-2 as a whole, but each program's
+  folder was read: files with no shown right to redistribute (no source, "All rights reserved",
+  a Borland font, ports of third-party code without terms) are taken off by `Kolibrios.Floppy`,
+  each listed with its reason in `games/kolibrios.txt`; programs with their own free terms are
+  named there. A new pin is read again before it ships.
+- Programs open from RUN: Win+R, the path, Enter; RUN is closed with Alt+Tab then Alt+F4, each
+  key sent apart (@TASKBAR polls hotkeys; one batch of scancodes is missed).
+- `priv/kolibrios/programs.json` is what the app's catalogue promises
+  (`RetroHexChat.Kolibrios.Catalog`, whose test compares the two). A program that does not open
+  in `scripts/kolibrios_shots.mjs` leaves the catalogue.
 
 ## Phone touch pad
 

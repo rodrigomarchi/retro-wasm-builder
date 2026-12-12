@@ -38,6 +38,7 @@ defmodule Mix.Tasks.Arcade.Build do
       mix arcade.build --only scummvm     # Only ScummVM engine games
       mix arcade.build --only dos         # Only the DOS Prompt (FreeDOS on v86)
       mix arcade.build --only reactos     # Only the ReactOS PC (ReactOS on v86)
+      mix arcade.build --only kolibrios   # Only the KolibriOS PC (KolibriOS on v86)
   """
 
   use Mix.Task
@@ -45,6 +46,7 @@ defmodule Mix.Tasks.Arcade.Build do
   alias Mix.Tasks.Arcade.{
     BuildDoomEngine,
     BuildDos,
+    BuildKolibrios,
     BuildReactos,
     BuildFteEngine,
     BuildGame,
@@ -267,6 +269,11 @@ defmodule Mix.Tasks.Arcade.Build do
     if only in [nil, :reactos] do
       IO.puts("\n── ReactOS PC (ReactOS on v86) ──")
       BuildReactos.build(arcade_dir)
+    end
+
+    if only in [nil, :kolibrios] do
+      IO.puts("\n── KolibriOS PC (KolibriOS on v86) ──")
+      BuildKolibrios.build(arcade_dir)
     end
   end
 
@@ -552,8 +559,9 @@ defmodule Mix.Tasks.Arcade.Build do
         &File.exists?(Path.join([arcade_dir, entry, &1]))
       )
 
-    # A PC's data is its hard disk, split into parts beside disk.json (DOS)
-    # or machine.json (ReactOS).
+    # A PC's data is its disk: a hard disk split into parts beside disk.json
+    # (DOS) or machine.json (ReactOS), or a floppy named in machine.json
+    # (KolibriOS).
     disk =
       Enum.find(
         [
@@ -575,9 +583,8 @@ defmodule Mix.Tasks.Arcade.Build do
   end
 
   defp disk_parts_size(game_dir) do
-    game_dir
-    |> Path.join("disk-*/*.zst")
-    |> Path.wildcard()
+    ["disk-*/*.zst", "kolibri-*.img"]
+    |> Enum.flat_map(&Path.wildcard(Path.join(game_dir, &1)))
     |> Enum.reduce(0, &(File.stat!(&1).size + &2))
   end
 

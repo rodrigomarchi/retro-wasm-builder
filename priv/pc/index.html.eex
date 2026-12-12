@@ -270,7 +270,7 @@
     wasm_path: "v86.wasm",
     bios: { url: "seabios.bin" },
     vga_bios: { url: "vgabios.bin" },
-    hda: { url: disk.url, size: disk.size, async: true, use_parts: true, fixed_chunk_size: disk.chunk_size },
+<%= @drive_js %>
 <%= @machine_js %>
     screen_container: container,
     autostart: true,

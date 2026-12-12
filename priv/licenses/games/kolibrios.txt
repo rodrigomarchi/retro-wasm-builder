@@ -1,0 +1,55 @@
+KOLIBRIOS PC — KOLIBRIOS 0.7.7.0+8930 IN YOUR BROWSER — LICENSES AND CREDITS
+
+A PC that boots KolibriOS from its 1.44 MB floppy, inside the browser.
+KolibriOS is a small operating system for x86 PCs, written mostly in
+assembly language, with a graphical desktop, games and programs that all fit
+on one floppy. It is made by the KolibriOS team and its contributors, and is
+based on MenuetOS by Ville Turjanmaa: https://kolibrios.org/
+
+KolibriOS is free software. Its repository's COPYING.TXT is the GNU General
+Public License, version 2 (https://git.kolibrios.org/KolibriOS/kolibrios;
+the full text is GPL-2.0.txt beside this file). From the project's README:
+"The KolibriOS team expresses special thanks to the author of the 32-bit
+MenuetOS, Ville Turjanmaa. We also want to note that all MenuetOS copyrights
+have been preserved." Programs carry their authors' notices in their source.
+
+The floppy is the project's own English build of KolibriOS 0.7.7.0+8930:
+https://builds.kolibrios.org/en_US/kolibrios-0.7.7.0+8930-d50642c-img.7z
+(SHA-256 d90f8fdb574f3ab6be98f899f96244433bf0e1ff071c58736d4e55fa1aa73f54,
+as listed in the project's sha256sums.txt), holding kolibri.img (SHA-256
+3ff24874235e2c4d39ba7cd7fb7a2ceb32a45923c0604ec17a8505c0a3a04cc2). Nothing
+was added. A few files were taken off it, because nothing in the source
+shows that they may be shared; the settings lines that pointed at them were
+removed with them, and every other file is the project's, byte for byte:
+
+  GAMES/DESCENT      a binary with no source in the tree and no licence
+  3D/CROWNSCR        "Copyright(c) 2002-2004 Crown_s Soft. All rights reserved."
+  MEDIA/IMGF/IMGF, MEDIA/IMGF/CEDG.OBJ, MEDIA/IMGF/DITHER.OBJ,
+  MEDIA/IMGF/INVSOL.OBJ
+                     binaries with no source, author or licence in the tree
+  RTFREAD            embeds a font "Copyright (c) 1987,1988 Borland
+                     International"
+  GAMES/REVERSI      a port of KReversi.java by Alex Garbagnati, whose terms
+                     are not given
+  GAMES/GOMOKU, GAMES/SUDOKU
+                     ports of third-party sources whose terms are not given
+
+Programs from other free projects keep their own terms, in their source:
+the Flat Assembler (DEVELOP/FASM, Tomasz Grysztar's FASM licence, a
+BSD-style licence), Palitra (MEDIA/PALITRA, BSD-style), Web (DEMOS/WEB,
+BSD), TinyFrac (DEMOS/TINYFRAC, public domain), CodeEdit (DEVELOP/CEDIT,
+GPL version 3 or later) and CPUID (Sergey Kuzmin: "mention the original
+author"). The Dino game's pictures are the Chromium browser's offline
+dinosaur sprites ("Original chrome dino sprite pack", games/dino/sprites.h):
+Copyright The Chromium Authors, under Chromium's BSD-style licence
+(https://chromium.googlesource.com/chromium/src/+/main/LICENSE).
+
+The source of that build, commit d50642ce1fd19283f7b0fe592467b66b40c83039
+(kolibrios-d50642c-src.tar.gz, SHA-256
+115d6e6e8b70dcd59fc8781a1cf52739082a97fb6c12cca335cd4ddcfdf8b1ca, from the
+project's official mirror https://github.com/KolibriOS/kolibrios), is
+published beside this PC:
+https://static.retrohexchat.app/arcade/kolibrios/source/
+
+"KolibriOS" is the name of the KolibriOS Project. This page is not made by,
+nor endorsed by, the KolibriOS Project.

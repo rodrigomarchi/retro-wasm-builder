@@ -13,6 +13,11 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
     which v86 reads relative: a click on the screen locks the pointer to it,
     as v86's own demo does (Esc gives it back), and a button sends
     Ctrl+Alt+Del, which the browser would keep for itself.
+  - **KolibriOS** boots its official 1.44 MB floppy every time, as v86's own
+    demo profile does (the boot screen waits five seconds, then the desktop
+    comes up); it is ready once the screen turns graphical. Restart reboots
+    it. The mouse and Ctrl+Alt+Del (which opens its process manager) are
+    ReactOS's.
   """
 
   @template "priv/pc/index.html.eex"
@@ -21,11 +26,14 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
   <svg data-icon="ctrl-alt-del" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="4" width="16" height="9" fill="#000"/><rect x="1" y="5" width="4" height="7" fill="#fff"/><rect x="6" y="5" width="4" height="7" fill="#fff"/><rect x="11" y="5" width="4" height="7" fill="#fff"/><rect x="2" y="7" width="2" height="1" fill="#000080"/><rect x="7" y="7" width="2" height="1" fill="#000080"/><rect x="12" y="7" width="2" height="1" fill="#e00000"/><rect x="2" y="9" width="2" height="1" fill="#000080"/><rect x="7" y="9" width="2" height="1" fill="#000080"/><rect x="12" y="9" width="2" height="1" fill="#e00000"/></svg>
   """
 
+  @hard_disk_js "    hda: { url: disk.url, size: disk.size, async: true, use_parts: true, fixed_chunk_size: disk.chunk_size },"
+
   @doc """
-  The page of `system` (`:dos` or `:reactos`) for `machine`: its disk
-  (`url`, `size`, `chunk_size`) and, for ReactOS, the saved state's file.
+  The page of `system` (`:dos`, `:reactos` or `:kolibrios`) for `machine`:
+  its disk (`url`, `size` and, for a hard disk in parts, `chunk_size`) and,
+  for ReactOS, the saved state's file.
   """
-  @spec render(:dos | :reactos, map()) :: String.t()
+  @spec render(:dos | :reactos | :kolibrios, map()) :: String.t()
   def render(system, machine) do
     assigns =
       for {key, value} <- assigns(system, machine),
@@ -43,6 +51,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       powered_by: "FreeDOS",
       hint: "Type <kbd>HELP</kbd>, <kbd>MENU</kbd>, <kbd>GAMES</kbd> or <kbd>GEM</kbd>",
       disk_json: JSON.encode!(disk),
+      drive_js: @hard_disk_js,
       machine_js: """
           memory_size: 64 * 1024 * 1024,
           vga_memory_size: 8 * 1024 * 1024,
@@ -74,6 +83,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       powered_by: "ReactOS",
       hint: "Click the screen to use the mouse; <kbd>Esc</kbd> gives it back",
       disk_json: JSON.encode!(disk),
+      drive_js: @hard_disk_js,
       machine_js: """
           initial_state: { url: #{JSON.encode!(state)} },
           memory_size: #{machine.memory_mb} * 1024 * 1024,
@@ -89,22 +99,58 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         }) };
       """,
       restart_js: "location.reload();",
-      extra_buttons: """
-        <button type="button" class="btn" id="ctrl-alt-del" title="Send Ctrl+Alt+Del">
-          #{String.trim(@keyboard_icon)}
-          <span class="label">Ctrl+Alt+Del</span>
-        </button>
-      """,
-      extra_js: """
-        // v86 reads the mouse relative: a click on the screen locks the
-        // pointer to it, as v86's own page does; Esc gives it back.
-        container.addEventListener("click", () => {
-          if (!matchMedia("(hover: none)").matches) emulator.lock_mouse();
-        });
-        document.getElementById("ctrl-alt-del").addEventListener("click", () => {
-          emulator.keyboard_send_scancodes([0x1d, 0x38, 0xe0, 0x53, 0xe0, 0xd3, 0xb8, 0x9d]);
-        });
-      """
+      extra_buttons: ctrl_alt_del_button(),
+      extra_js: mouse_and_ctrl_alt_del_js()
     ]
+  end
+
+  defp assigns(:kolibrios, %{disk: disk} = machine) do
+    [
+      title: "KolibriOS — a whole desktop system on one floppy, in your browser",
+      name: "KolibriOS",
+      badge: "KolibriOS #{machine.version}",
+      licence: "kolibrios",
+      powered_by: "KolibriOS",
+      hint: "Click the screen to use the mouse; <kbd>Esc</kbd> gives it back",
+      disk_json: JSON.encode!(disk),
+      drive_js: "    fda: { url: disk.url, size: disk.size },",
+      machine_js: """
+          memory_size: #{machine.memory_mb} * 1024 * 1024,
+          vga_memory_size: #{machine.vga_memory_mb} * 1024 * 1024,
+          acpi: #{machine.acpi},
+      """,
+      ready_js: """
+        // Tests and captures wait on this instead of on the clock: the PC
+        // is ready once its screen turns graphical (the desktop's mode).
+        window.rhcKolibrios = { emulator, ready: new Promise((resolve) => {
+          emulator.add_listener("screen-set-size", ([, , bpp]) => { if (bpp > 0) resolve(); });
+        }) };
+      """,
+      restart_js: "emulator.restart();",
+      extra_buttons: ctrl_alt_del_button(),
+      extra_js: mouse_and_ctrl_alt_del_js()
+    ]
+  end
+
+  defp ctrl_alt_del_button do
+    """
+      <button type="button" class="btn" id="ctrl-alt-del" title="Send Ctrl+Alt+Del">
+        #{String.trim(@keyboard_icon)}
+        <span class="label">Ctrl+Alt+Del</span>
+      </button>
+    """
+  end
+
+  defp mouse_and_ctrl_alt_del_js do
+    """
+      // v86 reads the mouse relative: a click on the screen locks the
+      // pointer to it, as v86's own page does; Esc gives it back.
+      container.addEventListener("click", () => {
+        if (!matchMedia("(hover: none)").matches) emulator.lock_mouse();
+      });
+      document.getElementById("ctrl-alt-del").addEventListener("click", () => {
+        emulator.keyboard_send_scancodes([0x1d, 0x38, 0xe0, 0x53, 0xe0, 0xd3, 0xb8, 0x9d]);
+      });
+    """
   end
 end
