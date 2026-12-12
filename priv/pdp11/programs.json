@@ -1,0 +1,392 @@
+{
+  "programs": [
+    {
+      "id": "adventure",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/adventure",
+      "quit": [
+        "quit\r",
+        "yes\r"
+      ],
+      "wait": 5000,
+      "keys": [
+        "no\r"
+      ]
+    },
+    {
+      "id": "zork",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/zork",
+      "quit": [
+        "quit\r",
+        "y\r"
+      ],
+      "wait": 8000
+    },
+    {
+      "id": "trek",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/trek",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 4000,
+      "keys": [
+        "s\r",
+        "n\r",
+        "x\r"
+      ]
+    },
+    {
+      "id": "battlestar",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/battlestar",
+      "quit": [
+        "quit\r"
+      ],
+      "wait": 6000
+    },
+    {
+      "id": "robots",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/robots",
+      "quit": [
+        "q",
+        "y\r"
+      ],
+      "wait": 4000
+    },
+    {
+      "id": "worm",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/worm",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 5000
+    },
+    {
+      "id": "worms",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/worms",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 5000
+    },
+    {
+      "id": "rain",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/rain",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 5000
+    },
+    {
+      "id": "sail",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/sail",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 5000
+    },
+    {
+      "id": "hangman",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/hangman",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 4000,
+      "keys": [
+        "e"
+      ]
+    },
+    {
+      "id": "mille",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/mille",
+      "quit": [
+        "q",
+        "y"
+      ],
+      "wait": 5000
+    },
+    {
+      "id": "cribbage",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/cribbage",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 4000,
+      "keys": [
+        "n\r"
+      ]
+    },
+    {
+      "id": "backgammon",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/backgammon",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 3000,
+      "keys": [
+        "n\r"
+      ]
+    },
+    {
+      "id": "fish",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/fish",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 3000,
+      "keys": [
+        "n\r"
+      ]
+    },
+    {
+      "id": "bj",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/bj",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 4000
+    },
+    {
+      "id": "ttt",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/ttt",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 4000
+    },
+    {
+      "id": "wump",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/wump",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 3000,
+      "keys": [
+        "n\r"
+      ]
+    },
+    {
+      "id": "arithmetic",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/arithmetic",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 3000
+    },
+    {
+      "id": "quiz",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/quiz",
+      "quit": [
+        "\u0003"
+      ],
+      "wait": 3000
+    },
+    {
+      "id": "fortune",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/fortune",
+      "quit": [],
+      "wait": 3000
+    },
+    {
+      "id": "banner",
+      "system": "bsd211",
+      "category": "games",
+      "command": "/usr/games/banner RETRO",
+      "quit": [],
+      "wait": 3000
+    },
+    {
+      "id": "vi",
+      "system": "bsd211",
+      "category": "tools",
+      "command": "vi /etc/motd",
+      "quit": [
+        ":q!\r"
+      ],
+      "wait": 4000
+    },
+    {
+      "id": "cc",
+      "system": "bsd211",
+      "category": "tools",
+      "command": "cc /hello.c && ./a.out",
+      "quit": [],
+      "wait": 15000
+    },
+    {
+      "id": "bc",
+      "system": "bsd211",
+      "category": "tools",
+      "command": "bc",
+      "quit": [
+        "quit\r"
+      ],
+      "wait": 2000,
+      "keys": [
+        "2^64\r"
+      ]
+    },
+    {
+      "id": "cal",
+      "system": "bsd211",
+      "category": "tools",
+      "command": "cal 1975",
+      "quit": [],
+      "wait": 4000
+    },
+    {
+      "id": "ps",
+      "system": "bsd211",
+      "category": "tools",
+      "command": "ps aux",
+      "quit": [],
+      "wait": 4000
+    },
+    {
+      "id": "man",
+      "system": "bsd211",
+      "category": "tools",
+      "command": "man ls",
+      "quit": [
+        "q"
+      ],
+      "wait": 8000
+    },
+    {
+      "id": "uname",
+      "system": "bsd211",
+      "category": "tools",
+      "command": "uname -a",
+      "quit": [],
+      "wait": 3000
+    },
+    {
+      "id": "v5_bj",
+      "system": "v5",
+      "category": "games",
+      "command": "/usr/games/bj",
+      "quit": [
+        "\u007f"
+      ],
+      "wait": 4000
+    },
+    {
+      "id": "v5_wump",
+      "system": "v5",
+      "category": "games",
+      "command": "/usr/games/wump",
+      "quit": [
+        "\u007f"
+      ],
+      "wait": 4000,
+      "keys": [
+        "n\r"
+      ]
+    },
+    {
+      "id": "v5_ttt",
+      "system": "v5",
+      "category": "games",
+      "command": "/usr/games/ttt",
+      "quit": [
+        "\u007f"
+      ],
+      "wait": 4000
+    },
+    {
+      "id": "v5_moo",
+      "system": "v5",
+      "category": "games",
+      "command": "/usr/games/moo",
+      "quit": [
+        "\u007f"
+      ],
+      "wait": 4000
+    },
+    {
+      "id": "v5_cubic",
+      "system": "v5",
+      "category": "games",
+      "command": "/usr/games/cubic",
+      "quit": [
+        "\u007f"
+      ],
+      "wait": 4000
+    },
+    {
+      "id": "v5_ls",
+      "system": "v5",
+      "category": "tools",
+      "command": "ls -l /bin",
+      "quit": [],
+      "wait": 9000
+    },
+    {
+      "id": "v5_ed",
+      "system": "v5",
+      "category": "tools",
+      "command": "ed /etc/passwd",
+      "quit": [
+        "q\r"
+      ],
+      "wait": 3000,
+      "keys": [
+        "1,3p\r"
+      ]
+    },
+    {
+      "id": "v5_source",
+      "system": "v5",
+      "category": "tools",
+      "command": "cat /usr/sys/ken/clock.c",
+      "quit": [],
+      "wait": 9000
+    },
+    {
+      "id": "v5_who",
+      "system": "v5",
+      "category": "tools",
+      "command": "who; date",
+      "quit": [],
+      "wait": 3000
+    }
+  ]
+}

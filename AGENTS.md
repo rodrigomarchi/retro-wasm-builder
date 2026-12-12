@@ -4,8 +4,9 @@ Compiles classic game engines to WebAssembly and packages each game with its leg
 distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines,
 plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86), the ReactOS PC (`reactos`: ReactOS 0.4.16
 on v86), the KolibriOS PC (`kolibrios`: KolibriOS's floppy on v86), the RISC OS PC (`riscos`:
-RISC OS 5 on RPCEmu-WASM), the Atari ST PC (`atarist`: EmuTOS on EstyJS) and the DSL PC
-(`dsl`: Damn Small Linux 4.11 RC2's CD on v86), see README.
+RISC OS 5 on RPCEmu-WASM), the Atari ST PC (`atarist`: EmuTOS on EstyJS) the DSL PC
+(`dsl`: Damn Small Linux 4.11 RC2's CD on v86) and the PDP-11 PC (`pdp11`: Unix V5 and 2.11BSD
+on Paul Nankervis's emulator), see README.
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
 
@@ -150,6 +151,19 @@ Atheros module and its 30 s boot prompt), read by v86 in byte ranges.
 - Programs open from JWM's menu; `scripts/dsl_shots.mjs` types the menu's command in an aterm
   (Ctrl+Alt+Enter) and waits for the desktop's icons, not the clock. A program that needs the
   network or a file first (xTris, Slide Puzzle, xzgv) leaves the catalogue.
+
+## The PDP-11 family
+
+`make build.pdp11` writes `pdp11/`: the emulator's scripts and two disks from its author's repository
+at one commit, unmodified. Only Unix V5 and 2.11BSD ship (Caldera's 2002 licence, the BSD licence);
+DEC's systems never do. Two of the emulator's files carry no notice: the owner chose to ship them,
+credited (`engines/pdp11_js.txt`).
+- Text goes into the console through its own paste handler; prompts are matched trimmed.
+- `scripts/pdp11_shots.mjs` proves each program's quit (a typed `echo DONE<n>` must come back);
+  a program that does not return to `#` leaves the catalogue (hack, monop, canfield, warp, the
+  2.11BSD chess). On Unix V5 the interrupt is Delete; ^D logs out.
+- Screens are cleared for pictures by writing newlines to the display (`vt52Write(0, 10)`) and
+  emptying the textarea; VT52 erase codes do not clear its scrollback.
 
 ## Phone touch pad
 

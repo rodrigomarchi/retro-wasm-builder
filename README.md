@@ -70,6 +70,7 @@ make build.kolibrios   # the KolibriOS PC: KolibriOS's floppy on v86 (needs p7zi
 make build.riscos      # the RISC OS PC: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 + Qt 6.5.3 wasm in tmp/riscos)
 make build.atarist     # the Atari ST PC: EmuTOS on EstyJS, a floppy per program (needs mtools)
 make build.dsl         # the DSL PC: Damn Small Linux 4.11 RC2's CD, as published, on v86
+make build.pdp11       # the PDP-11 PC: Unix V5 and 2.11BSD on Paul Nankervis's emulator (needs zstd)
 ```
 
 `make help` lists every target.
@@ -327,6 +328,26 @@ same list.
 `scripts/dsl_shots.mjs` (with `make serve`) opens each program of
 `priv/dsl/programs.json` from an aterm (the menu's own command) and
 photographs it; the app's catalogue is the same list.
+
+### PDP-11 PC — Unix V5 and 2.11BSD on Paul Nankervis's PDP-11/70 emulator
+
+| ID      | What                                                              |
+|---------|-------------------------------------------------------------------|
+| `pdp11` | A PDP-11/70 in JavaScript booting Unix V5 (1974) or 2.11BSD, logged in as root |
+
+- The emulator's six scripts and two of its author's disks (RK0 Unix V5, RP1
+  2.11BSD) come from his repository at one commit, pinned by SHA-256, copied
+  unmodified; DEC's systems in the same repository (RT-11, RSX, RSTS/E,
+  XXDP, ULTRIX-11) and its root-only 2.9BSD disk are not shipped.
+- The disks sit in `pdp11/media/` under the emulator's own names and are read
+  by byte range (`.dsk` is never gzipped).
+- The page picks the system (`?system=bsd211|v5`), answers the boot loader's
+  and the system's prompts (`boot rp1`, `unix`, `root`) through the console's
+  own paste handler, and resolves `window.rhcPdp11.ready` at the `#` prompt.
+
+`scripts/pdp11_shots.mjs` (with `make serve`) runs every program of
+`priv/pdp11/programs.json` on the real PC, one PC per system, photographs it
+and proves its quit keys bring the shell back.
 
 ---
 

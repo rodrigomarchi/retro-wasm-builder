@@ -12,7 +12,7 @@ defmodule Mix.Tasks.Arcade.Compress do
   come slowly, the wait shrinks with it.
 
   Files already compressed (images, audio, video, archives) are skipped, and so
-  are CD images, which v86 reads by byte range (a range of a gzip copy would
+  are CD and disk images, which v86 and the PDP-11 read by byte range (a range of a gzip copy would
   be the wrong bytes), and so is anything under 1 KB. A copy newer than its file is kept; a copy whose
   file is gone is deleted. `mix arcade.build` runs it last; run it alone over
   a built tree:
@@ -27,7 +27,7 @@ defmodule Mix.Tasks.Arcade.Compress do
   # Formats that are compressed already: gzip only makes them bigger. A tar
   # is never copied either: `x.tar.gz` is a published source archive, not our
   # copy of a `x.tar`, and must not be taken for a stale one.
-  @skip ~w(.gz .br .zst .zip .7z .tar .png .jpg .jpeg .gif .webp .ogg .mp3 .flac .mp4 .webm .bik .smk .avi .iso)
+  @skip ~w(.gz .br .zst .zip .7z .tar .png .jpg .jpeg .gif .webp .ogg .mp3 .flac .mp4 .webm .bik .smk .avi .iso .dsk)
 
   @impl true
   def run(_args) do

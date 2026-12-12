@@ -45,7 +45,8 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
   its disk (`url`, `size` and, for a hard disk in parts, `chunk_size`) and,
   for ReactOS, the saved state's file.
   """
-  @spec render(:dos | :reactos | :kolibrios | :riscos | :atarist | :dsl, map()) :: String.t()
+  @spec render(:dos | :reactos | :kolibrios | :riscos | :atarist | :dsl | :pdp11, map()) ::
+          String.t()
   def render(system, machine) do
     assigns =
       for {key, value} <- assigns(system, machine),
@@ -263,6 +264,123 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       </script>
       """,
       extra_buttons: ""
+    ]
+  end
+
+  defp assigns(:pdp11, %{disks: disks, scripts: scripts}) do
+    options =
+      Enum.map_join(disks, "\n", fn disk ->
+        ~s(        <option value="#{disk.id}">#{disk.name}</option>)
+      end)
+
+    [
+      engine: :pdp11,
+      title: "PDP-11 — Unix V5 and 2.11BSD in your browser",
+      name: "PDP-11",
+      badge: "PDP-11/70",
+      licence: "pdp11",
+      powered_by: "Unix",
+      hint: "Pick Unix V5 or 2.11BSD in the System list; you are logged in as root",
+      engine_head:
+        ~s(<script>const CPU_TYPE = 70; // a PDP-11/70, as the emulator's own page sets</script>\n) <>
+          Enum.map_join(["fzstd.js" | scripts], "\n", &~s(<script src="#{&1}"></script>)) <>
+          """
+
+          <style>
+            #tty0_div { position: absolute; inset: 0; display: flex; flex-direction: column; }
+            #tty0_div > p { margin: 0; font-size: 0; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+            #tty0_textarea { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none;
+              background: #000; color: #4be04b; border: 0; padding: 6px; font-family: monospace; line-height: 1.2; }
+            #tty0_buttons { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: #c0c0c0; }
+            #tty0_buttons button { font: 11px monospace; }
+            #keyboard { display: none !important; }
+            #system { font: inherit; min-height: 26px; }
+          </style>
+          """,
+      stage: ~s(  <div id="tty0_div"></div>),
+      engine_script: """
+      <script>
+        const params = new URLSearchParams(location.search);
+        if (params.get("embed") === "1") document.body.classList.add("embed");
+        const stage = document.getElementById("stage");
+        const status = document.getElementById("status");
+        const systems = #{JSON.encode!(Map.new(disks, &{&1.id, &1.boot}))};
+        const chosen = systems[params.get("system")] ? params.get("system") : #{JSON.encode!(hd(disks).id)};
+        const picker = document.getElementById("system");
+        picker.value = chosen;
+        picker.addEventListener("change", () => {
+          const next = new URLSearchParams(location.search);
+          next.set("system", picker.value);
+          location.search = next.toString();
+        });
+
+        // The console is the emulator's own textarea, made on its first
+        // output; text goes in through its paste handler, as its Paste
+        // button sends it.
+        const console_ = () => document.getElementById("tty0_textarea");
+        const screen = () => (console_() || {}).value || "";
+        const type = (text) => {
+          const data = new DataTransfer();
+          data.setData("text", text);
+          console_().dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+        };
+
+        // 80 columns across the stage, whatever the window.
+        function fit() {
+          const area = console_();
+          if (area) area.style.fontSize = Math.max(7, Math.min(20, (stage.clientWidth - 12) / 48.5)) + "px";
+        }
+        new ResizeObserver(fit).observe(stage);
+
+        // The boot loader's prompt, then the system's own, are answered as
+        // the emulator's README says: boot the disk, then log in as root.
+        let ready;
+        window.rhcPdp11 = { type, screen, ready: new Promise((resolve) => { ready = resolve; }) };
+        const steps = [...systems[chosen], ["login:", "root\\r"], ["# ", null]];
+        const watch = setInterval(() => {
+          // Prompts are compared without the spaces after them.
+          const tail = screen().slice(-80).trimEnd();
+          if (!steps.length) return;
+          const [prompt, answer] = steps[0];
+          if (!tail.endsWith(prompt.trimEnd())) return;
+          steps.shift();
+          fit();
+          if (answer) type(answer);
+          else { clearInterval(watch); console_().focus(); ready(); }
+        }, 250);
+        // The boot is worth watching: the console shows it from the start.
+        status.hidden = true;
+        boot();
+
+        const restart = document.getElementById("restart");
+        const restartLabel = restart.querySelector(".label");
+        let armed = null;
+        const disarm = () => { armed = null; restartLabel.textContent = "Restart"; restart.classList.remove("btn--armed"); };
+        restart.addEventListener("click", () => {
+          if (armed) { clearTimeout(armed); disarm(); location.reload(); }
+          else {
+            restartLabel.textContent = "Click again to restart";
+            restart.classList.add("btn--armed");
+            armed = setTimeout(disarm, 4000);
+          }
+        });
+        const fullscreen = document.getElementById("fullscreen");
+        fullscreen.addEventListener("click", () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else document.documentElement.requestFullscreen();
+        });
+        document.addEventListener("fullscreenchange", () =>
+          fullscreen.setAttribute("aria-pressed", String(!!document.fullscreenElement)));
+      </script>
+      """,
+      extra_buttons: """
+        <label class="btn" for="system" title="The system the PDP-11 boots">
+          <span class="label">System</span>
+          <select id="system">
+      #{options}
+          </select>
+        </label>
+      """
     ]
   end
 

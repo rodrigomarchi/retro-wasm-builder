@@ -1,0 +1,29 @@
+ENGINE: Paul Nankervis's PDP-11/70 emulator in JavaScript
+
+The PDP-11/70 this Unix runs on, in the browser, written by Paul Nankervis
+(https://github.com/paulnank/pdp11-js; first published at
+https://skn.noip.me/pdp11/pdp11.html). Taken from commit
+605cc23eada3d831be54e537fe94307f1b80a85b of his repository: pdp11.js, fpp.js,
+iopage.js, vt52.js, vt11.js and bootcode.js, unmodified; the page around them
+is ours (it sets CPU_TYPE = 70, as his page does, and types the boot and login
+into the console through the console's own paste handler).
+
+Terms. pdp11.js, fpp.js and iopage.js begin:
+
+  // written by Paul Nankervis
+  // This code may be used freely provided the original author name is
+  // acknowledged in any modified source code
+
+and vt11.js:
+
+  // Original author: Paul Nankervis
+  // This code may be used freely provided the original author name is
+  // acknowledged
+
+vt52.js (the console terminal) and bootcode.js (the boot loader, assembled
+from his macro-asm/boot.mac) are parts of the same work by the same author
+and carry no notice of their own; his repository has no licence file. They
+ship unmodified, read as covered by the statement above, with the credit to
+Paul Nankervis.
+
+The emulator is plain JavaScript: these files are its source.

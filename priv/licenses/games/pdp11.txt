@@ -1,0 +1,108 @@
+PDP-11 PC — UNIX V5 AND 2.11BSD IN YOUR BROWSER — LICENSES AND CREDITS
+
+A DEC PDP-11/70 in the browser, booting one of two Unix systems from the
+disks Paul Nankervis publishes with his emulator
+(https://github.com/paulnank/pdp11-js, commit
+605cc23eada3d831be54e537fe94307f1b80a85b, media/):
+
+  Unix V5 (RK0, media/rk0.dsk): the Fifth Edition of Research Unix, from
+  Bell Labs, 1974. From rk0.dsk.zst (SHA-256
+  a0bb0d21fab5e717178d12a7ef9d918c1007830127153903be43407b464ddf83),
+  unpacked to rk0.dsk (SHA-256
+  24e009e48bba89eb4aecd01ccf48892d89f81dc7ca176f1ae2d322c271518bcc).
+
+  2.11BSD (RP1, media/rp1.dsk): the Berkeley Software Distribution for the
+  PDP-11, as installed on his machine. From rp1.dsk.zst (SHA-256
+  7bb71a9971cf0f058a0648951e01cd0ba3292669059638f51f35a2ae697643c9),
+  unpacked to rp1.dsk (SHA-256
+  9dbcecc3af3f390ae432296f25a39655949026b1130af5cbc887b7b07f002c9b).
+
+Both disks ship byte for byte as published: nothing added, nothing taken
+off. The PC writes only to its own memory; nothing is saved.
+
+UNIX VERSIONS 1-7: CALDERA'S LICENCE
+
+Unix V5, and the Bell Labs code 2.11BSD carries from the Seventh Edition,
+are free under the licence Caldera International granted on January 23,
+2002 (https://www.tuhs.org/Archive/Caldera-license.pdf), which reads:
+
+  Caldera International, Inc. hereby grants a fee free license that
+  includes the rights use, modify and distribute this named source code,
+  including creating derived binary products created from the source code.
+  The source code for which Caldera International, Inc. grants rights are
+  limited to the following UNIX Operating Systems that operate on the
+  16-Bit PDP-11 CPU and early versions of the 32-Bit UNIX Operating System,
+  with specific exclusion of UNIX System III and UNIX System V and
+  successor operating systems:
+
+  32-bit 32V UNIX
+  16 bit UNIX Versions 1, 2, 3, 4, 5, 6, 7
+
+  Copyright(C) Caldera International Inc. 2001-2002. All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are
+  met:
+
+  Redistributions of source code and documentation must retain the above
+  copyright notice, this list of conditions and the following disclaimer.
+  Redistributions in binary form must reproduce the above copyright
+  notice, this list of conditions and the following disclaimer in the
+  documentation and/or other materials provided with the distribution.
+
+  All advertising materials mentioning features or use of this software
+  must display the following acknowledgement:
+
+  This product includes software developed or owned by Caldera
+  International, Inc.
+
+  Neither the name of Caldera International, Inc. nor the names of other
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+  USE OF THE SOFTWARE PROVIDED FOR UNDER THIS LICENSE BY CALDERA
+  INTERNATIONAL, INC. AND CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR IMPLIED
+  WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+  MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN
+  NO EVENT SHALL CALDERA INTERNATIONAL, INC. BE LIABLE FOR ANY DIRECT,
+  INDIRECT INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+  HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+  STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+  ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
+
+This product includes software developed or owned by Caldera
+International, Inc. UNIX is a registered trademark of The Open Group.
+
+BERKELEY'S CODE IN 2.11BSD
+
+Berkeley's files on the 2.11BSD disk carry their own notice, for example
+/usr/src/sys/sys/init_main.c:
+
+  Copyright (c) 1986 Regents of the University of California.
+  All rights reserved.  The Berkeley software License Agreement
+  specifies the terms and conditions for redistribution.
+
+On July 22, 1999, William Hoskins, Director of the Office of Technology
+Licensing at UC Berkeley, wrote "To All Licensees, Distributors of Any
+Version of BSD" that the advertising clause of the BSD licence was deleted
+(ftp://ftp.cs.berkeley.edu/pub/4bsd/README.Impt.License.Change); since
+then, the Berkeley code is shared under the BSD licence, which permits
+redistribution with its notices and disclaimer kept. 2.11BSD is distributed
+openly by its maintainer, Steven Schultz, and by The Unix Heritage Society
+(https://www.tuhs.org/Archive/Distributions/UCB/), whose archive asks
+readers to follow Caldera's licence and each file's own notice, as this
+file does. The programs on the disk, its games among them, carry their
+authors' notices in their sources under /usr/src.
+
+NOT SHIPPED
+
+The emulator's repository also publishes disks of DEC's own systems —
+RT-11, RSX-11M, RSTS/E, XXDP and ULTRIX-11 — and of 2.9BSD. DEC's systems
+are not shipped: nothing in their owners' terms lets anyone share them.
+The 2.9BSD disk holds only a root filesystem (no /usr), so it is left out.
+
+The sources of these systems are on their disks: Unix V5's kernel in
+/usr/sys, 2.11BSD's whole system in /usr/src.

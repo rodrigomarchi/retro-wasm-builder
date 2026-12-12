@@ -1,6 +1,6 @@
 .PHONY: help setup deps compile clean clean.all \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
-        build.dos build.reactos build.kolibrios build.riscos build.atarist build.dsl test.dos.boot test.dos.programs measure.dos \
+        build.dos build.reactos build.kolibrios build.riscos build.atarist build.dsl build.pdp11 test.dos.boot test.dos.programs measure.dos \
         build.skip-engines touchpad licenses compress \
         serve \
         format format.check test lint
@@ -67,6 +67,9 @@ build.atarist: ## Build only the Atari ST PC: EmuTOS on EstyJS, a floppy per pro
 
 build.dsl: ## Build only the DSL PC: Damn Small Linux 4.11 RC2's CD, as published, on v86
 	mix arcade.build --only dsl
+
+build.pdp11: ## Build only the PDP-11 PC: Unix V5 and 2.11BSD on Paul Nankervis's emulator (needs zstd)
+	mix arcade.build --only pdp11
 
 DOS_GAME := priv/static/arcade/freedos
 DOS_CHECK := node scripts/dos_boot_check.mjs --game $(DOS_GAME)
