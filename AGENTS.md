@@ -3,7 +3,8 @@
 Compiles classic game engines to WebAssembly and packages each game with its legally
 distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines,
 plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86), the ReactOS PC (`reactos`: ReactOS 0.4.16
-on v86) and the KolibriOS PC (`kolibrios`: KolibriOS's floppy on v86), see README.
+on v86), the KolibriOS PC (`kolibrios`: KolibriOS's floppy on v86) and the RISC OS PC (`riscos`:
+RISC OS 5 on RPCEmu-WASM), see README.
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.
 
@@ -118,6 +119,19 @@ disk parts, the page template `priv/pc/index.html.eex`); a change there is prove
 - `priv/kolibrios/programs.json` is what the app's catalogue promises
   (`RetroHexChat.Kolibrios.Catalog`, whose test compares the two). A program that does not open
   in `scripts/kolibrios_shots.mjs` leaves the catalogue.
+
+## The RISC OS family
+
+`make build.riscos` writes `riscos/`: RISC OS Open's ROM and HardDisc4 packed into RPCEmu-WASM,
+built from source with the toolchain its README names (emsdk 3.1.25, Qt 6.5.3 wasm_multithread).
+- **Not v86**: the page template's `engine: :rpcemu` gives it Qt's loader and coi-serviceworker
+  (cross-origin isolation on a host without the headers); the v86 pages are unchanged by it.
+- HardDisc4's licences were read app by app; what shows no right to redistribute is in
+  `Riscos.Release.excluded/0` and the licence file. A new release is read again.
+- Programs open from the ShellCLI (F12, `Filer_Run`), then their icon-bar icon is clicked;
+  keys and clicks are held (RPCEmu polls). A program with no window of its own leaves the
+  catalogue.
+- RPCEmu's sources and Qt's module sources ship in `riscos/source/` (GPL).
 
 ## Phone touch pad
 

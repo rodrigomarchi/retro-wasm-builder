@@ -39,6 +39,7 @@ defmodule Mix.Tasks.Arcade.Build do
       mix arcade.build --only dos         # Only the DOS Prompt (FreeDOS on v86)
       mix arcade.build --only reactos     # Only the ReactOS PC (ReactOS on v86)
       mix arcade.build --only kolibrios   # Only the KolibriOS PC (KolibriOS on v86)
+      mix arcade.build --only riscos      # Only the RISC OS PC (RISC OS 5 on RPCEmu-WASM)
   """
 
   use Mix.Task
@@ -48,6 +49,7 @@ defmodule Mix.Tasks.Arcade.Build do
     BuildDos,
     BuildKolibrios,
     BuildReactos,
+    BuildRiscos,
     BuildFteEngine,
     BuildGame,
     BuildQuake2Engine,
@@ -274,6 +276,11 @@ defmodule Mix.Tasks.Arcade.Build do
     if only in [nil, :kolibrios] do
       IO.puts("\n── KolibriOS PC (KolibriOS on v86) ──")
       BuildKolibrios.build(arcade_dir)
+    end
+
+    if only in [nil, :riscos] do
+      IO.puts("\n── RISC OS PC (RISC OS 5 on RPCEmu-WASM) ──")
+      BuildRiscos.build(arcade_dir)
     end
   end
 
@@ -555,13 +562,21 @@ defmodule Mix.Tasks.Arcade.Build do
     # (ScummVM shared engine), id1/pak0.pak (FTEQW games fetch their files)
     found =
       Enum.find(
-        ["game.data", "index.data", "ecwolf.data", "valve.zip", "scummvm.wasm", "id1/pak0.pak"],
+        [
+          "game.data",
+          "index.data",
+          "ecwolf.data",
+          "valve.zip",
+          "scummvm.wasm",
+          "id1/pak0.pak",
+          "rpcemu-interpreter.data"
+        ],
         &File.exists?(Path.join([arcade_dir, entry, &1]))
       )
 
     # A PC's data is its disk: a hard disk split into parts beside disk.json
     # (DOS) or machine.json (ReactOS), or a floppy named in machine.json
-    # (KolibriOS).
+    # (KolibriOS); RISC OS's is its emulator's data file.
     disk =
       Enum.find(
         [

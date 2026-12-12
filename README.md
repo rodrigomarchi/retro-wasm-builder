@@ -67,6 +67,7 @@ make build.scummvm     # 6 adventures, slowest build (compiles ScummVM from sour
 make build.dos         # the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools, docker)
 make build.reactos     # the ReactOS PC: ReactOS 0.4.16 on v86 (needs xorriso, mtools, node, docker)
 make build.kolibrios   # the KolibriOS PC: KolibriOS's floppy on v86 (needs p7zip, mtools, docker)
+make build.riscos      # the RISC OS PC: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 + Qt 6.5.3 wasm in tmp/riscos)
 ```
 
 `make help` lists every target.
@@ -250,6 +251,38 @@ saved state.
 RUN (Alt+Tab, Alt+F4, each key held: @TASKBAR polls them) and photographs it;
 `--jobs` boots several PCs side by side. KolibriOS has sound in v86: its
 SOUND.SYS finds the Sound Blaster 16 (the report notes which programs played).
+
+### RISC OS PC — RISC OS 5.30 on RPCEmu-WASM
+
+| ID       | What                                                              |
+|----------|-------------------------------------------------------------------|
+| `riscos` | An Acorn Risc PC running RISC OS 5.30 (RISC OS Open, Apache 2.0) from its ROM, with RISC OS Open's HardDisc4 as its disc: Draw, Paint, Edit, Maestro, games |
+
+Not v86: RPCEmu-WASM (GMH-Code's WebAssembly port of RPCEmu, GPL-2+), built
+as its README says — Emscripten 3.1.25 (emsdk) and Qt 6.5.3 for WebAssembly,
+multi-threaded (aqtinstall), both cached in `tmp/riscos/toolchain`:
+
+- RISC OS Open's 5.30 ROM (softload) and HardDisc4, pinned by SHA-256
+  (`Riscos.Release`), go into the emulator's packed data: the ROM as
+  `roms/riscos`, HardDisc4 as its HostFS disc, unpacked by
+  `scripts/riscos_hostfs.py` (the zip's Acorn extra field gives each file's
+  RISC OS type, which HostFS keeps as a `,ttt` name). Files whose
+  redistribution nothing shows are left out (`Release.excluded/0`, named in
+  the licence file). Sound is switched on in `rpc.cfg`.
+- Emscripten's packer drops empty folders, and RISC OS's !Boot looks for some:
+  the page makes them again before RPCEmu starts (`machine.json`'s
+  `empty_dirs`).
+- Multi-threaded WebAssembly needs cross-origin isolation, which the static
+  host does not send: coi-serviceworker (MIT) gives it, reloading the page
+  once the first time.
+- Qt is linked statically, its modules under their GPL-2 option: Qt's own
+  source tarballs of qtbase, qtmultimedia and qtsvg ship in `riscos/source/`
+  with RPCEmu's.
+
+`scripts/riscos_shots.mjs` (with `make serve`) opens every program of
+`priv/riscos/programs.json` from the command line (F12, `Filer_Run …`) and
+clicks the icon it adds to the icon bar. RPCEmu polls its keyboard and mouse:
+every key and click is held a moment.
 
 ---
 

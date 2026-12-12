@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><%= @title %></title>
-<link rel="preload" href="libv86.js" as="script">
+<%= if @engine == :v86 do %><link rel="preload" href="libv86.js" as="script">
 <link rel="preload" href="v86.wasm" as="fetch" crossorigin>
 <link rel="preload" href="seabios.bin" as="fetch" crossorigin>
 <link rel="preload" href="vgabios.bin" as="fetch" crossorigin>
-<style>
+<% else %><%= @engine_head %>
+<% end %><style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   body { display: flex; flex-direction: column; font: 13px/1.25 "Source Code Pro", "Courier New", monospace; color: #000; }
   .icon { width: 16px; height: 16px; flex-shrink: 0; }
@@ -236,8 +237,9 @@
 </nav>
 <div id="stage">
   <div id="status">Starting the PC…</div>
-  <div id="screen_container"><div></div><canvas style="display: none"></canvas></div>
-</div>
+<%= if @engine == :v86 do %>  <div id="screen_container"><div></div><canvas style="display: none"></canvas></div>
+<% else %>  <div id="screen"></div>
+<% end %></div>
 <footer class="statusbar">
   <span class="field field--grow"><svg data-icon="nothing-saved" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="13" height="13" fill="#000"/><rect x="2" y="2" width="11" height="11" fill="#1c1c94"/><rect x="4" y="2" width="6" height="4" fill="#c0c0c0"/><rect x="8" y="3" width="1" height="2" fill="#1c1c94"/><rect x="4" y="8" width="7" height="5" fill="#fff"/><rect x="8" y="8" width="8" height="8" fill="#000"/><rect x="9" y="9" width="6" height="6" fill="#fff"/><rect x="9" y="9" width="6" height="6" fill="none" stroke="#e00000" stroke-width="1"/><path d="M10 14 L14 10" stroke="#e00000" stroke-width="1.5"/></svg> Nothing is saved: closing this tab switches the PC off.</span>
   <span class="field"><svg data-icon="keyboard" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
@@ -254,7 +256,7 @@
   <span class="field"><svg data-icon="prompt" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#000"/><rect x="2" y="3" width="12" height="10" fill="#000"/><rect x="1" y="2" width="14" height="12" fill="none" stroke="#808080"/><rect x="3" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="3" y="6" width="1" height="2" fill="#c0c0c0"/><rect x="3" y="8" width="2" height="1" fill="#c0c0c0"/><rect x="6" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="6" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="10" y="7" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="9" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="11" width="3" height="1" fill="#54fc54"/></svg> <span><%= @hint %></span></span>
 </footer>
 <textarea class="phone_keyboard" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="0" aria-label="Keyboard"></textarea>
-<script src="libv86.js"></script>
+<%= if @engine == :v86 do %><script src="libv86.js"></script>
 <script>
   const V86 = window.V86;
 
@@ -348,6 +350,6 @@
     phoneKeyboard.value = "";
     phoneKeyboard.focus();
   });
-<%= @extra_js %></script>
+<%= @extra_js %></script><% else %><%= @engine_script %><% end %>
 </body>
 </html>

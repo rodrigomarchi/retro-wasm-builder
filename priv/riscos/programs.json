@@ -1,0 +1,108 @@
+{
+ "programs": [
+  {
+   "id": "blocks",
+   "category": "games",
+   "run": "Filer_Run HostFS:$.Diversions.!Blocks",
+   "wait": 3
+  },
+  {
+   "id": "meteors",
+   "category": "games",
+   "run": "Filer_Run HostFS:$.Diversions.!Meteors",
+   "wait": 3
+  },
+  {
+   "id": "minehunt",
+   "category": "games",
+   "run": "Filer_Run HostFS:$.Diversions.!MineHunt",
+   "wait": 3
+  },
+  {
+   "id": "patience",
+   "category": "games",
+   "run": "Filer_Run HostFS:$.Diversions.!Patience",
+   "wait": 3
+  },
+  {
+   "id": "puzzle",
+   "category": "games",
+   "run": "Filer_Run HostFS:$.Diversions.!Puzzle",
+   "wait": 3
+  },
+  {
+   "id": "draw",
+   "category": "accessories",
+   "run": "Filer_Run HostFS:$.Documents.UserGuide.DrawTutor.Map",
+   "wait": 3,
+   "click": false,
+   "delay": 6000
+  },
+  {
+   "id": "paint",
+   "category": "accessories",
+   "run": "Filer_Run HostFS:$.Documents.UserGuide.PaintTutor.Flower",
+   "wait": 3,
+   "click": false,
+   "delay": 6000
+  },
+  {
+   "id": "edit",
+   "category": "accessories",
+   "run": "Filer_Run Resources:$.Apps.!Edit",
+   "wait": 3
+  },
+  {
+   "id": "maestro",
+   "category": "accessories",
+   "run": "Filer_Run HostFS:$.Documents.Music.Maestro.BachFXVI",
+   "wait": 3,
+   "click": false,
+   "delay": 6000
+  },
+  {
+   "id": "scicalc",
+   "category": "accessories",
+   "run": "Filer_Run Resources:$.Apps.!SciCalc",
+   "wait": 3
+  },
+  {
+   "id": "alarm",
+   "category": "accessories",
+   "run": "Filer_Run Resources:$.Apps.!Alarm",
+   "wait": 3
+  },
+  {
+   "id": "chars",
+   "category": "accessories",
+   "run": "Filer_Run Resources:$.Apps.!Chars",
+   "wait": 3
+  },
+  {
+   "id": "closeup",
+   "category": "accessories",
+   "run": "Filer_Run Resources:$.Apps.!CloseUp",
+   "wait": 3
+  },
+  {
+   "id": "filer",
+   "category": "system",
+   "run": "Filer_OpenDir HostFS:$",
+   "wait": 3,
+   "click": false
+  },
+  {
+   "id": "configure",
+   "category": "system",
+   "run": "Filer_Run BootResources:Configure",
+   "wait": 3,
+   "click": false
+  },
+  {
+   "id": "usage",
+   "category": "system",
+   "run": "Filer_Run HostFS:$.Utilities.!Usage",
+   "wait": 3
+  }
+ ]
+}

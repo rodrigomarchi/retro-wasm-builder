@@ -1,0 +1,20 @@
+ENGINE: RPCEmu-WASM (a Risc PC emulator compiled to WebAssembly)
+
+RPCEmu, by Sarah Walker, Peter Howkins, Matthew Howkins and the RPCEmu
+contributors (http://www.marutan.net/rpcemu/), in its WebAssembly port
+RPCEmu-WASM by GMH-Code: the Acorn Risc PC this RISC OS runs on, in the
+browser. Licence: the GNU General Public License, version 2 or (at your option)
+any later version, as its source files say ("either version 2 of the License,
+or (at your option) any later version"); the full text is GPL-2.0.txt beside
+this file. Its HostFS (src/hostfs-unix.c) adapts code from Linux's ADFS driver
+under the GPL version 2, so the whole is distributed here under the GPL,
+version 2.
+
+Built from commit 117988857e2f80cc1d089a3524784194f90a3a14 of
+https://github.com/GMH-Code/RPCEmu (source archive SHA-256
+c5159106800224068cfa815c2d15ff8dc99eacc3815d900188d83c08df035803), as its
+README says: Emscripten 3.1.25 and Qt 6.5.3 for WebAssembly, multi-threaded.
+Changed only in its data, not its code: the RISC OS ROM in roms/, RISC OS
+Open's HardDisc4 as its HostFS disc, and sound switched on in rpc.cfg. Its
+source, as built, is published beside the PC:
+https://static.retrohexchat.app/arcade/riscos/source/

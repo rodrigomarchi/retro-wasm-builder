@@ -13,6 +13,13 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
     which v86 reads relative: a click on the screen locks the pointer to it,
     as v86's own demo does (Esc gives it back), and a button sends
     Ctrl+Alt+Del, which the browser would keep for itself.
+  - **RISC OS** is not v86: RPCEmu-WASM, a Risc PC emulator built with Qt
+    for WebAssembly, multi-threaded. Its page loads Qt's loader instead of
+    v86, and coi-serviceworker first, which gives the page the cross-origin
+    isolation shared memory needs on a host that does not send the headers
+    (the page reloads itself once, the first time). The folders RPCEmu's
+    data packer drops are made again before the program starts; the PC is
+    ready once RPCEmu's HostFS registers. Restart loads the page again.
   - **KolibriOS** boots its official 1.44 MB floppy every time, as v86's own
     demo profile does (the boot screen waits five seconds, then the desktop
     comes up); it is ready once the screen turns graphical. Restart reboots
@@ -33,13 +40,13 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
   its disk (`url`, `size` and, for a hard disk in parts, `chunk_size`) and,
   for ReactOS, the saved state's file.
   """
-  @spec render(:dos | :reactos | :kolibrios, map()) :: String.t()
+  @spec render(:dos | :reactos | :kolibrios | :riscos, map()) :: String.t()
   def render(system, machine) do
     assigns =
       for {key, value} <- assigns(system, machine),
-          do: {key, String.trim_trailing(value)}
+          do: {key, if(is_binary(value), do: String.trim_trailing(value), else: value)}
 
-    EEx.eval_file(@template, assigns: assigns)
+    EEx.eval_file(@template, assigns: Keyword.put_new(assigns, :engine, :v86))
   end
 
   defp assigns(:dos, %{disk: disk}) do
@@ -129,6 +136,92 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       restart_js: "emulator.restart();",
       extra_buttons: ctrl_alt_del_button(),
       extra_js: mouse_and_ctrl_alt_del_js()
+    ]
+  end
+
+  defp assigns(:riscos, %{empty_dirs: empty_dirs} = machine) do
+    [
+      engine: :rpcemu,
+      title: "RISC OS — the Acorn desktop in your browser",
+      name: "RISC OS",
+      badge: "RISC OS #{machine.version}",
+      licence: "riscos",
+      powered_by: "RISC OS",
+      hint: "Middle mouse button (the wheel) opens RISC OS's menus",
+      engine_head: """
+      <script src="coi-serviceworker.js"></script>
+      <script src="qtloader.js"></script>
+      <style>
+        #screen { position: absolute; inset: 0; }
+        #keyboard { display: none !important; }
+      </style>
+      """,
+      engine_script: """
+      <script>
+        const params = new URLSearchParams(location.search);
+        if (params.get("embed") === "1") document.body.classList.add("embed");
+        const screen = document.getElementById("screen");
+        const status = document.getElementById("status");
+        // Folders RPCEmu's data packer drops for being empty (HardDisc4's
+        // !Boot looks for some of them).
+        const emptyDirs = #{JSON.encode!(empty_dirs)};
+        let ready;
+        // Tests and captures wait on this instead of on the clock: the PC is
+        // ready once RPCEmu's HostFS registers, as RISC OS boots.
+        window.rhcRiscos = { ready: new Promise((resolve) => { ready = resolve; }) };
+
+        // Shared memory needs cross-origin isolation, which
+        // coi-serviceworker gives by reloading the page once.
+        if (window.crossOriginIsolated) {
+          const qtLoader = new QtLoader({
+            canvasElements: [screen],
+            moduleConfig: {
+              preRun: [(module) => {
+                for (const dir of emptyDirs) {
+                  const parts = dir.split("/");
+                  const name = parts.pop();
+                  module.FS_createPath(["/init/hostfs", ...parts].join("/"), name, true, true);
+                }
+              }],
+              print: (text) => {
+                console.log(text);
+                if (text.includes("HostFS: Registration")) ready();
+              },
+            },
+            showLoader: (state) => { status.hidden = false; status.textContent = "Starting the PC… " + state; },
+            showError: (text) => { status.hidden = false; status.textContent = text; },
+            showExit: () => { status.hidden = false; status.textContent = "The PC has stopped: Restart switches it on again."; },
+            showCanvas: () => { status.hidden = true; },
+          });
+          qtLoader.loadEmscriptenModule("rpcemu-interpreter");
+        } else {
+          status.textContent = "Preparing the PC…";
+        }
+
+        // Restart throws away everything done since boot: the first click
+        // asks, a second within a few seconds loads the page again.
+        const restart = document.getElementById("restart");
+        const restartLabel = restart.querySelector(".label");
+        let armed = null;
+        const disarm = () => { armed = null; restartLabel.textContent = "Restart"; restart.classList.remove("btn--armed"); };
+        restart.addEventListener("click", () => {
+          if (armed) { clearTimeout(armed); disarm(); location.reload(); }
+          else {
+            restartLabel.textContent = "Click again to restart";
+            restart.classList.add("btn--armed");
+            armed = setTimeout(disarm, 4000);
+          }
+        });
+        const fullscreen = document.getElementById("fullscreen");
+        fullscreen.addEventListener("click", () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else document.documentElement.requestFullscreen();
+        });
+        document.addEventListener("fullscreenchange", () =>
+          fullscreen.setAttribute("aria-pressed", String(!!document.fullscreenElement)));
+      </script>
+      """,
+      extra_buttons: ""
     ]
   end
 

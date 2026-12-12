@@ -1,0 +1,127 @@
+RISC OS PC — RISC OS 5.30 IN YOUR BROWSER — LICENSES AND CREDITS
+
+An Acorn Risc PC running RISC OS 5.30, inside the browser. RISC OS is the
+operating system Acorn Computers made in 1987 for its ARM computers; RISC OS 5
+is the open source branch, maintained by RISC OS Open Ltd (https://www.riscosopen.org/)
+and owned by RISC OS Developments Ltd.
+
+From RISC OS Open's site: "RISC OS is an Open Source operating system owned
+by RISC OS Developments Ltd and licensed primarily under the Apache 2.0
+license" (the footer of every page), and "Much, but not all, of RISC OS itself
+is released under the Apache 2.0 License"
+(https://www.riscosopen.org/content/documents/licences). Its sources are at
+https://gitlab.riscosopen.org/
+
+The PC runs RISC OS Open's own downloads for the Risc PC, release 5.30:
+  - the ROM image, IOMD-Soft.5.30.zip
+    (https://www.riscosopen.org/zipfiles/platform/riscpc/IOMD-Soft.5.30.zip,
+    SHA-256 69defdaa0429c0cb22432eb5df648cde51a73b1810cf77e6ccaded2418853dfa),
+    its file soft/!Boot/Resources/SoftLoad/riscos;
+  - the disc image, HardDisc4.5.30.zip
+    (https://www.riscosopen.org/zipfiles/platform/common/HardDisc4.5.30.zip,
+    SHA-256 2d0ae90df9412622950b05d1b95dbb07ed95c144213e7d677401a75c330c570e),
+    as the emulator's HostFS disc, each file's RISC OS type kept in its name.
+Nothing was added. A few files of the disc were left out, because nothing in
+them or on RISC OS Open's site shows that they may be shared:
+
+  Utilities/!ChangeFSI/hpcdtoppm
+                     Hadmut Danisch's PhotoCD converter, licensed for
+                     non-commercial use only (ChangeFSI loses PhotoCD import)
+  Diversions/!Hopper its music is "copyright their respective authors" and its
+                     QTM music player "All rights reserved", with no grant
+  Utilities/!SparkFS carries no licence text
+  Apps/!Omni         its !Help says "It is not Public Domain or Freeware"
+
+Programs on the disc with their own terms, quoted from their !Help files:
+
+Meteors (Diversions/!Meteors):
+  Copyright (c) 1990, Neil Raine
+  All rights reserved.
+  
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met: 
+      * Redistributions of source code must retain the above copyright
+        notice, this list of conditions and the following disclaimer.
+      * Redistributions in binary form must reproduce the above copyright
+        notice, this list of conditions and the following disclaimer in the
+        documentation and/or other materials provided with the distribution.
+      * Neither the name of Neil Raine nor the names of any contributors
+        may be used to endorse or promote products derived from this software
+        without specific prior written permission.
+  
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
+
+MineHunt (Diversions/!MineHunt):
+  Copyright (c) 1992-2011 Paul LeBeau
+  All rights reserved.
+  
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+  
+     1. Redistributions of source code must retain the above copyright
+        notice, this list of conditions and the following disclaimer.
+  
+     2. Redistributions in binary form must reproduce the above copyright
+        notice, this list of conditions and the following disclaimer in the
+        documentation and/or other materials provided with the distribution.
+  
+  THIS SOFTWARE IS PROVIDED BY PAUL LEBEAU "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL PAUL LEBEAU OR CONTRIBUTORS BE
+  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
+  
+  The views and conclusions contained in the software and documentation
+  are those of the authors and should not be interpreted as representing
+  official policies, either expressed or implied, of Paul LeBeau.
+
+Usage (Utilities/!Usage):
+  Copyright (c) 1990, Ran Mokady
+  All rights reserved.
+  
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met: 
+      * Redistributions of source code must retain the above copyright
+        notice, this list of conditions and the following disclaimer.
+      * Redistributions in binary form must reproduce the above copyright
+        notice, this list of conditions and the following disclaimer in the
+        documentation and/or other materials provided with the distribution.
+      * Neither the name of RISC OS Open Ltd nor the names of its contributors
+        may be used to endorse or promote products derived from this software
+        without specific prior written permission.
+  
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
+
+ChangeFSI (Utilities/!ChangeFSI): this software is based in part on Binary
+Tree Predictive Coding Version 4, implemented by J. A. Robinson; and this
+software is based in part on the work of the Independent JPEG Group.
+
+"RISC OS" is a trademark of RISC OS Developments Ltd; "Acorn" and "Risc PC"
+belong to their owners. This page is not made by, nor endorsed by, RISC OS
+Open or RISC OS Developments.

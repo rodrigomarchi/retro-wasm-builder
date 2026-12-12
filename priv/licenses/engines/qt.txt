@@ -1,0 +1,18 @@
+LIBRARY: Qt 6.5.3 for WebAssembly (multi-threaded)
+
+The Qt Company's Qt framework, linked statically into RPCEmu-WASM: Qt Core,
+Gui, Widgets, Network, OpenGL, Multimedia and Svg, with their bundled
+FreeType, HarfBuzz, libpng, libjpeg, zlib and PCRE2. Each module is offered
+under "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR
+GPL-3.0-only" (the SPDX line of its source files); this PC uses it under the
+GNU General Public License, version 2 (GPL-2.0.txt beside this file), the
+emulator's licence.
+
+Installed by aqtinstall 3.3.0 from The Qt Company's own repository, Qt 6.5.3
+wasm_multithread. The sources of the modules, Qt's own tarballs
+(https://download.qt.io/archive/qt/6.5/6.5.3/submodules/), are published
+beside the PC:
+  qtbase-everywhere-src-6.5.3.tar.xz        SHA-256 df2f4a230be4ea04f9798f2c19ab1413a3b8ec6a80bef359f50284235307b546
+  qtmultimedia-everywhere-src-6.5.3.tar.xz  SHA-256 ed64f3d2bb98c20cd12df19dbf84dc0233d9fcb2078fea812adf42eef9a0ff27
+  qtsvg-everywhere-src-6.5.3.tar.xz         SHA-256 fc41c47b69ca1f80473cd4b11996394155781105345392961d064d04f95d5bef
+https://static.retrohexchat.app/arcade/riscos/source/
