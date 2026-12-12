@@ -1,9 +1,9 @@
-defmodule Mix.Tasks.Arcade.Dos.Chunks do
+defmodule Mix.Tasks.Arcade.Pc.Chunks do
   @moduledoc """
   The hard disk image as v86 fetches it from a static host: fixed-size parts,
   each compressed with zstd, named `hda-<first byte>-<byte after last>.img.zst`
   (v86's `use_parts` with `fixed_chunk_size`). The browser downloads only the
-  parts the DOS reads.
+  parts the guest system reads.
 
   The parts live in a folder named by the image's hash: a new build is a new
   folder, so a session that is still running can never read parts of two

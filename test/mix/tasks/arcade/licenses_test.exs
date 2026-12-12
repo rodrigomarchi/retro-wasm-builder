@@ -78,10 +78,10 @@ defmodule Mix.Tasks.Arcade.LicensesTest do
     dir = Path.expand("priv/licenses/engines")
     v86 = File.read!(Path.join(dir, "v86.txt"))
 
-    assert v86 =~ Mix.Tasks.Arcade.Dos.Engine.version()
-    assert v86 =~ Mix.Tasks.Arcade.Dos.Engine.commit()
-    assert v86 =~ Mix.Tasks.Arcade.Dos.Engine.integrity()
-    assert File.read!(Path.join(dir, "seabios.txt")) =~ Mix.Tasks.Arcade.Dos.Seabios.commit()
+    assert v86 =~ Mix.Tasks.Arcade.Pc.Engine.version()
+    assert v86 =~ Mix.Tasks.Arcade.Pc.Engine.commit()
+    assert v86 =~ Mix.Tasks.Arcade.Pc.Engine.integrity()
+    assert File.read!(Path.join(dir, "seabios.txt")) =~ Mix.Tasks.Arcade.Pc.Seabios.commit()
   end
 
   test "every full licence text the DOS packages may be pointed at ships in texts/" do

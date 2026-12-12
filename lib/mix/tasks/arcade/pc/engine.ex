@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Arcade.Dos.Engine do
+defmodule Mix.Tasks.Arcade.Pc.Engine do
   @moduledoc """
   The v86 x86 emulator, from npm: the package `v86` is published by the
   `copy/v86` project's own CI (GitHub Actions, trusted publisher), pinned here

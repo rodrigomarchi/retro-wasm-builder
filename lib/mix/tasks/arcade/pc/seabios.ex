@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Arcade.Dos.Seabios do
+defmodule Mix.Tasks.Arcade.Pc.Seabios do
   @moduledoc """
   The PC's BIOS and VGA BIOS, built here from SeaBIOS's source so that the
   source published beside the game is exactly the one the binaries came from

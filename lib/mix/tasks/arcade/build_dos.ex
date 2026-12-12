@@ -11,16 +11,16 @@ defmodule Mix.Tasks.Arcade.BuildDos do
      add our own boot files, banner and README (`priv/dos/`);
   3. assemble FreeDOS's boot code from its sources and write the hard disk
      image (`Dos.Image`);
-  4. split it into zstd parts in a folder named by its hash (`Dos.Chunks`);
-  5. put the v86 engine (`Dos.Engine`), our SeaBIOS build (`Dos.Seabios`) and
+  4. split it into zstd parts in a folder named by its hash (`Pc.Chunks`);
+  5. put the v86 engine (`Pc.Engine`), our SeaBIOS build (`Pc.Seabios`) and
      the page beside it.
 
   `scripts/dos_boot_check.mjs` (`make test.dos.boot`) then boots the result.
   """
 
+  alias Mix.Tasks.Arcade.Pc.{Chunks, Engine, Seabios}
+
   alias Mix.Tasks.Arcade.Dos.{
-    Chunks,
-    Engine,
     Extras,
     Fetch,
     Image,
@@ -28,7 +28,6 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     Licenses,
     Packages,
     Shr,
-    Seabios,
     SourceIndex,
     Sources
   }

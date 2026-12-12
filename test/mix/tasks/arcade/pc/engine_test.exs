@@ -1,7 +1,7 @@
-defmodule Mix.Tasks.Arcade.Dos.EngineTest do
+defmodule Mix.Tasks.Arcade.Pc.EngineTest do
   use ExUnit.Case, async: true
 
-  alias Mix.Tasks.Arcade.Dos.{Engine, Seabios}
+  alias Mix.Tasks.Arcade.Pc.{Engine, Seabios}
 
   @moduletag :tmp_dir
 

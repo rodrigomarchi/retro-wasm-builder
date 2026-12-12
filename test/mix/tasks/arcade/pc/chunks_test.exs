@@ -1,7 +1,7 @@
-defmodule Mix.Tasks.Arcade.Dos.ChunksTest do
+defmodule Mix.Tasks.Arcade.Pc.ChunksTest do
   use ExUnit.Case, async: true
 
-  alias Mix.Tasks.Arcade.Dos.Chunks
+  alias Mix.Tasks.Arcade.Pc.Chunks
 
   @moduletag :tmp_dir
 
