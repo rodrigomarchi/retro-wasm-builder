@@ -45,6 +45,16 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
 
   defp page_has?(text), do: BuildDos.page(@disk) =~ text
 
+  # A row's colours run past its 14px (that hides seams between rows when the
+  # screen is scaled), so the next row covered what hangs below a baseline: an
+  # underscore vanished. Each row is drawn over the one below it.
+  test "each text row is drawn over the next, so an underscore shows" do
+    assert page_has?("#screen_container > div > div { position: relative; }")
+    assert page_has?("#screen_container > div > div:nth-child(1) { z-index: 60; }")
+    assert page_has?("#screen_container > div > div:nth-child(25) { z-index: 36; }")
+    assert page_has?("#screen_container > div > div:nth-child(50) { z-index: 11; }")
+  end
+
   # A phone opens its keyboard only for a text field, and v86 takes keys only
   # from one with the class phone_keyboard — its own demo's way, copied.
   test "a tap on the screen gives the keyboard to a hidden phone_keyboard field" do
