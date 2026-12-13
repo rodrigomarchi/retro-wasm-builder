@@ -590,18 +590,18 @@
       "category": "programming",
       "title": "GCC (C and C++, DJGPP)",
       "folder": "",
-      "command": "GCC -o HELLO.EXE HELLO.C",
+      "command": "GCC -o hello.exe hello.c",
       "wait": 6,
       "quit": {
         "sequence": ""
       },
       "setup": [
         "CD \\TEMP",
-        "ECHO #include \"stdio.h\"> HELLO.C",
-        "ECHO int main(void) { printf(\"Hello from C\\n\"); return 0; }>> HELLO.C"
+        "ECHO #include \"stdio.h\"> hello.c",
+        "ECHO int main(void) { printf(\"Hello from C\\n\"); return 0; }>> hello.c"
       ],
       "after": [
-        "HELLO"
+        "hello"
       ],
       "expect": "Hello from C"
     },

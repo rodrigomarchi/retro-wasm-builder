@@ -38,7 +38,7 @@ defmodule Mix.Tasks.Arcade.Dos.MenusTest do
   test "every item runs a batch of its own with the steps the program proof runs", %{files: files} do
     gcc = files["RHC/MENU/GCC.BAT"]
     assert gcc =~ "CD \\TEMP\r\n"
-    assert gcc =~ "GCC -o HELLO.EXE HELLO.C\r\nHELLO\r\nCD \\\r\n"
+    assert gcc =~ "GCC -o hello.exe hello.c\r\nhello\r\nCD \\\r\n"
 
     elvis = files["RHC/MENU/ELVIS.BAT"]
     assert elvis == "@ECHO OFF\r\nC:\r\nCD C:\\APPS\\ELVIS\r\nELVIS\r\nCD \\\r\n"
