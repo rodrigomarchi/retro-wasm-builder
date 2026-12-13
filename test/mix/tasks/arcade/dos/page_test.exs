@@ -36,6 +36,13 @@ defmodule Mix.Tasks.Arcade.Dos.PageTest do
     refute page_has?("libv86.mjs")
   end
 
+  test "hands the PC its key bytes one at a time, a gap apart", %{page: page} do
+    # A program that reads the keyboard port itself (DJGPP's Vim) reads a
+    # make and a break that arrive together as two keys.
+    assert page =~ ~s|if (name !== "keyboard-code") return busSend|
+    assert page =~ "KEY_GAP_MS = 30"
+  end
+
   defp page_has?(text), do: BuildDos.page(@disk) =~ text
 
   # A phone opens its keyboard only for a text field, and v86 takes keys only

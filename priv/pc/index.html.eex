@@ -280,6 +280,26 @@
 
 <%= @ready_js %>
 
+  // Key bytes reach the PC one at a time, a gap apart. A browser sends a
+  // key's press and release almost together, and a program that reads the
+  // keyboard port itself (DJGPP's Vim, Free Pascal's programs) then reads
+  // them as two keys: the same fault QEMU's i8042 kbd-throttle answers.
+  // v86 hands every key byte to its bus as "keyboard-code".
+  const KEY_GAP_MS = 30;
+  const busSend = emulator.bus.send.bind(emulator.bus);
+  const keyBytes = [];
+  let keyTimer = null;
+  function nextKeyByte() {
+    if (!keyBytes.length) { keyTimer = null; return; }
+    busSend("keyboard-code", keyBytes.shift());
+    keyTimer = setTimeout(nextKeyByte, KEY_GAP_MS);
+  }
+  emulator.bus.send = (name, value, transfer) => {
+    if (name !== "keyboard-code") return busSend(name, value, transfer);
+    keyBytes.push(value);
+    if (!keyTimer) nextKeyByte();
+  };
+
   emulator.add_listener("emulator-started", () => { status.hidden = true; });
 
   // Fit the screen, whatever its mode, inside the page, centred — at the
