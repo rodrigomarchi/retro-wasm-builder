@@ -84,6 +84,9 @@ quoted and where it is written; `Dos.Licenses.extra_block/3` prints it into the 
   browser sends a key's press and release almost together, and programs that read port 0x60
   themselves (DJGPP's Vim, Free Pascal's) took them as two keys (QEMU's `i8042.kbd-throttle`
   answers the same fault).
+- In text mode, each row's colours run past its 14px line (hiding seams between rows when the
+  screen is scaled), so the page draws each row over the next (`z-index`); otherwise the next row
+  covered every `_`. Taller rows opened seams instead.
 - The PC has no upper memory (JEMM386 finds none; `I=TEST` did not help): 565 KB conventional free
   and EMS without a page frame. Titles needing more stay out (`Extras.excluded/0`).
 - A program whose quit is declared (`quit.manual`) is still photographed by `--shots`; the PC is
