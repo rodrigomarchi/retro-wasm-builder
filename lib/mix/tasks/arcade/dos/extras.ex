@@ -635,32 +635,6 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
       ]
     },
     %{
-      id: "catabyss",
-      title: "The Catacomb Abyss (shareware)",
-      kind: :shareware,
-      owner: "Softdisk Publishing (Gamer's Edge)",
-      licence: "Softdisk shareware license",
-      texts: [],
-      grant:
-        "This program may be freely distributed over BBS systems as long as there are no files " <>
-          "added to or removed from the original compressed file package.",
-      terms: "https://www.classicdosgames.com/files/games/softdisk/catabs13.zip",
-      downloads: [
-        %{
-          file: "catabs13.zip",
-          url: "https://www.classicdosgames.com/files/games/softdisk/catabs13.zip",
-          sha256: "c8232342d7d2f3a13ffa921198cc0723d11f80a7d5409aa29989a3ccb0182878",
-          unpack: {:zip, [{"", "GAMES/CATABYSS/"}]}
-        }
-      ],
-      exclude: [],
-      licence_files: ["GAMES/CATABYSS/LICENSE.DOC"],
-      sources: [],
-      commands: [
-        %{name: "CATABYSS", title: "The Catacomb Abyss", dir: "GAMES/CATABYSS", run: "START.EXE"}
-      ]
-    },
-    %{
       id: "lure",
       title: "Lure of the Temptress",
       kind: :freeware,
@@ -1019,6 +993,10 @@ defmodule Mix.Tasks.Arcade.Dos.Extras do
           "conventional memory (\"MM_GetPtr: Out of memory!\"; 565 KB free)",
       "carnage" =>
         "on this PC its title and demo loop on, the keyboard ignored (Enter and Esc, also held)",
+      "catabyss" =>
+        "stops after its story with \"80\" (EMS error 0x80: the PC's EMS has no page frame; the " <>
+          "shell START passes no NOEMS on), and started with NOEMS draws its 3D view as a wide " <>
+          "strip of tiles in v86",
       "jill" =>
         "stops at \"Detecting your hardware\" with every switch it offers (/SB, /NOSB, /NOSND); " <>
           "the only known fix is a third-party patch to the game, and its files stay as released"

@@ -1086,18 +1086,6 @@
       }
     },
     {
-      "id": "catabyss",
-      "category": "action",
-      "title": "The Catacomb Abyss",
-      "folder": "",
-      "command": "CATABYSS",
-      "wait": 6,
-      "demo": "6{WAIT8000}",
-      "quit": {
-        "sequence": "{ESC}{WAIT3000}{SPACE}{WAIT3000}{SPACE}"
-      }
-    },
-    {
       "id": "lure",
       "category": "adventures",
       "title": "Lure of the Temptress",
