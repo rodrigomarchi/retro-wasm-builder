@@ -65,17 +65,6 @@
       }
     },
     {
-      "id": "hangman",
-      "category": "puzzles",
-      "title": "Hangman",
-      "folder": "",
-      "command": "HANGMAN",
-      "wait": 6,
-      "quit": {
-        "sequence": "{ESC}"
-      }
-    },
-    {
       "id": "ivan",
       "category": "adventures",
       "title": "IVAN",

@@ -932,14 +932,6 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
       sha256: "62f040ef7e8c3e86c6f71c81838a521a845662b4fb96c5053e4c2fa8c7ed1139"
     },
     %{
-      id: "hangman",
-      group: "games",
-      version: "1.05b",
-      layer: :games,
-      source: :own,
-      sha256: "664edb2c219400ecbd104f08e0393112ddf638901a3efc24c0bec061d2422c1d"
-    },
-    %{
       id: "ivan",
       group: "games",
       version: "0.50",
@@ -1273,6 +1265,10 @@ defmodule Mix.Tasks.Arcade.Dos.Packages do
   ]
 
   @excluded %{
+    "hangman" =>
+      "every round stops with \"Illegal function call in module HANGMAN at address 1241:0745\" " <>
+        "once a vocabulary is chosen (the package's own open bug: " <>
+        "https://gitlab.com/FreeDOS/games/hangman/-/issues/1)",
     "kraptor" =>
       "garbled VESA graphics in v86 with SeaVGABIOS (modes set, picture striped; https://github.com/copy/v86/issues/1414)",
     "wing" =>

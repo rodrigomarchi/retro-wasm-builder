@@ -199,7 +199,6 @@ defmodule Mix.Tasks.Arcade.BuildDos do
     %{id: "empong", dir: "EMPONG", exe: "EMPONG.EXE", title: "Emeritus Pong"},
     %{id: "fmines", dir: "FMINES", exe: "FMINES.EXE", title: "FancyMines"},
     %{id: "gnuchess", dir: "GNUCHESS", exe: "GNUCHESS.EXE", title: "GNU Chess"},
-    %{id: "hangman", dir: "HANGMAN", exe: "HANGMAN.EXE", title: "Hangman"},
     %{id: "ivan", dir: "IVAN", exe: "IVAN.EXE", title: "Iter Vehemens ad Necem (IVAN)"},
     %{id: "lincrawl", dir: "LINCRAWL", exe: "CRAWL.EXE", title: "Linley's Dungeon Crawl"},
     %{id: "liquiwar", dir: "LIQUIWAR", exe: "LWDOS.EXE", title: "Liquid War"},
