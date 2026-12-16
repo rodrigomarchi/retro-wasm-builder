@@ -61,4 +61,10 @@ defmodule Mix.Tasks.Arcade.Reactos.PageTest do
     assert page =~ ~s(<span class="hint-touch">Drag a finger to move the pointer; tap to click)
     assert page =~ ~s(.hint-touch + .hint-mouse { display: none; })
   end
+
+  test "a tap holds the mouse button long enough for a system that polls it", %{page: page} do
+    assert page =~ ~s(addEventListener("touchend")
+    assert page =~ "event.preventDefault();"
+    assert page =~ ~s{emulator.bus.send("mouse-click", [false, false, false]), 120)}
+  end
 end

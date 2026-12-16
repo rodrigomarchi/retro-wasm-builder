@@ -40,6 +40,8 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
 
   # On a touch screen v86 drives the pointer as a laptop's touchpad does.
   @touch_hint "Drag a finger to move the pointer; tap to click"
+  # How long a tap holds the PC's mouse button: longer than KolibriOS's poll.
+  @tap_hold_ms 120
 
   @hard_disk_js "    hda: { url: disk.url, size: disk.size, async: true, use_parts: true, fixed_chunk_size: disk.chunk_size },"
 
@@ -554,6 +556,27 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       // pointer to it, as v86's own page does; Esc gives it back.
       container.addEventListener("click", () => {
         if (!matchMedia("(hover: none)").matches) emulator.lock_mouse();
+      });
+
+      // On a touch screen a tap clicks where the pointer is. The browser
+      // turns a tap into a press and a release in the same instant, which a
+      // system that reads its mouse by polling (KolibriOS) never sees: the
+      // tap's own mouse events are cancelled and the press is held instead.
+      let tapStart = null;
+      container.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        tapStart = { x: touch.clientX, y: touch.clientY, at: performance.now() };
+      }, { passive: true });
+      container.addEventListener("touchend", (event) => {
+        const touch = event.changedTouches[0];
+        const start = tapStart;
+        tapStart = null;
+        if (!start || !touch) return;
+        const moved = Math.hypot(touch.clientX - start.x, touch.clientY - start.y);
+        if (moved > 10 || performance.now() - start.at > 500) return;
+        event.preventDefault();
+        emulator.bus.send("mouse-click", [true, false, false]);
+        setTimeout(() => emulator.bus.send("mouse-click", [false, false, false]), #{@tap_hold_ms});
       });
     """
   end
