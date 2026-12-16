@@ -247,6 +247,13 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
             width = Math.max(800, Math.ceil(((624 + chrome) * w) / h));
           }
           viewport.setAttribute("content", "width=" + width);
+          // Qt draws at the device's pixel ratio times the page's zoom; below 1 its canvas
+          // comes out striped (a 360 px screen at 2x shows an 800 px page at 0.9). It is
+          // told a ratio that keeps that product at 1 or more.
+          const least = width / w;
+          const real = window.devicePixelRatio;
+          if (real < least)
+            Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: () => least });
         };
         if (touchScreen) {
           fitViewport();

@@ -43,6 +43,8 @@ defmodule Mix.Tasks.Arcade.Riscos.PageTest do
     assert page =~ ~s[matchMedia("(hover: none)")]
     assert page =~ ~s[viewport.setAttribute("content", "width=" + width)]
     assert page =~ "Math.max(800,"
+    # Qt's canvas is striped below a pixel ratio of 1 at the page's zoom.
+    assert page =~ ~s[Object.defineProperty(window, "devicePixelRatio"]
   end
 
   test "turns a finger into RISC OS's mouse: tap, drag, and a hold for Menu", %{page: page} do
