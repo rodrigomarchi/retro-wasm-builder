@@ -38,6 +38,9 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
   <svg data-icon="ctrl-alt-del" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="4" width="16" height="9" fill="#000"/><rect x="1" y="5" width="4" height="7" fill="#fff"/><rect x="6" y="5" width="4" height="7" fill="#fff"/><rect x="11" y="5" width="4" height="7" fill="#fff"/><rect x="2" y="7" width="2" height="1" fill="#000080"/><rect x="7" y="7" width="2" height="1" fill="#000080"/><rect x="12" y="7" width="2" height="1" fill="#e00000"/><rect x="2" y="9" width="2" height="1" fill="#000080"/><rect x="7" y="9" width="2" height="1" fill="#000080"/><rect x="12" y="9" width="2" height="1" fill="#e00000"/></svg>
   """
 
+  # On a touch screen v86 drives the pointer as a laptop's touchpad does.
+  @touch_hint "Drag a finger to move the pointer; tap to click"
+
   @hard_disk_js "    hda: { url: disk.url, size: disk.size, async: true, use_parts: true, fixed_chunk_size: disk.chunk_size },"
 
   @doc """
@@ -52,7 +55,12 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       for {key, value} <- assigns(system, machine),
           do: {key, if(is_binary(value), do: String.trim_trailing(value), else: value)}
 
-    assigns = assigns |> Keyword.put_new(:engine, :v86) |> Keyword.put_new(:tap_keyboard, false)
+    assigns =
+      assigns
+      |> Keyword.put_new(:engine, :v86)
+      |> Keyword.put_new(:tap_keyboard, false)
+      |> Keyword.put_new(:touch_hint, nil)
+
     EEx.eval_file(@template, assigns: assigns)
   end
 
@@ -100,6 +108,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       licence: "reactos",
       powered_by: "ReactOS",
       hint: "Click the screen to use the mouse; <kbd>Esc</kbd> gives it back",
+      touch_hint: @touch_hint,
       disk_json: JSON.encode!(disk),
       drive_js: @hard_disk_js,
       machine_js: """
@@ -130,6 +139,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       licence: "kolibrios",
       powered_by: "KolibriOS",
       hint: "Click the screen to use the mouse; <kbd>Esc</kbd> gives it back",
+      touch_hint: @touch_hint,
       disk_json: JSON.encode!(disk),
       drive_js: "    fda: { url: disk.url, size: disk.size },",
       machine_js: """
@@ -159,6 +169,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       powered_by: "Damn Small Linux",
       hint:
         "Click the screen to use the mouse; <kbd>Esc</kbd> gives it back. <kbd>Enter</kbd> skips the boot prompt",
+      touch_hint: "#{@touch_hint}. The boot prompt goes on by itself",
       disk_json: JSON.encode!(disk),
       drive_js: "    cdrom: { url: disk.url, size: disk.size, async: true },",
       machine_js: """

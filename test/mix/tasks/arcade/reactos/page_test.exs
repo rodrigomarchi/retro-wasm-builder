@@ -54,4 +54,11 @@ defmodule Mix.Tasks.Arcade.Reactos.PageTest do
     assert page =~ "window.rhcReactos"
     assert page =~ ~s[add_listener("emulator-started"]
   end
+
+  test "tells a touch screen how a finger drives the pointer, instead of the mouse's hint", %{
+    page: page
+  } do
+    assert page =~ ~s(<span class="hint-touch">Drag a finger to move the pointer; tap to click)
+    assert page =~ ~s(.hint-touch + .hint-mouse { display: none; })
+  end
 end

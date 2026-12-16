@@ -1,4 +1,4 @@
-.PHONY: help setup deps compile clean clean.all \
+.PHONY: help setup deps compile clean clean.all pc.pages \
         build build.doom build.quake build.quake2 build.wolf3d build.halflife build.scummvm \
         build.dos build.reactos build.kolibrios build.riscos build.atarist build.dsl build.pdp11 test.dos.boot test.dos.programs measure.dos \
         build.skip-engines touchpad licenses compress \
@@ -96,6 +96,9 @@ build.skip-engines: ## Re-package games reusing existing engine binaries
 
 touchpad: ## Re-apply the phone touch pad to the built games (no engine rebuild)
 	mix arcade.touch_pad
+
+pc.pages: ## Write the ReactOS, KolibriOS and DSL PCs' pages again from their machine.json (no rebuild)
+	mix arcade.pc_pages
 
 licenses: ## Write each game's licence and credits file into the built tree (no rebuild)
 	mix arcade.licenses

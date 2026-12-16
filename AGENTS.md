@@ -120,6 +120,11 @@ disk parts, the page template `priv/pc/index.html.eex`); a change there is prove
   whose test compares the two); `scripts/reactos_shots.mjs` opens each with Win+R through v86's
   keyboard API (`keyboard_send_scancodes`/`keyboard_send_text`; Playwright's keys do not reach
   ReactOS's Start menu). A program that does not open there leaves the catalogue.
+- A change to the page template (`priv/pc/index.html.eex`, `Arcade.Pc.Page`) reaches the built
+  ReactOS, KolibriOS and DSL pages with `make pc.pages` (each written again from its
+  `machine.json`, then compressed): no PC is built again.
+- The PCs driven by the mouse tell a touch screen how a finger drives the pointer (`touch_hint`:
+  v86 moves it as a touchpad does and clicks on a tap); a mouse sees its own hint.
 
 ## The KolibriOS family
 

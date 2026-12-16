@@ -33,6 +33,9 @@
   .powered { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
   #keyboard { display: none; }
   @media (hover: none) { #keyboard { display: inline-flex; } }
+  /* A PC driven by the mouse is told how a finger drives it on a touch screen. */
+  .hint-touch { display: none; }
+  @media (hover: none) { .hint-touch { display: inline; } .hint-touch + .hint-mouse { display: none; } }
   @media (max-width: 640px) { .btn .label { display: none; } .btn { padding: 2px 6px; } .powered .label { display: none; } }
   /* Armed, Restart says so even where buttons show only their icons. */
   @media (max-width: 640px) { .btn.btn--armed .label { display: inline; } }
@@ -258,7 +261,7 @@
       <rect x="6" y="8" width="6" height="2" fill="#000080" />
       <rect x="13" y="8" width="1" height="2" fill="#000080" />
     </svg> US keyboard</span>
-  <span class="field"><svg data-icon="prompt" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#000"/><rect x="2" y="3" width="12" height="10" fill="#000"/><rect x="1" y="2" width="14" height="12" fill="none" stroke="#808080"/><rect x="3" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="3" y="6" width="1" height="2" fill="#c0c0c0"/><rect x="3" y="8" width="2" height="1" fill="#c0c0c0"/><rect x="6" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="6" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="10" y="7" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="9" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="11" width="3" height="1" fill="#54fc54"/></svg> <span><%= @hint %></span></span>
+  <span class="field"><svg data-icon="prompt" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#000"/><rect x="2" y="3" width="12" height="10" fill="#000"/><rect x="1" y="2" width="14" height="12" fill="none" stroke="#808080"/><rect x="3" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="3" y="6" width="1" height="2" fill="#c0c0c0"/><rect x="3" y="8" width="2" height="1" fill="#c0c0c0"/><rect x="6" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="6" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="10" y="7" width="1" height="1" fill="#c0c0c0"/><rect x="9" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="8" y="9" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="11" width="3" height="1" fill="#54fc54"/></svg> <%= if @touch_hint do %><span class="hint-touch"><%= @touch_hint %></span><% end %><span class="hint-mouse"><%= @hint %></span></span>
 </footer>
 <textarea class="phone_keyboard" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="0" aria-label="Keyboard"></textarea>
 <%= if @engine == :v86 do %><script src="libv86.js"></script>

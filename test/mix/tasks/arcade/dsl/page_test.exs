@@ -56,4 +56,11 @@ defmodule Mix.Tasks.Arcade.Dsl.PageTest do
   test "a tap on the screen does not open the phone's keyboard", %{page: page} do
     refute page =~ ~s[stage.addEventListener("click"]
   end
+
+  test "tells a touch screen how a finger drives the pointer, instead of the mouse's hint", %{
+    page: page
+  } do
+    assert page =~ ~s(<span class="hint-touch">Drag a finger to move the pointer; tap to click)
+    assert page =~ ~s(.hint-touch + .hint-mouse { display: none; })
+  end
 end
