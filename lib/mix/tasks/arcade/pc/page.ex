@@ -19,7 +19,10 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
     isolation shared memory needs on a host that does not send the headers
     (the page reloads itself once, the first time). The folders RPCEmu's
     data packer drops are made again before the program starts; the PC is
-    ready once RPCEmu's HostFS registers. Restart loads the page again.
+    ready once RPCEmu's HostFS registers. Restart loads the page again. On a
+    touch screen the page is laid out 800 px wide or more, so the phone shows
+    RPCEmu's window whole, and a finger is turned into its three-button
+    mouse: a tap clicks, a drag drags, a finger held still opens a menu.
   - **The Atari ST** is EstyJS, an emulator in plain JavaScript booting
     EmuTOS. Each program is a floppy of its own, chosen from a list in the
     toolbar: choosing one loads the page again with it in drive A (`?disk=`),
@@ -203,11 +206,14 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       licence: "riscos",
       powered_by: "RISC OS",
       hint: "Middle mouse button (the wheel) opens RISC OS's menus",
+      touch_hint: "Tap to click, tap twice to open; hold a finger still for a menu",
       engine_head: """
       <script src="coi-serviceworker.js"></script>
       <script src="qtloader.js"></script>
       <style>
         #screen { position: absolute; inset: 0; }
+        /* A finger is the page's to read (below), never the browser's to scroll or zoom. */
+        #stage { touch-action: none; }
         #keyboard { display: none !important; }
       </style>
       """,
@@ -224,6 +230,84 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         // Tests and captures wait on this instead of on the clock: the PC is
         // ready once RPCEmu's HostFS registers, as RISC OS boots.
         window.rhcRiscos = { ready: new Promise((resolve) => { ready = resolve; }) };
+
+        const stage = document.getElementById("stage");
+
+        // RPCEmu's window is 800x624 (its menu bar over RISC OS's 800x600) and Qt sizes it from
+        // the page's own layout. On a touch screen the page is laid out wide enough for it
+        // (the viewport's width) and the phone shows it whole, so a finger lands where it
+        // touches; scaling the element instead makes Qt shrink its window and add scroll bars.
+        const viewport = document.querySelector('meta[name="viewport"]');
+        const touchScreen = matchMedia("(hover: none)").matches;
+        const fitViewport = () => {
+          const w = window.screen.width, h = window.screen.height;
+          let width = 800;
+          for (let i = 0; i < 3; i++) {
+            const chrome = document.body.offsetHeight - stage.offsetHeight;
+            width = Math.max(800, Math.ceil(((624 + chrome) * w) / h));
+          }
+          viewport.setAttribute("content", "width=" + width);
+        };
+        if (touchScreen) {
+          fitViewport();
+          addEventListener("orientationchange", fitViewport);
+        }
+
+        // A finger drives RISC OS's three-button mouse: a tap clicks Select (held a moment, as
+        // RPCEmu reads its buttons by polling), a drag drags with Select held, and a finger
+        // held still opens a menu (the middle button, Menu). The finger's own events never
+        // reach the emulator; what it does goes to Qt as the mouse's.
+        const HOLD_MS = 500, CLICK_MS = 120, SLOP = 12;
+        let touch = null;
+        const send = (type, x, y, button, buttons) => {
+          // Qt draws inside a shadow root: the event goes to the element under the finger there.
+          const target = (screen.shadowRoot || document).elementFromPoint(x, y) || screen;
+          target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true,
+            pointerId: 1, pointerType: "mouse", isPrimary: true, clientX: x, clientY: y, button, buttons }));
+        };
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const onStage = (event) => stage.contains(event.target);
+        const block = (event) => { event.stopImmediatePropagation(); if (event.cancelable) event.preventDefault(); };
+        for (const type of ["touchstart", "touchmove", "touchend", "touchcancel"])
+          addEventListener(type, (event) => { if (onStage(event)) block(event); }, { capture: true, passive: false });
+        addEventListener("pointerdown", (event) => {
+          if (event.pointerType !== "touch" || !onStage(event)) return;
+          block(event);
+          const t = { x: event.clientX, y: event.clientY, mode: null };
+          touch = t;
+          send("pointermove", t.x, t.y, -1, 0);
+          t.timer = setTimeout(() => {
+            if (touch === t && !t.mode) { t.mode = "menu"; send("pointerdown", t.x, t.y, 1, 4); }
+          }, HOLD_MS);
+        }, true);
+        addEventListener("pointermove", (event) => {
+          if (event.pointerType !== "touch" || !touch) return;
+          block(event);
+          const t = touch;
+          if (!t.mode && Math.hypot(event.clientX - t.x, event.clientY - t.y) > SLOP) {
+            clearTimeout(t.timer);
+            t.mode = "drag";
+            send("pointerdown", t.x, t.y, 0, 1);
+          }
+          if (t.mode) send("pointermove", event.clientX, event.clientY, -1, t.mode === "menu" ? 4 : 1);
+        }, true);
+        const lift = async (event) => {
+          if (event.pointerType !== "touch" || !touch) return;
+          block(event);
+          const t = touch;
+          touch = null;
+          clearTimeout(t.timer);
+          if (t.mode === "drag") send("pointerup", event.clientX, event.clientY, 0, 0);
+          else if (t.mode === "menu") send("pointerup", event.clientX, event.clientY, 1, 0);
+          else {
+            await wait(40);
+            send("pointerdown", t.x, t.y, 0, 1);
+            await wait(CLICK_MS);
+            send("pointerup", t.x, t.y, 0, 0);
+          }
+        };
+        addEventListener("pointerup", lift, true);
+        addEventListener("pointercancel", lift, true);
 
         // Shared memory needs cross-origin isolation, which
         // coi-serviceworker gives by reloading the page once.

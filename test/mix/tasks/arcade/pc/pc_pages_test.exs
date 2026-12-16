@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.Arcade.PcPagesTest do
   use ExUnit.Case, async: true
 
-  alias Mix.Tasks.Arcade.{BuildReactos, PcPages}
+  alias Mix.Tasks.Arcade.{BuildReactos, BuildRiscos, PcPages}
 
   @machine %{
     disk: %{url: "disk-ec6f5a23/hda.img.zst", size: 1_073_741_824, chunk_size: 262_144},
@@ -20,6 +20,15 @@ defmodule Mix.Tasks.Arcade.PcPagesTest do
 
     assert PcPages.write(dir, "reactos") == :ok
     assert File.read!(Path.join(dir, "index.html")) == BuildReactos.page(@machine)
+  end
+
+  @tag :tmp_dir
+  test "writes RISC OS's page too, with the folders its machine.json lists", %{tmp_dir: dir} do
+    machine = %{version: "5.30", empty_dirs: ["!Boot/Choices", "Public"]}
+    File.write!(Path.join(dir, "machine.json"), JSON.encode!(machine))
+
+    assert PcPages.write(dir, "riscos") == :ok
+    assert File.read!(Path.join(dir, "index.html")) == BuildRiscos.page(machine)
   end
 
   @tag :tmp_dir

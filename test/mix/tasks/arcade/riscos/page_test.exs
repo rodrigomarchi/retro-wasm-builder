@@ -38,4 +38,26 @@ defmodule Mix.Tasks.Arcade.Riscos.PageTest do
     assert page =~ ~s[text.includes("HostFS: Registration")]
     assert page =~ "location.reload();"
   end
+
+  test "on a touch screen, is laid out wide enough for RPCEmu's whole window", %{page: page} do
+    assert page =~ ~s[matchMedia("(hover: none)")]
+    assert page =~ ~s[viewport.setAttribute("content", "width=" + width)]
+    assert page =~ "Math.max(800,"
+  end
+
+  test "turns a finger into RISC OS's mouse: tap, drag, and a hold for Menu", %{page: page} do
+    assert page =~ "touch-action: none"
+    # A held finger presses the middle button (Menu); a tap holds Select a moment.
+    assert page =~ ~s[send("pointerdown", t.x, t.y, 1, 4)]
+    assert page =~ "await wait(CLICK_MS);"
+    # Qt draws in a shadow root: events go to the element under the finger there.
+    assert page =~ "(screen.shadowRoot || document).elementFromPoint(x, y)"
+  end
+
+  test "tells a finger how it drives the PC, and a mouse about the middle button", %{page: page} do
+    assert page =~
+             ~s(<span class="hint-touch">Tap to click, tap twice to open; hold a finger still for a menu</span>)
+
+    assert page =~ ~s[<span class="hint-mouse">Middle mouse button (the wheel) opens RISC OS]
+  end
 end

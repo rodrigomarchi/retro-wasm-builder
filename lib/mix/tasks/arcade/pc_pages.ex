@@ -1,9 +1,9 @@
 defmodule Mix.Tasks.Arcade.PcPages do
-  @shortdoc "Write the v86 PCs' pages again over an already-built tree"
+  @shortdoc "Write the PCs' pages again over an already-built tree"
 
   @moduledoc """
   Writes again the page (`index.html`) of every built PC whose page is drawn
-  from its `machine.json` alone — ReactOS, KolibriOS and Damn Small Linux —
+  from its `machine.json` alone — ReactOS, KolibriOS, Damn Small Linux and RISC OS —
   so a change to the page template (`priv/pc/index.html.eex`, `Arcade.Pc.Page`)
   reaches the built tree without building the PCs again. Each page is the one
   its build would write from the same machine. Ends with `mix arcade.compress`:
@@ -15,13 +15,14 @@ defmodule Mix.Tasks.Arcade.PcPages do
 
   use Mix.Task
 
-  alias Mix.Tasks.Arcade.{BuildDsl, BuildKolibrios, BuildReactos}
+  alias Mix.Tasks.Arcade.{BuildDsl, BuildKolibrios, BuildReactos, BuildRiscos}
 
   @arcade_dir "priv/static/arcade"
   @pages %{
     "reactos" => &BuildReactos.page/1,
     "kolibrios" => &BuildKolibrios.page/1,
-    "dsl" => &BuildDsl.page/1
+    "dsl" => &BuildDsl.page/1,
+    "riscos" => &BuildRiscos.page/1
   }
 
   @impl Mix.Task

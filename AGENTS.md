@@ -121,7 +121,7 @@ disk parts, the page template `priv/pc/index.html.eex`); a change there is prove
   keyboard API (`keyboard_send_scancodes`/`keyboard_send_text`; Playwright's keys do not reach
   ReactOS's Start menu). A program that does not open there leaves the catalogue.
 - A change to the page template (`priv/pc/index.html.eex`, `Arcade.Pc.Page`) reaches the built
-  ReactOS, KolibriOS and DSL pages with `make pc.pages` (each written again from its
+  ReactOS, KolibriOS, DSL and RISC OS pages with `make pc.pages` (each written again from its
   `machine.json`, then compressed): no PC is built again.
 - The PCs driven by the mouse tell a touch screen how a finger drives the pointer (`touch_hint`:
   v86 moves it as a touchpad does and clicks on a tap); a mouse sees its own hint.
@@ -153,6 +153,11 @@ built from source with the toolchain its README names (emsdk 3.1.25, Qt 6.5.3 wa
   keys and clicks are held (RPCEmu polls). A program with no window of its own leaves the
   catalogue.
 - RPCEmu's sources and Qt's module sources ship in `riscos/source/` (GPL).
+- **A phone sees RPCEmu's whole 800x624 window** because the page is laid out at least 800 px
+  wide there (the viewport's width): Qt sizes its window from the page's layout, so scaling the
+  element (`transform`, `zoom`) shrinks Qt's window and adds scroll bars instead. A finger is
+  the page's own: a tap clicks Select (held, RPCEmu polls), a drag drags, a finger held still
+  presses Menu; the events go to the element under it inside Qt's shadow root.
 
 ## The Atari ST family
 
