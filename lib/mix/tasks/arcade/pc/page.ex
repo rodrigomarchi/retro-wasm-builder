@@ -269,8 +269,16 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         const send = (type, x, y, button, buttons) => {
           // Qt draws inside a shadow root: the event goes to the element under the finger there.
           const target = (screen.shadowRoot || document).elementFromPoint(x, y) || screen;
-          target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true,
-            pointerId: 1, pointerType: "mouse", isPrimary: true, clientX: x, clientY: y, button, buttons }));
+          const event = new PointerEvent(type, { bubbles: true, cancelable: true, composed: true,
+            pointerId: 1, pointerType: "mouse", isPrimary: true, clientX: x, clientY: y, button, buttons });
+          // Qt reads where the pointer is on its element (offsetX/Y), which a browser may
+          // work out wrongly for an event the page made: it is given here.
+          const box = target.getBoundingClientRect();
+          Object.defineProperties(event, {
+            offsetX: { value: x - box.left },
+            offsetY: { value: y - box.top },
+          });
+          target.dispatchEvent(event);
         };
         const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
         const onStage = (event) => stage.contains(event.target);

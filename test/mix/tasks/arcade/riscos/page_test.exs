@@ -54,6 +54,8 @@ defmodule Mix.Tasks.Arcade.Riscos.PageTest do
     assert page =~ "await wait(CLICK_MS);"
     # Qt draws in a shadow root: events go to the element under the finger there.
     assert page =~ "(screen.shadowRoot || document).elementFromPoint(x, y)"
+    # Qt reads offsetX/Y, which the page sets on the events it makes.
+    assert page =~ "offsetX: { value: x - box.left }"
   end
 
   test "tells a finger how it drives the PC, and a mouse about the middle button", %{page: page} do
