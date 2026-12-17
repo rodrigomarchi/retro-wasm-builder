@@ -117,6 +117,10 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
       # A tap is the ST's mouse button held while the finger is down.
       assert atarist =~ "pictureMouse: true"
       assert js =~ "if (profile.pictureMouse ||"
+      # Rayoïd is played with Z, X, the right Shift and /: its own buttons.
+      assert atarist =~ ~s(gameParam: "disk")
+      assert js =~ ~s(rayoid: {)
+      assert js =~ ~s(shiftRight: ["Shift", "ShiftRight", 901, 2])
       # The press waits for the ST's pointer to reach the finger.
       assert js =~ "var pressLead = profile.pictureMouse ? 200 : 0;"
       assert js =~ "var leftPress = profile.pictureMouse ? 60 : LEFT_PRESS_MS;"
@@ -177,7 +181,7 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
       [_, scummvm] = Regex.run(~r/^    scummvm: \{(.*?)^    \}/ms, js)
 
       assert scummvm =~ ~S|lure: { actions: [["▲", ["up"]], ["▼", ["down"]]] }|
-      assert js =~ ~S|profile.forGame && profile.forGame[fragmentGame()]|
+      assert js =~ ~S|profile.forGame && profile.forGame[gameName()]|
       assert js =~ ~S|decodeURIComponent(location.hash.slice(1))|
     end
   end

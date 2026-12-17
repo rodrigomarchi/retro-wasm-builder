@@ -176,6 +176,15 @@ in EstyJS (Megastar's MSA) or needs the monochrome monitor (Ballerburg) stays ou
   finger frames after the move (the press waits 200 ms), and a press over ~100 ms pushes a
   double tap past GEM's double-click time (it lasts 60 ms). `make pc.pages` writes the page
   again with the pad.
+- **A program is proved by playing it, not by starting it**: its keys must move its own sprite or
+  score. STOS Basic programs start under EmuTOS but get no keyboard or joystick (EmuTOS's
+  `doc/incompatible.txt`): Ballpark and Square Off left (`Release.excluded/0`, and the licence
+  file says why).
+- EstyJS sends the arrows to the joystick (`KeypadJoystick`): a program whose menus read them as
+  keys says `keys: :arrows` (Rayoïd), and the page calls `estyjs.setJoystick(false)` for its
+  disk. A browser sends both Shifts as 16 (EstyJS's left Shift); the page turns the physical
+  right Shift into EstyJS's 901, the ST's right Shift (Rayoïd fires with it). The pad gives a
+  program its own buttons by its disk (`gameParam: "disk"`, `forGame`).
 
 ## The DSL family
 

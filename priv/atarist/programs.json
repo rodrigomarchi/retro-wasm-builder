@@ -31,18 +31,6 @@
    "wait": 30
   },
   {
-   "id": "ballpark",
-   "category": "games",
-   "disk": "ballpark",
-   "wait": 30
-  },
-  {
-   "id": "squareoff",
-   "category": "games",
-   "disk": "squareoff",
-   "wait": 30
-  },
-  {
    "id": "stepback",
    "category": "demos",
    "disk": "stepback",

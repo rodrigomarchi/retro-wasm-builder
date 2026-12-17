@@ -100,8 +100,9 @@ defmodule Mix.Tasks.Arcade.BuildAtarist do
 
     source = if program[:source], do: Path.join(dir, program.source)
 
-    {%{id: program.id, name: program.name, url: name},
-     source && rename_source(source, program.id)}
+    disk = %{id: program.id, name: program.name, url: name}
+    disk = if program[:keys], do: Map.put(disk, :keys, to_string(program.keys)), else: disk
+    {disk, source && rename_source(source, program.id)}
   end
 
   defp rename_source(path, id) do

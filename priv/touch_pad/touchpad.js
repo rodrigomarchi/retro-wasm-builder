@@ -44,6 +44,14 @@
     s: ["s", "KeyS", 83, 0],
     d: ["d", "KeyD", 68, 0],
     f5: ["F5", "F5", 116, 0],
+    z: ["z", "KeyZ", 90, 0],
+    x: ["x", "KeyX", 88, 0],
+    slash: ["/", "Slash", 191, 0],
+    period: [".", "Period", 190, 0],
+    // EstyJS's own code for the Atari ST's right Shift (a browser sends 16).
+    shiftRight: ["Shift", "ShiftRight", 901, 2],
+    // The Atari ST's Undo key, which EstyJS reads from Page Up.
+    undo: ["PageUp", "PageUp", 33, 0],
     backspace: ["Backspace", "Backspace", 8, 0]
   };
 
@@ -168,13 +176,29 @@
       pictureMouse: true,
       dpad: FPS_MOVE,
       actions: [["Fire", ["space"], "big"]],
-      system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Keys", [], "keyboard"]]
+      system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Keys", [], "keyboard"]],
+      // The page's floppy (`?disk=`) names the program; a program played
+      // with other keys gets its own buttons. Rayoïd: Z and X turn, the
+      // right Shift fires, / is the motor, Space the hyperspace; its menus
+      // walk with the arrows, Return and Undo.
+      gameParam: "disk",
+      forGame: {
+        rayoid: {
+          actions: [
+            ["Fire", ["shiftRight"], "big"],
+            ["Motor", ["slash"]],
+            ["\u25C0 Turn", ["z"]],
+            ["Turn \u25B6", ["x"]]
+          ],
+          system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Undo", ["undo"]], ["Hyper", ["space"]]]
+        }
+      }
     }
   };
 
   var profile = PROFILES[profileName];
   if (!profile) return;
-  var gameExtras = profile.forGame && profile.forGame[fragmentGame()];
+  var gameExtras = profile.forGame && profile.forGame[gameName()];
   if (gameExtras) {
     var base = profile;
     profile = {};
@@ -188,6 +212,15 @@
     var found = document.getElementById(pictureId);
     if (found) found.classList.add("rhc-picture");
     return found;
+  }
+
+  // The game a page runs: named by a query parameter (`gameParam`), or last
+  // in the fragment (ScummVM's one page for every game).
+  function gameName() {
+    if (profile.gameParam) {
+      return new URLSearchParams(location.search).get(profile.gameParam) || "";
+    }
+    return fragmentGame();
   }
 
   function fragmentGame() {

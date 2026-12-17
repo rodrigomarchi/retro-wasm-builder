@@ -55,4 +55,24 @@ defmodule Mix.Tasks.Arcade.Atarist.PageTest do
   test "the sound button shows an icon, as a phone hides its words", %{page: page} do
     assert page =~ ~r/id="sound"[^>]*>\s*<svg data-icon="sound"/
   end
+
+  test "a disk that reads the arrows as keys turns EstyJS's arrow joystick off", %{page: page} do
+    assert page =~ ~s(const arrowKeys = [];)
+
+    page =
+      BuildAtarist.page(%{
+        @machine
+        | disks: [%{id: "rayoid", name: "Rayoïd", url: "r.st", keys: "arrows"}]
+      })
+
+    assert page =~ ~s(const arrowKeys = ["rayoid"];)
+    assert page =~ "estyjs.setJoystick(false)"
+  end
+
+  test "the right Shift reaches the ST as its own key", %{page: page} do
+    # EstyJS knows the ST's right Shift (keyCode 901) but a browser sends
+    # both Shifts as 16, the left one.
+    assert page =~ ~s(e.code !== "ShiftRight")
+    assert page =~ "return 901;"
+  end
 end

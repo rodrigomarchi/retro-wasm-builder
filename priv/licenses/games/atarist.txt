@@ -18,9 +18,7 @@ THE PROGRAMS
 
 Each program comes from its author's own download, unchanged, and is shared
 under the author's own terms, quoted below with where they are written. Each
-is put on a floppy of its own, in the AUTO folder TOS runs at boot; an
-author's whole disk is copied as it is (Square Off's files are copied to a
-new disk with its program also in AUTO).
+is put on a floppy of its own, in the AUTO folder TOS runs at boot.
 
 Uranus Lander, by Chris Collins
   https://github.com/geekychris/atari_st_games/releases/download/games-2026-10-30/uranus_lander-atari.zip
@@ -51,18 +49,9 @@ Rayoïd, by Raymond Hill
   SHA-256 b44403c3fea6b75808799976cbc5598d8e6036476b00ef14a1cf45d7193ffc1f
   "This is free and unencumbered software released into the public domain."
   (https://github.com/gorhill/rayoid/blob/master/LICENSE.md)
-
-Ballpark, by Andrew Oakley
-  https://aoakley.com/atarist/ballpark.zip
-  SHA-256 7292b89cd4c617117ac0bec7825902fc570aa3d786e0a18a460a7164606623ab
-  "I have now granted all my Atari ST software into the public domain. There is no need to contact me, you may use them in any way you see fit without any further permission"
-  (https://aoakley.com/atarist)
-
-Square Off, by Andrew Oakley
-  https://aoakley.com/atarist/squareoff-budgie.zip
-  SHA-256 4f0abb5c286aca73b16f9060550165c27c5a3cc37f387f846cfd108474aa2a9c
-  "I have now granted all my Atari ST software into the public domain. There is no need to contact me, you may use them in any way you see fit without any further permission"
-  (https://aoakley.com/atarist)
+  Its About screen still shows the shareware terms of 1992 (no sale, no
+  distribution on disk); its author has since released it into the public
+  domain in the words above, which is what lets it be shared here.
 
 Stepping Back, by Jean-Baptiste Queru (Djaybee) and the MegaBuSTers
   https://github.com/jbqueru/stepback/releases/download/20241209a/stepback.zip
@@ -80,6 +69,19 @@ Stepping Back and TSTD0HMG are licensed under the GNU Affero General Public
 License, version 3 or later, with their authors' additional terms in their
 AGPL_DETAILS.md; their sources, as their authors publish them, are beside this
 PC: https://static.retrohexchat.app/arcade/atarist/source/
+
+LEFT OUT
+
+Programs tried for this PC and left out, with why:
+
+  Megastar: its MSA disk image does not start under EmuTOS in EstyJS.
+  Ballerburg: it needs the monochrome monitor; the PC shows the colour one.
+  Ballpark (Andrew Oakley) and Square Off (Andrew Oakley): STOS Basic
+  programs. EmuTOS's own notes (doc/incompatible.txt): "STOS Basic compiler
+  routines check for input using undocumented and TOS-specific locations.
+  Programs using these routines work only with specific TOS versions, and not
+  with EmuTOS." They start, but get no keyboard or joystick (Square Off also
+  stops with Error #032), so they cannot be played here.
 
 The MIT licences, as their authors publish them:
 

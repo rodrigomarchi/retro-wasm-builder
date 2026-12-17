@@ -46,6 +46,27 @@ defmodule Mix.Tasks.Arcade.Atarist.ReleaseTest do
     assert Enum.sort(disks) == Enum.sort(Enum.map(Release.programs(), & &1.id))
   end
 
+  test "what does not run here stays out, each with its reason in the licence file" do
+    text = File.read!("priv/licenses/games/atarist.txt")
+    ids = Enum.map(Release.programs(), & &1.id)
+
+    for %{name: name, reason: reason} = out <- Release.excluded() do
+      refute out.id in ids, out.id
+      assert text =~ name, name
+      assert reason != "", name
+    end
+
+    # STOS Basic programs get no keyboard or joystick under EmuTOS
+    # (EmuTOS's doc/incompatible.txt).
+    assert Enum.any?(Release.excluded(), &(&1.id == "ballpark"))
+    assert Enum.any?(Release.excluded(), &(&1.id == "squareoff"))
+  end
+
+  test "a program that reads the arrows as keys says so (EstyJS sends them to the joystick)" do
+    rayoid = Enum.find(Release.programs(), &(&1.id == "rayoid"))
+    assert rayoid.keys == :arrows
+  end
+
   test "a disk is named by its program and its hash" do
     assert BuildAtarist.disk_name("nova", String.duplicate("ab", 32)) == "nova-abababab.st"
   end

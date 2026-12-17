@@ -70,31 +70,11 @@ defmodule Mix.Tasks.Arcade.Atarist.Release do
       url: "https://raw.githubusercontent.com/gorhill/rayoid/master/dist/RAYOID.PRG",
       sha256: "b44403c3fea6b75808799976cbc5598d8e6036476b00ef14a1cf45d7193ffc1f",
       take: {:auto_file, "RAYOID.PRG"},
+      # Its menus read the arrows as keys; EstyJS sends them to the joystick.
+      keys: :arrows,
       terms:
         {"This is free and unencumbered software released into the public domain.",
          "https://github.com/gorhill/rayoid/blob/master/LICENSE.md"}
-    },
-    %{
-      id: "ballpark",
-      name: "Ballpark",
-      author: "Andrew Oakley",
-      url: "https://aoakley.com/atarist/ballpark.zip",
-      sha256: "7292b89cd4c617117ac0bec7825902fc570aa3d786e0a18a460a7164606623ab",
-      take: {:disk, "ballpark-budgie.st"},
-      terms:
-        {"I have now granted all my Atari ST software into the public domain. There is no need to contact me, you may use them in any way you see fit without any further permission",
-         "https://aoakley.com/atarist"}
-    },
-    %{
-      id: "squareoff",
-      name: "Square Off",
-      author: "Andrew Oakley",
-      url: "https://aoakley.com/atarist/squareoff-budgie.zip",
-      sha256: "4f0abb5c286aca73b16f9060550165c27c5a3cc37f387f846cfd108474aa2a9c",
-      take: {:disk_auto, "squareoff-budgie.st", "SQUAROFF.PRG"},
-      terms:
-        {"I have now granted all my Atari ST software into the public domain. There is no need to contact me, you may use them in any way you see fit without any further permission",
-         "https://aoakley.com/atarist"}
     },
     %{
       id: "stepback",
@@ -121,6 +101,40 @@ defmodule Mix.Tasks.Arcade.Atarist.Release do
          "https://codeberg.org/jbqueru/tstd0hmg"}
     }
   ]
+
+  # Programs tried and left out, each with why. STOS Basic programs get no
+  # keyboard or joystick under EmuTOS: "STOS Basic compiler routines check
+  # for input using undocumented and TOS-specific locations. Programs using
+  # these routines work only with specific TOS versions, and not with EmuTOS"
+  # (EmuTOS 1.4, doc/incompatible.txt).
+  @excluded [
+    %{
+      id: "megastar",
+      name: "Megastar",
+      reason: "its MSA disk image does not start under EmuTOS in EstyJS"
+    },
+    %{
+      id: "ballerburg",
+      name: "Ballerburg",
+      reason: "it needs the monochrome monitor; the PC shows the colour one"
+    },
+    %{
+      id: "ballpark",
+      name: "Ballpark (Andrew Oakley)",
+      reason:
+        "a STOS Basic program: under EmuTOS it gets no keyboard or joystick, so it cannot be played"
+    },
+    %{
+      id: "squareoff",
+      name: "Square Off (Andrew Oakley)",
+      reason:
+        "a STOS Basic program: under EmuTOS it gets no keyboard or joystick, and it stops with Error #032"
+    }
+  ]
+
+  @doc "Programs tried and left out of the PC, each with the reason."
+  @spec excluded() :: [map()]
+  def excluded, do: @excluded
 
   @spec estyjs_commit() :: String.t()
   def estyjs_commit, do: @estyjs_commit
@@ -152,7 +166,8 @@ defmodule Mix.Tasks.Arcade.Atarist.Release do
   (`{:auto, path_in_zip}`, `{:auto_file, name}` for a lone program file,
   `{:disk, image_in_zip}` copied as it is, `{:disk_auto, image, program}`
   copied with the program also in AUTO), the author's terms quoted with
-  where they are, and the source an AGPL program ships with.
+  where they are, the source an AGPL program ships with, and `keys: :arrows`
+  for one whose arrows are keys, not the joystick.
   """
   @spec programs() :: [map()]
   def programs, do: @programs

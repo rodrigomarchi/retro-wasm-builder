@@ -553,6 +553,9 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         const params = new URLSearchParams(location.search);
         if (params.get("embed") === "1") document.body.classList.add("embed");
         const disks = #{JSON.encode!(Map.new(disks, &{&1.id, &1.url}))};
+        // Disks whose program reads the arrows as keys: EstyJS sends the
+        // arrows to the joystick unless told not to.
+        const arrowKeys = #{JSON.encode!(for disk <- disks, disk[:keys] == "arrows", do: disk.id)};
         const stage = document.getElementById("stage");
         const status = document.getElementById("status");
         const canvas = document.getElementById("EstyJsOutput");
@@ -583,6 +586,22 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         // its AUTO folder runs as the ST boots.
         const chosen = disks[params.get("disk")];
         if (chosen) setTimeout(() => estyjs.openFloppyFile("A", chosen), 300);
+        if (arrowKeys.includes(params.get("disk"))) estyjs.setJoystick(false);
+
+        // A browser sends both Shift keys as 16, which EstyJS takes for the
+        // ST's left Shift; it knows the right one as 901. A program that
+        // reads the right Shift (Rayoïd fires with it) gets its own key.
+        for (const type of ["keydown", "keyup"]) {
+          window.addEventListener(type, (e) => {
+            if (e.code !== "ShiftRight" || e.rhcShift) return;
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            const right = new KeyboardEvent(type, { key: "Shift", code: "ShiftRight", location: 2, bubbles: true, cancelable: true });
+            Object.defineProperty(right, "keyCode", { get() { return 901; } });
+            right.rhcShift = true;
+            document.dispatchEvent(right);
+          }, true);
+        }
         const picker = document.getElementById("disk");
         picker.value = chosen ? params.get("disk") : "";
         picker.addEventListener("change", () => {
