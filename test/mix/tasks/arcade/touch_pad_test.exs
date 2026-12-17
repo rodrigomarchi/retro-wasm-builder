@@ -117,6 +117,9 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
       # A tap is the ST's mouse button held while the finger is down.
       assert atarist =~ "pictureMouse: true"
       assert js =~ "if (profile.pictureMouse ||"
+      # The press waits for the ST's pointer to reach the finger.
+      assert js =~ "var pressLead = profile.pictureMouse ? 200 : 0;"
+      assert js =~ "var leftPress = profile.pictureMouse ? 60 : LEFT_PRESS_MS;"
     end
 
     test "a profile's area keeps the picture and the pad inside it, clear of the page's bars" do
@@ -140,8 +143,8 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
     test "a touch on the point-and-click picture holds the left button while the finger is down" do
       js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
 
-      assert js =~ ~S|mouse("mousedown", t.clientX, t.clientY, 0, 1)|
-      assert js =~ ~S|Math.max(0, LEFT_PRESS_MS - (Date.now() - at.since))|
+      assert js =~ ~S|mouse("mousedown", x, y, 0, 1)|
+      assert js =~ ~S|Math.max(0, pressLead + leftPress - (Date.now() - at.since))|
     end
 
     test "the point-and-click pad can open the phone's keyboard and type into the game" do

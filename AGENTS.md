@@ -171,9 +171,11 @@ in EstyJS (Megastar's MSA) or needs the monochrome monitor (Ballerburg) stays ou
   was left out and the ST's pointer sat below the mouse).
 - On a phone the games need keys: the Arcade's touch pad (`atarist` profile: arrows, FIRE as
   Space, ESC, ENTER, KEYS for the phone's keyboard) lays the screen and pad inside the page's
-  `#stage` (`picture`, `area`), and a finger on the screen holds the ST's left button
-  (`pictureMouse`; a tap's instant press is missed). `make pc.pages` writes the page again with
-  the pad.
+  `#stage` (`picture`, `area`), and a finger on the screen is the ST's left button
+  (`pictureMouse`): a press of 0 ms is missed (40 ms is seen), the ST's pointer reaches the
+  finger frames after the move (the press waits 200 ms), and a press over ~100 ms pushes a
+  double tap past GEM's double-click time (it lasts 60 ms). `make pc.pages` writes the page
+  again with the pad.
 
 ## The DSL family
 

@@ -579,6 +579,13 @@
   // walk) never sees. With Action armed, the touch is a right click instead,
   // where the finger lifts.
   var LEFT_PRESS_MS = 150;
+  // An engine whose pointer follows the mouse a frame or two behind (the
+  // Atari ST's) would take the press where the pointer was before the
+  // finger landed: the button goes down this long after the move.
+  var pressLead = profile.pictureMouse ? 200 : 0;
+  // Such an engine sees a press of 40 ms; a longer one pushes a double tap's
+  // two clicks past GEM's double-click time.
+  var leftPress = profile.pictureMouse ? 60 : LEFT_PRESS_MS;
 
   function pictureTouches() {
     function touchOf(e) {
@@ -599,7 +606,9 @@
       };
       if (heldTouch.right) return;
       mouse("mousemove", t.clientX, t.clientY, 0, 0);
-      mouse("mousedown", t.clientX, t.clientY, 0, 1);
+      var x = t.clientX, y = t.clientY;
+      if (pressLead) setTimeout(function () { mouse("mousedown", x, y, 0, 1); }, pressLead);
+      else mouse("mousedown", x, y, 0, 1);
     }, { capture: true, passive: false });
     window.addEventListener("touchmove", function (e) {
       if (!heldTouch) return;
@@ -625,7 +634,7 @@
         setTimeout(function () { mouse("mouseup", at.x, at.y, 2, 0); }, MIN_PRESS_MS);
         return;
       }
-      var wait = Math.max(0, LEFT_PRESS_MS - (Date.now() - at.since));
+      var wait = Math.max(0, pressLead + leftPress - (Date.now() - at.since));
       setTimeout(function () { mouse("mouseup", at.x, at.y, 0, 0); }, wait);
     }
     window.addEventListener("touchend", end, { capture: true, passive: false });
