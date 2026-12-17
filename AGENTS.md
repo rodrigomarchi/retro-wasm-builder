@@ -158,6 +158,10 @@ built from source with the toolchain its README names (emsdk 3.1.25, Qt 6.5.3 wa
   element (`transform`, `zoom`) shrinks Qt's window and adds scroll bars instead. A finger is
   the page's own: a tap clicks Select (held, RPCEmu polls), a drag drags, a finger held still
   presses Menu; the events go to the element under it inside Qt's shadow root.
+- **A laptop's short window** (a 1366x768 screen leaves ~650 px) gave Qt less than RPCEmu's 624
+  px and it scrolled: on a short, wide window with a mouse the page's bars go to a column at the
+  left and the stage takes the whole height (CSS in the RISC OS page, `html`-qualified so it
+  outweighs the template's own rules).
 
 ## The Atari ST family
 
