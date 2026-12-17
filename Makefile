@@ -97,7 +97,7 @@ build.skip-engines: ## Re-package games reusing existing engine binaries
 touchpad: ## Re-apply the phone touch pad to the built games (no engine rebuild)
 	mix arcade.touch_pad
 
-pc.pages: ## Write the ReactOS, KolibriOS and DSL PCs' pages again from their machine.json (no rebuild)
+pc.pages: ## Write the ReactOS, KolibriOS, DSL, RISC OS and Atari ST PCs' pages again from their machine.json (no rebuild)
 	mix arcade.pc_pages
 
 licenses: ## Write each game's licence and credits file into the built tree (no rebuild)

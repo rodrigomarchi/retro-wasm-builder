@@ -542,7 +542,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
           """
 
           <style>
-            #EstyJsOutput { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+            #EstyJsOutput { position: fixed; left: 0; top: 0; image-rendering: pixelated; }
             #keyboard { display: none !important; }
             #disk { font: inherit; min-height: 26px; }
           </style>
@@ -558,14 +558,21 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         const canvas = document.getElementById("EstyJsOutput");
 
         // The screen, whatever the window, fitted inside the stage and centred.
+        // It is placed against the window (fixed), not the stage: EstyJS reads
+        // the pointer as pageX/pageY less the canvas' offsetLeft/offsetTop, which
+        // for a canvas inside the stage left out the bars above it, and the
+        // ST's pointer sat a toolbar's height below the mouse. On a touch screen
+        // the phone pad (touchpad.js) lays the screen out instead.
         function fit() {
-          const scale = Math.max(0.1, Math.min(stage.clientWidth / 640, stage.clientHeight / 400));
+          const box = stage.getBoundingClientRect();
+          const scale = Math.max(0.1, Math.min(box.width / 640, box.height / 400));
           canvas.style.width = 640 * scale + "px";
           canvas.style.height = 400 * scale + "px";
-          canvas.style.left = (stage.clientWidth - 640 * scale) / 2 + "px";
-          canvas.style.top = (stage.clientHeight - 400 * scale) / 2 + "px";
+          canvas.style.left = box.left + (box.width - 640 * scale) / 2 + "px";
+          canvas.style.top = box.top + (box.height - 400 * scale) / 2 + "px";
         }
         new ResizeObserver(fit).observe(stage);
+        window.addEventListener("resize", fit);
 
         const estyjs = EstyJs("EstyJsOutput");
         estyjs.setRowSkip(false);
@@ -625,6 +632,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
           </select>
         </label>
         <button type="button" class="btn" id="sound" aria-pressed="false" title="Sound">
+          <svg data-icon="sound" class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="5" width="4" height="6" fill="#000"/><rect x="2" y="6" width="2" height="4" fill="#808080"/><rect x="5" y="4" width="1" height="8" fill="#000"/><rect x="6" y="3" width="1" height="10" fill="#000"/><rect x="7" y="2" width="1" height="12" fill="#000"/><rect x="5" y="5" width="2" height="6" fill="#c0c0c0"/><rect x="6" y="4" width="1" height="1" fill="#c0c0c0"/><rect x="6" y="11" width="1" height="1" fill="#c0c0c0"/><rect x="10" y="6" width="1" height="4" fill="#0000a8"/><rect x="11" y="5" width="1" height="1" fill="#0000a8"/><rect x="11" y="10" width="1" height="1" fill="#0000a8"/><rect x="12" y="3" width="1" height="1" fill="#1084d0"/><rect x="13" y="4" width="1" height="8" fill="#1084d0"/><rect x="12" y="12" width="1" height="1" fill="#1084d0"/></svg>
           <span class="label">Sound off</span>
         </button>
       """

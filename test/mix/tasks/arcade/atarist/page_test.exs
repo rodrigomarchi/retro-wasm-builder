@@ -41,4 +41,18 @@ defmodule Mix.Tasks.Arcade.Atarist.PageTest do
     assert page =~ "estyjs.soundToggle()"
     assert page =~ "window.rhcAtarist"
   end
+
+  test "places the screen against the window, so EstyJS's pointer lands under the mouse", %{
+    page: page
+  } do
+    # EstyJS reads the pointer as pageY - canvas.offsetTop: an offset from the
+    # stage put the ST's pointer a toolbar's height below the mouse.
+    assert page =~ "#EstyJsOutput { position: fixed;"
+    assert page =~ "const box = stage.getBoundingClientRect();"
+    assert page =~ ~s[canvas.style.top = box.top + (box.height - 400 * scale) / 2 + "px";]
+  end
+
+  test "the sound button shows an icon, as a phone hides its words", %{page: page} do
+    assert page =~ ~r/id="sound"[^>]*>\s*<svg data-icon="sound"/
+  end
 end

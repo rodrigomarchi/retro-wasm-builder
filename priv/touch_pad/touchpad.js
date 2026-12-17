@@ -13,6 +13,10 @@
  * fixed size (`fitsDesktop`).
  *
  * The <script> tag carries `data-profile`, one of the PROFILES below.
+ *
+ * The picture is the engine's `#canvas`, laid out over the whole window,
+ * unless a profile names another (`picture`) and the element whose box the
+ * picture and pad share (`area`): a PC page keeps its own bars around them.
  */
 (function () {
   "use strict";
@@ -149,6 +153,22 @@
       forGame: {
         lure: { actions: [["▲", ["up"]], ["▼", ["down"]]] }
       }
+    },
+    // The Atari ST PC (EstyJS): its games read the arrows (EstyJS also
+    // turns them into the joystick) and Space or the joystick's fire; Esc
+    // and Enter answer their menus, and Keys opens the phone's keyboard for
+    // what a title screen asks to be typed (CORE's 1, 2, 3, the M for
+    // music). A tap on the picture is the ST's mouse, as EstyJS reads it.
+    // The page keeps its own bars (the Disk list): the picture and the pad
+    // share its stage.
+    atarist: {
+      aspect: "canvas",
+      picture: "EstyJsOutput",
+      area: "stage",
+      pictureMouse: true,
+      dpad: FPS_MOVE,
+      actions: [["Fire", ["space"], "big"]],
+      system: [["Esc", ["esc"]], ["Enter", ["enter"]], ["Keys", [], "keyboard"]]
     }
   };
 
@@ -160,6 +180,14 @@
     profile = {};
     Object.keys(base).forEach(function (k) { profile[k] = base[k]; });
     Object.keys(gameExtras).forEach(function (k) { profile[k] = gameExtras[k]; });
+  }
+
+  var pictureId = profile.picture || "canvas";
+
+  function picture() {
+    var found = document.getElementById(pictureId);
+    if (found) found.classList.add("rhc-picture");
+    return found;
   }
 
   function fragmentGame() {
@@ -213,11 +241,11 @@
 
     function fit() {
       if (enabled) return;
-      var picture = document.getElementById("canvas");
-      if (!picture || !(picture.width > 0 && picture.height > 0)) return;
+      var shown = picture();
+      if (!shown || !(shown.width > 0 && shown.height > 0)) return;
       var vw = window.innerWidth;
       var vh = window.innerHeight;
-      var r = picture.width / picture.height;
+      var r = shown.width / shown.height;
       var w = vw;
       var h = vh;
       if (w / h > r) w = h * r;
@@ -234,9 +262,9 @@
     function start() {
       fit();
       window.addEventListener("resize", fit);
-      var picture = document.getElementById("canvas");
-      if (picture && window.MutationObserver) {
-        new MutationObserver(fit).observe(picture, { attributes: true, attributeFilter: ["width", "height"] });
+      var shown = picture();
+      if (shown && window.MutationObserver) {
+        new MutationObserver(fit).observe(shown, { attributes: true, attributeFilter: ["width", "height"] });
       }
     }
 
@@ -423,7 +451,7 @@
 
   // button: 0 left, 2 right (MouseEvent.button); buttons: those held (1, 2).
   function mouse(type, x, y, button, buttons) {
-    var target = canvas || document.getElementById("canvas");
+    var target = canvas || picture();
     if (!target) return;
     target.dispatchEvent(new MouseEvent(type, {
       bubbles: true,
@@ -439,7 +467,7 @@
   }
 
   function onPicture(e) {
-    var target = canvas || document.getElementById("canvas");
+    var target = canvas || picture();
     return target && (e.target === target || target.contains(e.target));
   }
 
@@ -671,7 +699,7 @@
   }
 
   function build() {
-    canvas = document.getElementById("canvas");
+    canvas = picture();
     document.documentElement.classList.add("rhc-touch");
 
     pad = el("div", "rhc-pad");
@@ -694,7 +722,10 @@
     pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
     document.body.appendChild(pad);
-    if (profile.system.some(function (spec) { return spec[2] === "rightclick"; })) pictureTouches();
+    // A finger on the picture holds the mouse's button (pictureTouches): the
+    // point-and-click games, and the Atari ST, whose mouse misses a tap's
+    // instant press and release.
+    if (profile.pictureMouse || profile.system.some(function (spec) { return spec[2] === "rightclick"; })) pictureTouches();
 
     window.addEventListener("blur", releaseAll);
     document.addEventListener("visibilitychange", function () {
@@ -739,6 +770,9 @@
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var portrait = vh >= vw;
+    // The box the picture and pad share: the window, or the profile's area.
+    var shared = profile.area && document.getElementById(profile.area);
+    var box0 = shared ? shared.getBoundingClientRect() : { left: 0, top: 0, width: vw, height: vh };
     var root = document.documentElement;
     root.classList.toggle("rhc-portrait", portrait);
     root.classList.toggle("rhc-landscape", !portrait);
@@ -746,14 +780,16 @@
     // Room the pad needs: below the picture when upright, beside it (the
     // pad may overlap the picture's edges, never its middle) when on its side.
     var area;
+    var bw = box0.width;
+    var bh = box0.height;
     if (portrait) {
-      var reserve = profile.dpad ? Math.min(Math.max(vh * 0.4, 240), 360) : 72;
-      area = { x: 0, y: 0, w: vw, h: Math.max(vh - reserve, vh * 0.35) };
+      var reserve = profile.dpad ? Math.min(Math.max(bh * 0.4, 240), 360) : 72;
+      area = { x: box0.left, y: box0.top, w: bw, h: Math.max(bh - reserve, bh * 0.35) };
     } else {
       // Each side keeps room for a column of thumb buttons; on wide phones
       // the picture's own height is the limit and this costs nothing.
-      var side = profile.dpad ? Math.min(96, vw * 0.15) : 0;
-      area = { x: side, y: 0, w: vw - 2 * side, h: vh };
+      var side = profile.dpad ? Math.min(96, bw * 0.15) : 0;
+      area = { x: box0.left + side, y: box0.top, w: bw - 2 * side, h: bh };
     }
 
     var r = aspect();
@@ -773,6 +809,10 @@
     root.style.setProperty("--rhc-w", w + "px");
     root.style.setProperty("--rhc-h", h + "px");
     root.style.setProperty("--rhc-below", vh - (y + h) + "px");
+    // How far the shared box stops short of the window's edges: the pad's
+    // buttons keep inside it, clear of a page's own bars.
+    root.style.setProperty("--rhc-area-top", Math.round(box0.top) + "px");
+    root.style.setProperty("--rhc-area-bottom", Math.round(vh - (box0.top + bh)) + "px");
 
     var box = [x, y, w, h].join(",");
     if (profile.resizes && box !== lastBox) {

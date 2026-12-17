@@ -101,7 +101,31 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
         assert js =~ ~r/^    #{profile}: \{/m, "touchpad.js has no #{profile} profile"
       end
 
-      assert map_size(TouchPad.profiles()) == 13
+      assert map_size(TouchPad.profiles()) == 14
+    end
+
+    test "the Atari ST PC's pad plays its games: arrows, Fire as Space, Esc, Enter, the phone's keyboard" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+      assert TouchPad.profiles()["atarist"] == "atarist"
+      [atarist] = Regex.run(~r/^    atarist: \{.*?^    \}/ms, js)
+      assert atarist =~ ~s(picture: "EstyJsOutput")
+      assert atarist =~ ~s(area: "stage")
+      assert atarist =~ "dpad: FPS_MOVE"
+      assert atarist =~ ~s(["Fire", ["space"], "big"])
+      assert atarist =~ ~s(["Esc", ["esc"]])
+      assert atarist =~ ~s(["Keys", [], "keyboard"])
+      # A tap is the ST's mouse button held while the finger is down.
+      assert atarist =~ "pictureMouse: true"
+      assert js =~ "if (profile.pictureMouse ||"
+    end
+
+    test "a profile's area keeps the picture and the pad inside it, clear of the page's bars" do
+      js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
+      css = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.css", __DIR__))
+      assert js =~ "profile.area && document.getElementById(profile.area)"
+      assert js =~ ~s(var pictureId = profile.picture || "canvas";)
+      assert css =~ "html.rhc-touch .rhc-picture"
+      assert css =~ "var(--rhc-area-bottom, 0px)"
     end
 
     test "the point-and-click pad has a button for the right click a phone lacks" do

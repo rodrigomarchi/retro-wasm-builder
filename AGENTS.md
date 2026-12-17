@@ -166,6 +166,14 @@ program built with mtools. Only programs whose author's own published terms let 
 (quoted in `Atarist.Release.programs/0` and the licence file); MIT notices and AGPL sources ship.
 A program goes in its disk's AUTO folder so it starts at boot; one that does not start under EmuTOS
 in EstyJS (Megastar's MSA) or needs the monochrome monitor (Ballerburg) stays out.
+- EstyJS reads the pointer as `pageX/pageY` less the canvas' `offsetLeft/offsetTop`: the page
+  places its canvas `position: fixed` against the window (inside the stage, the toolbar's height
+  was left out and the ST's pointer sat below the mouse).
+- On a phone the games need keys: the Arcade's touch pad (`atarist` profile: arrows, FIRE as
+  Space, ESC, ENTER, KEYS for the phone's keyboard) lays the screen and pad inside the page's
+  `#stage` (`picture`, `area`), and a finger on the screen holds the ST's left button
+  (`pictureMouse`; a tap's instant press is missed). `make pc.pages` writes the page again with
+  the pad.
 
 ## The DSL family
 

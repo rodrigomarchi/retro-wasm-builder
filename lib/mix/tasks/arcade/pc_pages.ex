@@ -3,8 +3,8 @@ defmodule Mix.Tasks.Arcade.PcPages do
 
   @moduledoc """
   Writes again the page (`index.html`) of every built PC whose page is drawn
-  from its `machine.json` alone — ReactOS, KolibriOS, Damn Small Linux and RISC OS —
-  so a change to the page template (`priv/pc/index.html.eex`, `Arcade.Pc.Page`)
+  from its `machine.json` alone — ReactOS, KolibriOS, Damn Small Linux, RISC OS
+  and the Atari ST (with the phone pad its build adds, `arcade.touch_pad`) — so a change to the page template (`priv/pc/index.html.eex`, `Arcade.Pc.Page`)
   reaches the built tree without building the PCs again. Each page is the one
   its build would write from the same machine. Ends with `mix arcade.compress`:
   the static server sends a `.gz` even when it is older than its file.
@@ -15,14 +15,16 @@ defmodule Mix.Tasks.Arcade.PcPages do
 
   use Mix.Task
 
-  alias Mix.Tasks.Arcade.{BuildDsl, BuildKolibrios, BuildReactos, BuildRiscos}
+  alias Mix.Tasks.Arcade.{BuildAtarist, BuildDsl, BuildKolibrios, BuildReactos, BuildRiscos}
+  alias Mix.Tasks.Arcade.TouchPad
 
   @arcade_dir "priv/static/arcade"
   @pages %{
     "reactos" => &BuildReactos.page/1,
     "kolibrios" => &BuildKolibrios.page/1,
     "dsl" => &BuildDsl.page/1,
-    "riscos" => &BuildRiscos.page/1
+    "riscos" => &BuildRiscos.page/1,
+    "atarist" => &BuildAtarist.page/1
   }
 
   @impl Mix.Task
@@ -52,6 +54,8 @@ defmodule Mix.Tasks.Arcade.PcPages do
     if File.regular?(machine_file) do
       machine = machine_file |> File.read!() |> JSON.decode!() |> atomize()
       File.write!(Path.join(dir, "index.html"), Map.fetch!(@pages, name).(machine))
+      if Map.has_key?(TouchPad.profiles(), name), do: TouchPad.install(dir, name)
+      :ok
     else
       :not_built
     end
@@ -59,5 +63,6 @@ defmodule Mix.Tasks.Arcade.PcPages do
 
   # The builds hand the page atom-keyed maps; the file stores them as JSON.
   defp atomize(%{} = map), do: Map.new(map, fn {k, v} -> {String.to_atom(k), atomize(v)} end)
+  defp atomize(list) when is_list(list), do: Enum.map(list, &atomize/1)
   defp atomize(value), do: value
 end

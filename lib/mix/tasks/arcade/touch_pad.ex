@@ -42,7 +42,8 @@ defmodule Mix.Tasks.Arcade.TouchPad do
     "librequake" => "quake",
     "quake2_shareware" => "quake2",
     "halflife_uplink" => "halflife",
-    "scummvm" => "scummvm"
+    "scummvm" => "scummvm",
+    "atarist" => "atarist"
   }
 
   @impl true
@@ -156,7 +157,9 @@ defmodule Mix.Tasks.Arcade.TouchPad do
     binary_part(html, 0, pos) <> block <> binary_part(html, pos, byte_size(html) - pos)
   end
 
-  defp version do
+  @doc "The assets' fingerprint, appended to their URLs to bust caches."
+  @spec version() :: String.t()
+  def version do
     @assets
     |> Enum.map(&File.read!(Path.join(source_dir(), &1)))
     |> :erlang.md5()

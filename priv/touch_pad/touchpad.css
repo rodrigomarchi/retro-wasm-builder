@@ -26,8 +26,10 @@ html.rhc-touch body {
   -webkit-tap-highlight-color: transparent;
 }
 
-html.rhc-touch canvas#canvas,
-html.rhc-fit canvas#canvas {
+/* The picture: the engine's #canvas, or the one a profile names (touchpad.js
+   marks it .rhc-picture). */
+html.rhc-touch .rhc-picture,
+html.rhc-fit .rhc-picture {
   position: fixed !important;
   left: var(--rhc-x) !important;
   top: var(--rhc-y) !important;
@@ -179,12 +181,12 @@ html.rhc-fit canvas#canvas {
 /* Upright: picture on top, pad in the band below it. */
 html.rhc-portrait .rhc-pad .rhc-dpad {
   left: calc(14px + env(safe-area-inset-left));
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  bottom: calc(18px + var(--rhc-area-bottom, 0px) + env(safe-area-inset-bottom));
 }
 
 html.rhc-portrait .rhc-pad .rhc-actions {
   right: calc(14px + env(safe-area-inset-right));
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  bottom: calc(18px + var(--rhc-area-bottom, 0px) + env(safe-area-inset-bottom));
 }
 
 html.rhc-portrait .rhc-pad .rhc-system {
@@ -196,28 +198,28 @@ html.rhc-portrait .rhc-pad .rhc-system {
 
 html.rhc-portrait .rhc-pad[data-profile="scummvm"] .rhc-system {
   top: auto;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(12px + var(--rhc-area-bottom, 0px) + env(safe-area-inset-bottom));
 }
 
 /* A ScummVM game's own buttons (Lure's Up and Down): above the row. */
 html.rhc-portrait .rhc-pad[data-profile="scummvm"] .rhc-actions {
-  bottom: calc(12px + 48px + 14px + env(safe-area-inset-bottom));
+  bottom: calc(12px + 48px + 14px + var(--rhc-area-bottom, 0px) + env(safe-area-inset-bottom));
 }
 
 /* On its side: picture in the middle, pad at the edges. */
 html.rhc-landscape .rhc-pad .rhc-dpad {
   left: calc(10px + env(safe-area-inset-left));
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: calc(10px + var(--rhc-area-bottom, 0px) + env(safe-area-inset-bottom));
 }
 
 html.rhc-landscape .rhc-pad .rhc-actions {
   right: calc(10px + env(safe-area-inset-right));
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: calc(10px + var(--rhc-area-bottom, 0px) + env(safe-area-inset-bottom));
 }
 
 html.rhc-landscape .rhc-pad .rhc-system {
   left: calc(10px + env(safe-area-inset-left));
-  top: calc(10px + env(safe-area-inset-top));
+  top: calc(10px + var(--rhc-area-top, 0px) + env(safe-area-inset-top));
   display: grid;
   grid-template-columns: repeat(2, auto);
 }
