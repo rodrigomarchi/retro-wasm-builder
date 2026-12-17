@@ -64,4 +64,11 @@ defmodule Mix.Tasks.Arcade.Riscos.PageTest do
 
     assert page =~ ~s[<span class="hint-mouse">Middle mouse button (the wheel) opens RISC OS]
   end
+
+  test "a short, wide window puts the page's bars in a column, so RPCEmu's 624 px fit" do
+    page = BuildRiscos.page(%{version: "5.30", empty_dirs: []})
+    assert page =~ "@media (hover: hover) and (max-height: 720px) and (min-width: 1040px)"
+    assert page =~ "grid-template-columns: 230px 1fr;"
+    assert page =~ "html #stage { grid-column: 2; grid-row: 1 / 4; }"
+  end
 end

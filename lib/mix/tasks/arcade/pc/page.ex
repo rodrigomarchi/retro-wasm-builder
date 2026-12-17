@@ -215,6 +215,19 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         /* A finger is the page's to read (below), never the browser's to scroll or zoom. */
         #stage { touch-action: none; }
         #keyboard { display: none !important; }
+        /* A laptop's short window (a 1366x768 screen leaves ~650 px): RPCEmu's
+           window is 624 px tall and Qt only scrolls when it gets less, so the
+           page's bars go to a column at the left, where a wide screen has room,
+           and the stage takes the whole height. */
+        @media (hover: hover) and (max-height: 720px) and (min-width: 1040px) {
+          html body { display: grid; grid-template-columns: 230px 1fr; grid-template-rows: auto auto 1fr; }
+          html .titlebar { grid-column: 1; grid-row: 1; flex-wrap: wrap; }
+          html .toolbar { grid-column: 1; grid-row: 2; flex-direction: column; align-items: stretch; border-bottom: 0; }
+          html .toolbar .sep, html .toolbar .grow { display: none; }
+          html .statusbar { grid-column: 1; grid-row: 3; flex-direction: column; align-content: flex-start; border-top: 0; }
+          html #stage { grid-column: 2; grid-row: 1 / 4; }
+          html .statusbar .field--grow { flex: 0 0 auto; }
+        }
       </style>
       """,
       engine_script: """
