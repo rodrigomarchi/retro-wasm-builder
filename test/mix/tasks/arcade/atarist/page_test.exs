@@ -26,7 +26,7 @@ defmodule Mix.Tasks.Arcade.Atarist.PageTest do
   end
 
   test "puts the chosen disk in drive A as the ST boots, and reloads to change it", %{page: page} do
-    assert page =~ ~s[estyjs.openFloppyFile("A", chosen)]
+    assert page =~ ~S|estyjs.openFloppyFile("A", new File([blob], chosen))|
     assert page =~ "location.search = next.toString();"
   end
 
@@ -74,5 +74,16 @@ defmodule Mix.Tasks.Arcade.Atarist.PageTest do
     # both Shifts as 16, the left one.
     assert page =~ ~s(e.code !== "ShiftRight")
     assert page =~ "return 901;"
+  end
+
+  test "the ST waits for its floppy: paused until the disk is in drive A, then started", %{
+    page: page
+  } do
+    # Inserted 300 ms after the start, a floppy still downloading missed
+    # TOS's look at drive A on a slow link, and the ST came up at its desktop.
+    assert page =~ "estyjs.pauseResume();"
+    assert page =~ ~S|estyjs.openFloppyFile("A", new File([blob], chosen));|
+    assert page =~ "estyjs.reset();"
+    refute page =~ ~S|setTimeout(() => estyjs.openFloppyFile("A", chosen), 300)|
   end
 end

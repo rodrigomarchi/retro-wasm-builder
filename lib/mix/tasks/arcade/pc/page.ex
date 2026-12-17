@@ -583,9 +583,32 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         status.hidden = true;
 
         // The program's floppy goes into drive A before TOS looks for it, so
-        // its AUTO folder runs as the ST boots.
+        // its AUTO folder runs as the ST boots: the ST is held until the
+        // whole disk is downloaded and in the drive, then started afresh. (A
+        // floppy inserted while still downloading missed TOS's look at drive
+        // A on a slow link, and the ST came up at its desktop.)
         const chosen = disks[params.get("disk")];
-        if (chosen) setTimeout(() => estyjs.openFloppyFile("A", chosen), 300);
+        let started = Promise.resolve();
+        if (chosen) {
+          estyjs.pauseResume();
+          status.textContent = "Loading the floppy…";
+          status.hidden = false;
+          started = fetch(chosen)
+            .then((response) => {
+              if (!response.ok) throw new Error("the floppy did not download: " + response.status);
+              return response.blob();
+            })
+            .then((blob) => {
+              estyjs.openFloppyFile("A", new File([blob], chosen));
+              // EstyJS reads the File with a FileReader: in memory, a moment.
+              return new Promise((resolve) => setTimeout(resolve, 200));
+            })
+            .then(() => {
+              status.hidden = true;
+              estyjs.reset();
+              estyjs.pauseResume();
+            });
+        }
         if (arrowKeys.includes(params.get("disk"))) estyjs.setJoystick(false);
 
         // A browser sends both Shift keys as 16, which EstyJS takes for the
@@ -611,8 +634,11 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         });
 
         // Tests and captures wait on this: EstyJS says nothing when it is up,
-        // so the PC counts as ready once the floppy has had time to load.
-        window.rhcAtarist = { estyjs, ready: new Promise((resolve) => setTimeout(resolve, 1500)) };
+        // so the PC counts as ready a moment after it started with its floppy.
+        window.rhcAtarist = {
+          estyjs,
+          ready: started.then(() => new Promise((resolve) => setTimeout(resolve, 1500)))
+        };
 
         const sound = document.getElementById("sound");
         sound.addEventListener("click", () => {

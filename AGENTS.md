@@ -185,6 +185,9 @@ in EstyJS (Megastar's MSA) or needs the monochrome monitor (Ballerburg) stays ou
   disk. A browser sends both Shifts as 16 (EstyJS's left Shift); the page turns the physical
   right Shift into EstyJS's 901, the ST's right Shift (Rayoïd fires with it). The pad gives a
   program its own buttons by its disk (`gameParam: "disk"`, `forGame`).
+- The ST is held (`pauseResume`) until its whole floppy is downloaded and handed to EstyJS as a
+  `File`, then reset: a floppy inserted while still downloading missed TOS's look at drive A on
+  a slow link, and the ST came up at its desktop.
 
 ## The DSL family
 
