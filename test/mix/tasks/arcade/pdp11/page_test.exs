@@ -51,6 +51,14 @@ defmodule Mix.Tasks.Arcade.Pdp11.PageTest do
     assert page =~ ~S[Enter: "\r", Escape: "\x1b", Tab: "\t"]
   end
 
+  # 80 columns on a phone held upright are ~7 px letters: a touch screen keeps
+  # 11 px (long lines wrap), and says how to get the 80 columns back.
+  test "a touch screen keeps the console's letters readable", %{page: page} do
+    assert page =~ ~S[const smallest = matchMedia("(pointer: coarse)").matches ? 11 : 7;]
+    assert page =~ "turn the phone sideways for full-screen games"
+    assert page =~ ~s(class="hint-touch")
+  end
+
   test "lists the systems, 2.11BSD first, and boots the one chosen", %{page: page} do
     assert page =~ ~s(<select id="system">)
     {bsd, _} = :binary.match(page, ~s(<option value="bsd211">2.11BSD</option>))

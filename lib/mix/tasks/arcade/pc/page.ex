@@ -406,6 +406,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       licence: "pdp11",
       powered_by: "Unix",
       hint: "Pick Unix V5 or 2.11BSD in the System list; you are logged in as root",
+      touch_hint: "Tap the console to type; turn the phone sideways for full-screen games",
       engine_head:
         ~s(<script>const CPU_TYPE = 70; // a PDP-11/70, as the emulator's own page sets</script>\n) <>
           Enum.map_join(
@@ -517,10 +518,14 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
         }
         const touch = matchMedia("(pointer: coarse)").matches;
 
-        // 80 columns across the stage, whatever the window.
+        // 80 columns across the stage, whatever the window. On a touch screen held
+        // upright 80 columns are ~7 px letters: there the letters stay readable
+        // (11 px, ~50 columns) and long lines wrap; sideways, the 80 columns return.
         function fit() {
           const area = console_();
-          if (area) area.style.fontSize = Math.max(7, Math.min(20, (stage.clientWidth - 12) / 48.5)) + "px";
+          const columns = (stage.clientWidth - 12) / 48.5;
+          const smallest = matchMedia("(pointer: coarse)").matches ? 11 : 7;
+          if (area) area.style.fontSize = Math.max(smallest, Math.min(20, columns)) + "px";
         }
         new ResizeObserver(fit).observe(stage);
 

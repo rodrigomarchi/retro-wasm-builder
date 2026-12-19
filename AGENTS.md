@@ -220,6 +220,9 @@ credited (`engines/pdp11_js.txt`).
   screen the page reads it from a field of its own (`#phone_keys`, as v86 keeps its phone
   keyboard): what the field gains is typed, what it loses is DEL, Enter is CR; the console is
   read-only and hands its focus to the field.
+- 80 columns on a phone held upright are ~7 px letters: on a touch screen the console keeps 11 px
+  and long lines wrap (shell and text games read well); sideways, the 80 columns return, and the
+  page's touch hint says so for the full-screen games.
 - Screens are cleared for pictures by writing newlines to the display (`vt52Write(0, 10)`) and
   emptying the textarea; VT52 erase codes do not clear its scrollback.
 
