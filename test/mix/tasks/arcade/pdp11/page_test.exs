@@ -36,6 +36,21 @@ defmodule Mix.Tasks.Arcade.Pdp11.PageTest do
     assert page =~ ~s(new ClipboardEvent("paste")
   end
 
+  # A phone's keyboard names no key for its letters (Android), so the
+  # terminal's keydown sends nothing, and it writes its words into the field
+  # it types in: on a touch screen it types into a field of the page's own,
+  # whose gains are sent and whose losses are DEL, and the console is read-only.
+  test "on a touch screen the phone's keyboard types into a field of its own", %{page: page} do
+    assert page =~ ~S[matchMedia("(pointer: coarse)").matches]
+    assert page =~ "if (touch) phoneKeyboard(console_());"
+    assert page =~ ~S[field.id = "phone_keys"]
+    assert page =~ "area.readOnly = true;"
+    assert page =~ ~S[area.addEventListener("focus", () => field.focus())]
+    assert page =~ ~S["\x7f".repeat(sent.length - same)]
+    assert page =~ ~S[field.addEventListener("compositionend"]
+    assert page =~ ~S[Enter: "\r", Escape: "\x1b", Tab: "\t"]
+  end
+
   test "lists the systems, 2.11BSD first, and boots the one chosen", %{page: page} do
     assert page =~ ~s(<select id="system">)
     {bsd, _} = :binary.match(page, ~s(<option value="bsd211">2.11BSD</option>))

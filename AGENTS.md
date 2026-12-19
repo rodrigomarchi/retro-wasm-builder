@@ -211,7 +211,15 @@ credited (`engines/pdp11_js.txt`).
 - Text goes into the console through its own paste handler; prompts are matched trimmed.
 - `scripts/pdp11_shots.mjs` proves each program's quit (a typed `echo DONE<n>` must come back);
   a program that does not return to `#` leaves the catalogue (hack, monop, canfield, warp, the
-  2.11BSD chess). On Unix V5 the interrupt is Delete; ^D logs out.
+  2.11BSD chess), and so does one that does not work on the disk: Battlestar's rooms print blank
+  or garbage (its `battle_strings`, of 2000, does not match the binary). On Unix V5 the interrupt
+  is DEL, which the console's Backspace key sends (the Delete key and Ctrl+C do nothing there;
+  `#` rubs out a letter, `@` the line); ^D logs out.
+- A phone's keyboard names no key for its letters (Android), so the terminal's keydown sends
+  nothing and the keyboard writes its words into the console's append-only textarea. On a touch
+  screen the page reads it from a field of its own (`#phone_keys`, as v86 keeps its phone
+  keyboard): what the field gains is typed, what it loses is DEL, Enter is CR; the console is
+  read-only and hands its focus to the field.
 - Screens are cleared for pictures by writing newlines to the display (`vt52Write(0, 10)`) and
   emptying the textarea; VT52 erase codes do not clear its scrollback.
 

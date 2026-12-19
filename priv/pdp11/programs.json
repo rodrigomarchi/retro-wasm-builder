@@ -41,16 +41,6 @@
       ]
     },
     {
-      "id": "battlestar",
-      "system": "bsd211",
-      "category": "games",
-      "command": "/usr/games/battlestar",
-      "quit": [
-        "quit\r"
-      ],
-      "wait": 6000
-    },
-    {
       "id": "robots",
       "system": "bsd211",
       "category": "games",
@@ -229,7 +219,7 @@
       "id": "banner",
       "system": "bsd211",
       "category": "games",
-      "command": "/usr/games/banner RETRO",
+      "command": "/usr/games/banner -w RETRO",
       "quit": [],
       "wait": 3000
     },

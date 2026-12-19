@@ -435,6 +435,8 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
           <style>
             #tty0_div { position: absolute; inset: 0; display: flex; flex-direction: column; }
             #tty0_div > p { margin: 0; font-size: 0; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+            #phone_keys { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0;
+              border: 0; padding: 0; resize: none; font-size: 16px; }
             #tty0_textarea { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none;
               background: #000; color: #4be04b; border: 0; padding: 6px; font-family: monospace; line-height: 1.2; }
             #tty0_buttons { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: #c0c0c0; }
@@ -472,6 +474,49 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
           console_().dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
         };
 
+        // On a touch screen the phone's keyboard types into a field of the
+        // page's own, as v86 keeps its phone keyboard, never into the console:
+        // a phone's keyboard names no key for its letters (Android's says
+        // "Unidentified"), so the terminal's keydown sends nothing, and it
+        // writes its words into the field it types in, where they would stay
+        // in the console's text. What the field gains is sent as it comes,
+        // what it loses as DEL (the terminal's own Backspace); it holds one
+        // space, so a Backspace always has something to take away.
+        function phoneKeyboard(area) {
+          const field = document.createElement("textarea");
+          field.id = "phone_keys";
+          field.setAttribute("aria-label", "Keyboard");
+          for (const [name, value] of [["autocomplete", "off"], ["autocorrect", "off"], ["autocapitalize", "off"], ["spellcheck", "false"]])
+            field.setAttribute(name, value);
+          stage.appendChild(field);
+          area.readOnly = true;
+          area.addEventListener("focus", () => field.focus());
+          const rest = " ";
+          let sent = rest;
+          let composing = false;
+          const clear = () => { field.value = rest; sent = rest; };
+          const send = () => {
+            const now = field.value;
+            let same = 0;
+            while (same < now.length && same < sent.length && now[same] === sent[same]) same++;
+            const out = "\\x7f".repeat(sent.length - same) + now.slice(same).replace(/\\n/g, "\\r");
+            if (out) type(out);
+            sent = now;
+          };
+          field.addEventListener("compositionstart", () => { composing = true; });
+          field.addEventListener("compositionend", () => { composing = false; send(); clear(); });
+          field.addEventListener("input", () => { send(); if (!composing) clear(); });
+          field.addEventListener("keydown", (event) => {
+            const control = event.ctrlKey && event.key.length === 1 ? event.key.toUpperCase().charCodeAt(0) - 64 : 0;
+            const out = { Enter: "\\r", Escape: "\\x1b", Tab: "\\t" }[event.key] ||
+              (control >= 1 && control <= 26 ? String.fromCharCode(control) : null);
+            if (out) { event.preventDefault(); type(out); }
+          });
+          clear();
+          field.focus();
+        }
+        const touch = matchMedia("(pointer: coarse)").matches;
+
         // 80 columns across the stage, whatever the window.
         function fit() {
           const area = console_();
@@ -493,7 +538,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
           steps.shift();
           fit();
           if (answer) type(answer);
-          else { clearInterval(watch); console_().focus(); ready(); }
+          else { clearInterval(watch); console_().focus(); if (touch) phoneKeyboard(console_()); ready(); }
         }, 250);
         // The boot is worth watching: the console shows it from the start.
         status.hidden = true;
