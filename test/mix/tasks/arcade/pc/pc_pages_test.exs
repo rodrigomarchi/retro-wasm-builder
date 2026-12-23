@@ -1,7 +1,16 @@
 defmodule Mix.Tasks.Arcade.PcPagesTest do
   use ExUnit.Case, async: true
 
-  alias Mix.Tasks.Arcade.{BuildAtarist, BuildReactos, BuildRiscos, PcPages, TouchPad}
+  alias Mix.Tasks.Arcade.{
+    BuildAtarist,
+    BuildDsl,
+    BuildKolibrios,
+    BuildPdp11,
+    BuildReactos,
+    BuildRiscos,
+    PcPages,
+    TouchPad
+  }
 
   @machine %{
     disk: %{url: "disk-ec6f5a23/hda.img.zst", size: 1_073_741_824, chunk_size: 262_144},
@@ -40,6 +49,50 @@ defmodule Mix.Tasks.Arcade.PcPagesTest do
     page = File.read!(Path.join(dir, "index.html"))
     assert page == TouchPad.inject(BuildAtarist.page(machine), "atarist", TouchPad.version())
     assert File.regular?(Path.join(dir, "touchpad.js"))
+  end
+
+  @tag :tmp_dir
+  test "writes the PDP-11's page, its System list and boot answers whole", %{tmp_dir: dir} do
+    File.write!(Path.join(dir, "machine.json"), JSON.encode!(pdp11()))
+
+    assert PcPages.write(dir, "pdp11") == :ok
+    assert File.read!(Path.join(dir, "index.html")) =~ BuildPdp11.page(pdp11())
+  end
+
+  # A PDP-11 is a minicomputer, not a PC: a viewer said so. Each page speaks of
+  # its machine by name; only the DOS Prompt's is "the PC".
+  test "each page calls its machine by its name, never the PC" do
+    floppy = %{disk: %{url: "k.img", size: 1}, acpi: false, memory_mb: 128, vga_memory_mb: 8}
+
+    pages = [
+      {"the PDP-11", BuildPdp11.page(pdp11())},
+      {"the Atari ST", BuildAtarist.page(%{emutos: "1.4", disks: []})},
+      {"RISC OS", BuildRiscos.page(%{version: "5.30", empty_dirs: []})},
+      {"ReactOS", BuildReactos.page(@machine)},
+      {"KolibriOS", BuildKolibrios.page(Map.put(floppy, :version, "0.7.7"))},
+      {"Damn Small Linux", BuildDsl.page(Map.put(floppy, :version, "4.11 RC2"))}
+    ]
+
+    for {name, page} <- pages do
+      assert page =~ "Starting #{name}…"
+      assert page =~ ~s(title="Restart #{name}")
+      refute visible(page) =~ ~r/\b[Tt]he PC\b/
+    end
+  end
+
+  defp pdp11 do
+    %{
+      disks: [%{id: "v5", name: "Unix V5", boot: [["Boot> ", "boot rk0\r"]]}],
+      scripts: ["bootcode.js", "pdp11.js"]
+    }
+  end
+
+  # What a reader sees: neither the comments nor the code around the texts.
+  defp visible(page) do
+    page
+    |> String.replace(~r/<!--.*?-->/s, "")
+    |> String.replace(~r/\/\*.*?\*\//s, "")
+    |> String.replace(~r/^\s*\/\/.*$/m, "")
   end
 
   @tag :tmp_dir

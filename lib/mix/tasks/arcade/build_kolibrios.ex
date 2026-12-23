@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.BuildKolibrios do
   @moduledoc """
-  Builds the KolibriOS PC — KolibriOS on the v86 emulator, booting its
+  Builds KolibriOS — KolibriOS on the v86 emulator, booting its
   official floppy — into `priv/static/arcade/kolibrios/`:
 
   1. download the official English floppy build and the source of the same

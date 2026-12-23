@@ -53,22 +53,22 @@ build.scummvm: ## Build only ScummVM adventures (6 titles)
 build.dos: ## Build only the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools, docker)
 	mix arcade.build --only dos
 
-build.reactos: ## Build only the ReactOS PC: ReactOS 0.4.16 on v86, opening at its desktop (needs xorriso, mtools, node, docker)
+build.reactos: ## Build only ReactOS: ReactOS 0.4.16 on v86, opening at its desktop (needs xorriso, mtools, node, docker)
 	mix arcade.build --only reactos
 
-build.kolibrios: ## Build only the KolibriOS PC: KolibriOS on v86, booting its official floppy (needs p7zip, docker)
+build.kolibrios: ## Build only KolibriOS: KolibriOS on v86, booting its official floppy (needs p7zip, docker)
 	mix arcade.build --only kolibrios
 
-build.riscos: ## Build only the RISC OS PC: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 and Qt 6.5.3 for WebAssembly in tmp/riscos)
+build.riscos: ## Build only RISC OS: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 and Qt 6.5.3 for WebAssembly in tmp/riscos)
 	mix arcade.build --only riscos
 
-build.atarist: ## Build only the Atari ST PC: EmuTOS on EstyJS, a floppy per program (needs mtools)
+build.atarist: ## Build only the Atari ST: EmuTOS on EstyJS, a floppy per program (needs mtools)
 	mix arcade.build --only atarist
 
-build.dsl: ## Build only the DSL PC: Damn Small Linux 4.11 RC2's CD, as published, on v86
+build.dsl: ## Build only DSL: Damn Small Linux 4.11 RC2's CD, as published, on v86
 	mix arcade.build --only dsl
 
-build.pdp11: ## Build only the PDP-11 PC: Unix V5 and 2.11BSD on Paul Nankervis's emulator (needs zstd)
+build.pdp11: ## Build only the PDP-11: Unix V5 and 2.11BSD on Paul Nankervis's emulator (needs zstd)
 	mix arcade.build --only pdp11
 
 DOS_GAME := priv/static/arcade/freedos
@@ -97,7 +97,7 @@ build.skip-engines: ## Re-package games reusing existing engine binaries
 touchpad: ## Re-apply the phone touch pad to the built games (no engine rebuild)
 	mix arcade.touch_pad
 
-pc.pages: ## Write the ReactOS, KolibriOS, DSL, RISC OS and Atari ST PCs' pages again from their machine.json (no rebuild)
+pc.pages: ## Write the ReactOS, KolibriOS, DSL, RISC OS, Atari ST and PDP-11 pages again from their machine.json (no rebuild)
 	mix arcade.pc_pages
 
 licenses: ## Write each game's licence and credits file into the built tree (no rebuild)

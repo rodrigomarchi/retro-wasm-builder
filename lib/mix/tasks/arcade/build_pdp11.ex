@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.BuildPdp11 do
   @moduledoc """
-  Builds the PDP-11 PC — Unix V5 and 2.11BSD on Paul Nankervis's PDP-11/70
+  Builds the PDP-11 — Unix V5 and 2.11BSD on Paul Nankervis's PDP-11/70
   emulator in JavaScript — into `priv/static/arcade/pdp11/`:
 
   1. download the emulator's scripts at a commit of its author's repository,

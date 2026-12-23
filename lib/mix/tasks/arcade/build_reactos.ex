@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.BuildReactos do
   @moduledoc """
-  Builds the ReactOS PC — ReactOS on the v86 emulator, opening at its
+  Builds ReactOS — ReactOS on the v86 emulator, opening at its
   desktop — into `priv/static/arcade/reactos/`:
 
   1. download the official boot CD and the source archive of the same

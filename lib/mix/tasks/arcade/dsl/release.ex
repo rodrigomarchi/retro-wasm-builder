@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.Dsl.Release do
   @moduledoc """
-  The Damn Small Linux build the DSL PC boots, pinned by SHA-256: the
+  The Damn Small Linux build DSL boots, pinned by SHA-256: the
   project's own `dsl-4.11.rc2.iso`, the CD v86's own `dsl` profile boots,
   shipped exactly as published (its `.md5.txt` beside it lists the same
   file), and the kernel source the project publishes for it

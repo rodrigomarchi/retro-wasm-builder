@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.Kolibrios.Release do
   @moduledoc """
-  The KolibriOS build the KolibriOS PC boots, pinned by SHA-256: the
+  The KolibriOS build KolibriOS boots, pinned by SHA-256: the
   project's own English floppy image (`builds.kolibrios.org/en_US`, a 7z
   holding `kolibri.img`, the image v86's own `kolibrios` profile boots) and
   the source of the same commit, from the project's official GitHub mirror of

@@ -65,12 +65,12 @@ make build.quake2
 make build.wolf3d
 make build.scummvm     # 6 adventures, slowest build (compiles ScummVM from source)
 make build.dos         # the DOS Prompt: FreeDOS 1.4 on v86 (needs nasm, mtools, docker)
-make build.reactos     # the ReactOS PC: ReactOS 0.4.16 on v86 (needs xorriso, mtools, node, docker)
-make build.kolibrios   # the KolibriOS PC: KolibriOS's floppy on v86 (needs p7zip, mtools, docker)
-make build.riscos      # the RISC OS PC: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 + Qt 6.5.3 wasm in tmp/riscos)
-make build.atarist     # the Atari ST PC: EmuTOS on EstyJS, a floppy per program (needs mtools)
-make build.dsl         # the DSL PC: Damn Small Linux 4.11 RC2's CD, as published, on v86
-make build.pdp11       # the PDP-11 PC: Unix V5 and 2.11BSD on Paul Nankervis's emulator (needs zstd)
+make build.reactos     # ReactOS: ReactOS 0.4.16 on v86 (needs xorriso, mtools, node, docker)
+make build.kolibrios   # KolibriOS: KolibriOS's floppy on v86 (needs p7zip, mtools, docker)
+make build.riscos      # RISC OS: RISC OS 5 on RPCEmu-WASM (installs emsdk 3.1.25 + Qt 6.5.3 wasm in tmp/riscos)
+make build.atarist     # the Atari ST: EmuTOS on EstyJS, a floppy per program (needs mtools)
+make build.dsl         # DSL: Damn Small Linux 4.11 RC2's CD, as published, on v86
+make build.pdp11       # the PDP-11: Unix V5 and 2.11BSD on Paul Nankervis's emulator (needs zstd)
 ```
 
 `make help` lists every target.
@@ -188,11 +188,11 @@ hello; tools and archivers give known results). `scripts/dos_shots.mjs`
 photographs every graphical program; `make measure.dos` times it over a
 slow, far link (250 ms, 200 KB/s: the worst case seen from the Americas).
 
-### ReactOS PC — ReactOS 0.4.16 on v86
+### ReactOS — ReactOS 0.4.16 on v86
 
 | ID        | What                                                              |
 |-----------|-------------------------------------------------------------------|
-| `reactos` | A PC running ReactOS 0.4.16 (GPL-2), a free system for Windows programs, opening at its desktop: its games, accessories, system tools and screen savers, nothing added |
+| `reactos` | An emulated PC running ReactOS 0.4.16 (GPL-2), a free system for Windows programs, opening at its desktop: its games, accessories, system tools and screen savers, nothing added |
 
 The same engine, SeaBIOS and disk parts as the DOS Prompt (`Pc.Engine`,
 `Pc.Seabios`, `Pc.Chunks`, `Pc.Page`), with a disk that ReactOS's own Setup
@@ -226,11 +226,11 @@ minutes):
 catalogue and `make reactos.shots` there read the same list. ReactOS has no
 sound in v86 (copy/v86#1007: no driver for its ISA Sound Blaster).
 
-### KolibriOS PC — KolibriOS on v86
+### KolibriOS — KolibriOS on v86
 
 | ID          | What                                                              |
 |-------------|-------------------------------------------------------------------|
-| `kolibrios` | A PC booting KolibriOS (GPL-2) from its official 1.44 MB floppy: a desktop, games, demos, accessories and system tools, nothing added |
+| `kolibrios` | An emulated PC booting KolibriOS (GPL-2) from its official 1.44 MB floppy: a desktop, games, demos, accessories and system tools, nothing added |
 
 The same engine and SeaBIOS as the other PCs, and the path v86's own
 `kolibrios` profile takes: the floppy, booted every time (its settings screen
@@ -255,7 +255,7 @@ RUN (Alt+Tab, Alt+F4, each key held: @TASKBAR polls them) and photographs it;
 `--jobs` boots several PCs side by side. KolibriOS has sound in v86: its
 SOUND.SYS finds the Sound Blaster 16 (the report notes which programs played).
 
-### RISC OS PC — RISC OS 5.30 on RPCEmu-WASM
+### RISC OS — RISC OS 5.30 on RPCEmu-WASM
 
 | ID       | What                                                              |
 |----------|-------------------------------------------------------------------|
@@ -287,7 +287,7 @@ multi-threaded (aqtinstall), both cached in `tmp/riscos/toolchain`:
 clicks the icon it adds to the icon bar. RPCEmu polls its keyboard and mouse:
 every key and click is held a moment.
 
-### Atari ST PC — EmuTOS 1.4 on EstyJS
+### Atari ST — EmuTOS 1.4 on EstyJS
 
 | ID        | What                                                              |
 |-----------|-------------------------------------------------------------------|
@@ -311,7 +311,7 @@ page is ours. EstyJS has floppies only and 1 MB of memory.
 its disk boots; the app's catalogue (`priv/atarist/programs.json`) is the
 same list.
 
-### DSL PC — Damn Small Linux 4.11 RC2 on v86
+### DSL — Damn Small Linux 4.11 RC2 on v86
 
 | ID    | What                                                              |
 |-------|-------------------------------------------------------------------|
@@ -329,7 +329,7 @@ same list.
 `priv/dsl/programs.json` from an aterm (the menu's own command) and
 photographs it; the app's catalogue is the same list.
 
-### PDP-11 PC — Unix V5 and 2.11BSD on Paul Nankervis's PDP-11/70 emulator
+### PDP-11 — Unix V5 and 2.11BSD on Paul Nankervis's PDP-11/70 emulator
 
 | ID      | What                                                              |
 |---------|-------------------------------------------------------------------|
@@ -346,7 +346,7 @@ photographs it; the app's catalogue is the same list.
   own paste handler, and resolves `window.rhcPdp11.ready` at the `#` prompt.
 
 `scripts/pdp11_shots.mjs` (with `make serve`) runs every program of
-`priv/pdp11/programs.json` on the real PC, one PC per system, photographs it
+`priv/pdp11/programs.json` on the running machine, one per system, photographs it
 and proves its quit keys bring the shell back.
 
 ---

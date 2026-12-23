@@ -1,13 +1,13 @@
 defmodule Mix.Tasks.Arcade.Atarist.Release do
   @moduledoc """
-  What the Atari ST PC is built from, each pinned by SHA-256:
+  What the Atari ST is built from, each pinned by SHA-256:
 
   - **EstyJS 2.0** (GPL-2 or later), Kai Eckert's Atari ST emulator in plain
     JavaScript, at a commit, used unmodified (its emulator scripts; our page
     replaces its own);
   - **EmuTOS 1.4** (GPL-2), the free TOS the emulator boots: the ROM EstyJS
     ships is byte for byte the project's own 256k US image, and the source of
-    that release ships beside the PC;
+    that release ships beside it;
   - **the programs**, each from its author's own download, with the sentence
     of the author's terms that lets anyone share it (`programs/0`). Each is
     put on a floppy of its own, in its AUTO folder, so it starts as the disk
@@ -116,7 +116,7 @@ defmodule Mix.Tasks.Arcade.Atarist.Release do
     %{
       id: "ballerburg",
       name: "Ballerburg",
-      reason: "it needs the monochrome monitor; the PC shows the colour one"
+      reason: "it needs the monochrome monitor; the ST here shows the colour one"
     },
     %{
       id: "ballpark",
@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Arcade.Atarist.Release do
     }
   ]
 
-  @doc "Programs tried and left out of the PC, each with the reason."
+  @doc "Programs tried and left out, each with the reason."
   @spec excluded() :: [map()]
   def excluded, do: @excluded
 

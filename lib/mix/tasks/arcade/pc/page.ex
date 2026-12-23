@@ -65,9 +65,15 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       |> Keyword.put_new(:engine, :v86)
       |> Keyword.put_new(:tap_keyboard, false)
       |> Keyword.put_new(:touch_hint, nil)
+      |> then(&Keyword.put_new(&1, :noun, &1[:name]))
+      |> then(&Keyword.put_new(&1, :closing, closing(&1[:noun])))
 
     EEx.eval_file(@template, assigns: assigns)
   end
+
+  # A machine is switched off; a system, known by its bare name, is shut down.
+  defp closing("the " <> _ = machine), do: "switches #{machine} off"
+  defp closing(system), do: "shuts #{system} down"
 
   defp assigns(:dos, %{disk: disk}) do
     [
@@ -77,6 +83,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       tap_keyboard: true,
       title: "DOS Prompt — FreeDOS in your browser",
       name: "DOS Prompt",
+      noun: "the PC",
       badge: "FreeDOS 1.4",
       licence: "freedos",
       powered_by: "FreeDOS",
@@ -355,14 +362,14 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
                 if (text.includes("HostFS: Registration")) ready();
               },
             },
-            showLoader: (state) => { status.hidden = false; status.textContent = "Starting the PC… " + state; },
+            showLoader: (state) => { status.hidden = false; status.textContent = "Starting RISC OS… " + state; },
             showError: (text) => { status.hidden = false; status.textContent = text; },
-            showExit: () => { status.hidden = false; status.textContent = "The PC has stopped: Restart switches it on again."; },
+            showExit: () => { status.hidden = false; status.textContent = "RISC OS has stopped: Restart starts it again."; },
             showCanvas: () => { status.hidden = true; },
           });
           qtLoader.loadEmscriptenModule("rpcemu-interpreter");
         } else {
-          status.textContent = "Preparing the PC…";
+          status.textContent = "Preparing RISC OS…";
         }
 
         // Restart throws away everything done since boot: the first click
@@ -402,6 +409,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       engine: :pdp11,
       title: "PDP-11 — Unix V5 and 2.11BSD in your browser",
       name: "PDP-11",
+      noun: "the PDP-11",
       badge: "PDP-11/70",
       licence: "pdp11",
       powered_by: "Unix",
@@ -592,6 +600,7 @@ defmodule Mix.Tasks.Arcade.Pc.Page do
       engine: :estyjs,
       title: "Atari ST — EmuTOS in your browser",
       name: "Atari ST",
+      noun: "the Atari ST",
       badge: "EmuTOS #{machine.emutos}",
       licence: "atarist",
       powered_by: "EmuTOS",

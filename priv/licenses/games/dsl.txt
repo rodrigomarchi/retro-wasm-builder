@@ -1,6 +1,6 @@
-DSL PC — DAMN SMALL LINUX 4.11 RC2 IN YOUR BROWSER — LICENSES AND CREDITS
+DSL — DAMN SMALL LINUX 4.11 RC2 IN YOUR BROWSER — LICENSES AND CREDITS
 
-A PC that boots Damn Small Linux from its CD, inside the browser. Damn Small
+Damn Small Linux booting from its CD, on a PC emulated in the browser. Damn Small
 Linux is a whole Linux desktop in about 50 MB, built on Knoppix and Debian
 by John Andrews and the DSL community: http://www.damnsmalllinux.org/
 
@@ -26,7 +26,7 @@ in their documentation, on the CD.
 
 SOURCES
 
-The PC's source/ folder holds the kernel source the project publishes for
+The source/ folder beside it holds the kernel source the project publishes for
 this release (https://distro.ibiblio.org/damnsmall/current/kernel/):
 Linux 2.4.31 as released, Knoppix's kernel patch and DSL's kernel
 configuration. For the CD's other GPL programs the project makes this
@@ -82,7 +82,7 @@ COPYRIGHT file:
   SUCH DAMAGES.
 
 Any further redistribution of the CD must carry this disclaimer with it.
-The browser's PC has no wireless card, so the module is never loaded here.
+The emulated PC has no wireless card, so the module is never loaded here.
 In 2008 the HAL's source was published under the ISC licence.
 
 THE BOOT PROMPT

@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.Kolibrios.Floppy do
   @moduledoc """
-  The KolibriOS PC's floppy: the project's own image with the few files whose
+  KolibriOS's floppy: the project's own image with the few files whose
   redistribution no licence shows taken out, the same rule as the DOS PC
   (files an archive carries that are not its owner's to license are left
   out). Each file was read in the source of the pinned commit:

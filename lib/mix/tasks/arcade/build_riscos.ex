@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.BuildRiscos do
   @moduledoc """
-  Builds the RISC OS PC — RISC OS 5 on RPCEmu-WASM, a Risc PC emulator
+  Builds RISC OS — RISC OS 5 on RPCEmu-WASM, a Risc PC emulator
   compiled to WebAssembly — into `priv/static/arcade/riscos/`:
 
   1. download RPCEmu-WASM's source, RISC OS Open's ROM and HardDisc4 images,

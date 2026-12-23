@@ -2,10 +2,10 @@
 
 Compiles classic game engines to WebAssembly and packages each game with its legally
 distributable data into `priv/static/arcade/<game>/` — thirteen titles on seven engines,
-plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86), the ReactOS PC (`reactos`: ReactOS 0.4.16
-on v86), the KolibriOS PC (`kolibrios`: KolibriOS's floppy on v86), the RISC OS PC (`riscos`:
-RISC OS 5 on RPCEmu-WASM), the Atari ST PC (`atarist`: EmuTOS on EstyJS) the DSL PC
-(`dsl`: Damn Small Linux 4.11 RC2's CD on v86) and the PDP-11 PC (`pdp11`: Unix V5 and 2.11BSD
+plus the DOS Prompt (`freedos`: FreeDOS 1.4 on v86), ReactOS (`reactos`: ReactOS 0.4.16
+on v86), KolibriOS (`kolibrios`: KolibriOS's floppy on v86), RISC OS (`riscos`:
+RISC OS 5 on RPCEmu-WASM), the Atari ST (`atarist`: EmuTOS on EstyJS), DSL
+(`dsl`: Damn Small Linux 4.11 RC2's CD on v86) and the PDP-11 (`pdp11`: Unix V5 and 2.11BSD
 on Paul Nankervis's emulator), see README.
 The Elixir code (`lib/mix/`, `mix arcade.build`) is glue around upstream CMake/Make projects:
 **no patches to engines, no forks.** `README.md` has the catalog and how each engine is built.

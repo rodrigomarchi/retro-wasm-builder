@@ -104,7 +104,7 @@ defmodule Mix.Tasks.Arcade.TouchPadTest do
       assert map_size(TouchPad.profiles()) == 14
     end
 
-    test "the Atari ST PC's pad plays its games: arrows, Fire as Space, Esc, Enter, the phone's keyboard" do
+    test "the Atari ST's pad plays its games: arrows, Fire as Space, Esc, Enter, the phone's keyboard" do
       js = File.read!(Path.expand("../../../../priv/touch_pad/touchpad.js", __DIR__))
       assert TouchPad.profiles()["atarist"] == "atarist"
       [atarist] = Regex.run(~r/^    atarist: \{.*?^    \}/ms, js)

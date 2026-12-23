@@ -1,4 +1,4 @@
-RISC OS PC — RISC OS 5.30 IN YOUR BROWSER — LICENSES AND CREDITS
+RISC OS — RISC OS 5.30 IN YOUR BROWSER — LICENSES AND CREDITS
 
 An Acorn Risc PC running RISC OS 5.30, inside the browser. RISC OS is the
 operating system Acorn Computers made in 1987 for its ARM computers; RISC OS 5
@@ -12,7 +12,7 @@ is released under the Apache 2.0 License"
 (https://www.riscosopen.org/content/documents/licences). Its sources are at
 https://gitlab.riscosopen.org/
 
-The PC runs RISC OS Open's own downloads for the Risc PC, release 5.30:
+It runs RISC OS Open's own downloads for the Risc PC, release 5.30:
   - the ROM image, IOMD-Soft.5.30.zip
     (https://www.riscosopen.org/zipfiles/platform/riscpc/IOMD-Soft.5.30.zip,
     SHA-256 69defdaa0429c0cb22432eb5df648cde51a73b1810cf77e6ccaded2418853dfa),

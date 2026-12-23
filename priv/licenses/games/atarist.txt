@@ -1,4 +1,4 @@
-ATARI ST PC — EMUTOS 1.4 IN YOUR BROWSER — LICENSES AND CREDITS
+ATARI ST — EMUTOS 1.4 IN YOUR BROWSER — LICENSES AND CREDITS
 
 An Atari ST running EmuTOS, inside the browser. EmuTOS is a free operating
 system for the Atari ST and its successors, written by the EmuTOS team to
@@ -9,7 +9,7 @@ etos256us.img (SHA-256
 f1fe68360db345551231791edc6a7769e825edadf3632f59b10f3b2100ed75b3), as EstyJS
 ships it; the source of EmuTOS 1.4 (emutos-src-1.4.tar.gz, SHA-256
 98977ab2593d9ab81d6fcf9629f6781369912e3fe05c224a35147d5665749702) is published
-beside this PC: https://static.retrohexchat.app/arcade/atarist/source/
+beside it: https://static.retrohexchat.app/arcade/atarist/source/
 
 "Atari" and "Atari ST" are trademarks of their owner. This page is not made
 by, nor endorsed by, Atari or the EmuTOS team.
@@ -67,15 +67,15 @@ TSTD0HMG, by Jean-Baptiste Queru (Djaybee) and the MegaBuSTers
 
 Stepping Back and TSTD0HMG are licensed under the GNU Affero General Public
 License, version 3 or later, with their authors' additional terms in their
-AGPL_DETAILS.md; their sources, as their authors publish them, are beside this
-PC: https://static.retrohexchat.app/arcade/atarist/source/
+AGPL_DETAILS.md; their sources, as their authors publish them, are beside
+it: https://static.retrohexchat.app/arcade/atarist/source/
 
 LEFT OUT
 
-Programs tried for this PC and left out, with why:
+Programs tried here and left out, with why:
 
   Megastar: its MSA disk image does not start under EmuTOS in EstyJS.
-  Ballerburg: it needs the monochrome monitor; the PC shows the colour one.
+  Ballerburg: it needs the monochrome monitor; the ST here shows the colour one.
   Ballpark (Andrew Oakley) and Square Off (Andrew Oakley): STOS Basic
   programs. EmuTOS's own notes (doc/incompatible.txt): "STOS Basic compiler
   routines check for input using undocumented and TOS-specific locations.

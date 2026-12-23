@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.BuildAtarist do
   @moduledoc """
-  Builds the Atari ST PC — EmuTOS on EstyJS, an Atari ST emulator in
+  Builds the Atari ST — EmuTOS on EstyJS, an Atari ST emulator in
   JavaScript — into `priv/static/arcade/atarist/`:
 
   1. download EstyJS at its commit, EmuTOS's source and every program, each
@@ -190,7 +190,7 @@ defmodule Mix.Tasks.Arcade.BuildAtarist do
   end
 
   defp describe("EstyJS-" <> _), do: "EstyJS (commit #{Release.estyjs_commit()}), the emulator"
-  defp describe("emutos-src-" <> _), do: "EmuTOS #{Release.emutos()} source, the TOS the PC boots"
+  defp describe("emutos-src-" <> _), do: "EmuTOS #{Release.emutos()} source, the TOS the ST boots"
 
   defp describe(name),
     do: "#{String.replace_suffix(name, "-src.zip", "")}: its author's source, as published (AGPL)"

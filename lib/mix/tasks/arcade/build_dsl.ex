@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Arcade.BuildDsl do
   @moduledoc """
-  Builds the DSL PC — Damn Small Linux 4.11 RC2 on the v86 emulator, booting
+  Builds DSL — Damn Small Linux 4.11 RC2 on the v86 emulator, booting
   its official CD — into `priv/static/arcade/dsl/`:
 
   1. download the CD and the kernel source the project publishes, each

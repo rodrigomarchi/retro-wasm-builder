@@ -1,6 +1,6 @@
-KOLIBRIOS PC — KOLIBRIOS 0.7.7.0+8930 IN YOUR BROWSER — LICENSES AND CREDITS
+KOLIBRIOS — KOLIBRIOS 0.7.7.0+8930 IN YOUR BROWSER — LICENSES AND CREDITS
 
-A PC that boots KolibriOS from its 1.44 MB floppy, inside the browser.
+KolibriOS booting from its 1.44 MB floppy, on a PC emulated in the browser.
 KolibriOS is a small operating system for x86 PCs, written mostly in
 assembly language, with a graphical desktop, games and programs that all fit
 on one floppy. It is made by the KolibriOS team and its contributors, and is
@@ -48,7 +48,7 @@ The source of that build, commit d50642ce1fd19283f7b0fe592467b66b40c83039
 (kolibrios-d50642c-src.tar.gz, SHA-256
 115d6e6e8b70dcd59fc8781a1cf52739082a97fb6c12cca335cd4ddcfdf8b1ca, from the
 project's official mirror https://github.com/KolibriOS/kolibrios), is
-published beside this PC:
+published beside it:
 https://static.retrohexchat.app/arcade/kolibrios/source/
 
 "KolibriOS" is the name of the KolibriOS Project. This page is not made by,

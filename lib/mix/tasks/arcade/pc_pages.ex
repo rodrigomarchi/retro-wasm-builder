@@ -3,8 +3,8 @@ defmodule Mix.Tasks.Arcade.PcPages do
 
   @moduledoc """
   Writes again the page (`index.html`) of every built PC whose page is drawn
-  from its `machine.json` alone — ReactOS, KolibriOS, Damn Small Linux, RISC OS
-  and the Atari ST (with the phone pad its build adds, `arcade.touch_pad`) — so a change to the page template (`priv/pc/index.html.eex`, `Arcade.Pc.Page`)
+  from its `machine.json` alone — ReactOS, KolibriOS, Damn Small Linux, RISC OS,
+  the PDP-11 and the Atari ST (with the phone pad its build adds, `arcade.touch_pad`) — so a change to the page template (`priv/pc/index.html.eex`, `Arcade.Pc.Page`)
   reaches the built tree without building the PCs again. Each page is the one
   its build would write from the same machine. Ends with `mix arcade.compress`:
   the static server sends a `.gz` even when it is older than its file.
@@ -15,7 +15,15 @@ defmodule Mix.Tasks.Arcade.PcPages do
 
   use Mix.Task
 
-  alias Mix.Tasks.Arcade.{BuildAtarist, BuildDsl, BuildKolibrios, BuildReactos, BuildRiscos}
+  alias Mix.Tasks.Arcade.{
+    BuildAtarist,
+    BuildDsl,
+    BuildKolibrios,
+    BuildPdp11,
+    BuildReactos,
+    BuildRiscos
+  }
+
   alias Mix.Tasks.Arcade.TouchPad
 
   @arcade_dir "priv/static/arcade"
@@ -24,7 +32,8 @@ defmodule Mix.Tasks.Arcade.PcPages do
     "kolibrios" => &BuildKolibrios.page/1,
     "dsl" => &BuildDsl.page/1,
     "riscos" => &BuildRiscos.page/1,
-    "atarist" => &BuildAtarist.page/1
+    "atarist" => &BuildAtarist.page/1,
+    "pdp11" => &BuildPdp11.page/1
   }
 
   @impl Mix.Task

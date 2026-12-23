@@ -1,4 +1,4 @@
-PDP-11 PC — UNIX V5 AND 2.11BSD IN YOUR BROWSER — LICENSES AND CREDITS
+PDP-11 — UNIX V5 AND 2.11BSD IN YOUR BROWSER — LICENSES AND CREDITS
 
 A DEC PDP-11/70 in the browser, booting one of two Unix systems from the
 disks Paul Nankervis publishes with his emulator
@@ -18,7 +18,7 @@ disks Paul Nankervis publishes with his emulator
   9dbcecc3af3f390ae432296f25a39655949026b1130af5cbc887b7b07f002c9b).
 
 Both disks ship byte for byte as published: nothing added, nothing taken
-off. The PC writes only to its own memory; nothing is saved.
+off. The machine writes only to its own memory; nothing is saved.
 
 UNIX VERSIONS 1-7: CALDERA'S LICENCE
 

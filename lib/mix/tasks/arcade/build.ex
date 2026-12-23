@@ -37,12 +37,12 @@ defmodule Mix.Tasks.Arcade.Build do
       mix arcade.build --only halflife    # Only Half-Life engine games
       mix arcade.build --only scummvm     # Only ScummVM engine games
       mix arcade.build --only dos         # Only the DOS Prompt (FreeDOS on v86)
-      mix arcade.build --only reactos     # Only the ReactOS PC (ReactOS on v86)
-      mix arcade.build --only kolibrios   # Only the KolibriOS PC (KolibriOS on v86)
-      mix arcade.build --only riscos      # Only the RISC OS PC (RISC OS 5 on RPCEmu-WASM)
-      mix arcade.build --only atarist     # Only the Atari ST PC (EmuTOS on EstyJS)
-      mix arcade.build --only dsl         # Only the DSL PC (Damn Small Linux on v86)
-      mix arcade.build --only pdp11       # Only the PDP-11 PC (Unix V5 and 2.11BSD)
+      mix arcade.build --only reactos     # Only ReactOS (ReactOS on v86)
+      mix arcade.build --only kolibrios   # Only KolibriOS (KolibriOS on v86)
+      mix arcade.build --only riscos      # Only RISC OS (RISC OS 5 on RPCEmu-WASM)
+      mix arcade.build --only atarist     # Only the Atari ST (EmuTOS on EstyJS)
+      mix arcade.build --only dsl         # Only DSL (Damn Small Linux on v86)
+      mix arcade.build --only pdp11       # Only the PDP-11 (Unix V5 and 2.11BSD)
   """
 
   use Mix.Task
@@ -275,32 +275,32 @@ defmodule Mix.Tasks.Arcade.Build do
     end
 
     if only in [nil, :reactos] do
-      IO.puts("\n── ReactOS PC (ReactOS on v86) ──")
+      IO.puts("\n── ReactOS (ReactOS on v86) ──")
       BuildReactos.build(arcade_dir)
     end
 
     if only in [nil, :kolibrios] do
-      IO.puts("\n── KolibriOS PC (KolibriOS on v86) ──")
+      IO.puts("\n── KolibriOS (KolibriOS on v86) ──")
       BuildKolibrios.build(arcade_dir)
     end
 
     if only in [nil, :riscos] do
-      IO.puts("\n── RISC OS PC (RISC OS 5 on RPCEmu-WASM) ──")
+      IO.puts("\n── RISC OS (RISC OS 5 on RPCEmu-WASM) ──")
       BuildRiscos.build(arcade_dir)
     end
 
     if only in [nil, :atarist] do
-      IO.puts("\n── Atari ST PC (EmuTOS on EstyJS) ──")
+      IO.puts("\n── Atari ST (EmuTOS on EstyJS) ──")
       BuildAtarist.build(arcade_dir)
     end
 
     if only in [nil, :dsl] do
-      IO.puts("\n── DSL PC (Damn Small Linux on v86) ──")
+      IO.puts("\n── DSL (Damn Small Linux on v86) ──")
       BuildDsl.build(arcade_dir)
     end
 
     if only in [nil, :pdp11] do
-      IO.puts("\n── PDP-11 PC (Unix V5 and 2.11BSD) ──")
+      IO.puts("\n── PDP-11 (Unix V5 and 2.11BSD) ──")
       BuildPdp11.build(arcade_dir)
     end
   end
